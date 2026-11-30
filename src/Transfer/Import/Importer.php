@@ -7,9 +7,9 @@ namespace Setono\SyliusCMSPlugin\Transfer\Import;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\Persistence\ManagerRegistry;
 use League\Flysystem\FilesystemOperator;
+use Setono\SyliusCMSPlugin\Event\ImportFinished;
 use Setono\SyliusCMSPlugin\Publishing\AfterCommitDispatcher;
 use Setono\SyliusCMSPlugin\Publishing\AfterCommitMessageBus;
-use Setono\SyliusCMSPlugin\Event\ImportFinished;
 use Setono\SyliusCMSPlugin\Transfer\Format\InvalidExportException;
 
 /**

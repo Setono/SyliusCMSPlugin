@@ -402,8 +402,9 @@ final class ImportCommandTest extends KernelTestCase
         $tester = self::import(['path' => self::FIXTURE, '--overwrite' => true], boot: false);
 
         self::assertSame(Command::SUCCESS, $tester->getStatusCode(), $tester->getDisplay());
-        self::assertCount(1, $heard);
-        $result = $heard[0]->result;
+        $finished = $heard->getArrayCopy();
+        self::assertCount(1, $finished);
+        $result = $finished[0]->result;
         self::assertSame([self::INNER_SNIPPET, self::SNIPPET, self::PRESET, ...self::MEDIA_ITEMS, ...self::MEDIA_FOLDERS], $result->created());
         self::assertSame([self::PAGE], $result->updated());
         self::assertSame([], $result->unchanged());

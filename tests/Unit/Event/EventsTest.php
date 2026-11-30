@@ -32,7 +32,9 @@ final class EventsTest extends TestCase
      */
     public function it_holds_the_events_and_nothing_else_in_the_events_namespace(): void
     {
-        $classes = array_map(static fn (string $file): string => basename($file, '.php'), glob(dirname(__DIR__, 3) . '/src/Event/*.php') ?: []);
+        $files = glob(dirname(__DIR__, 3) . '/src/Event/*.php');
+        self::assertIsArray($files);
+        $classes = array_map(static fn (string $file): string => basename($file, '.php'), $files);
         sort($classes);
 
         self::assertSame([

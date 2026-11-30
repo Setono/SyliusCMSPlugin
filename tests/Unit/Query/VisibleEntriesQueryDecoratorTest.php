@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Setono\SyliusCMSPlugin\Tests\Unit\Query;
 
 use Doctrine\ORM\EntityManagerInterface;
+use Doctrine\ORM\Query\Expr\Andx;
 use Doctrine\ORM\QueryBuilder;
 use PHPUnit\Framework\TestCase;
 use Prophecy\PhpUnit\ProphecyTrait;
@@ -45,7 +46,9 @@ final class VisibleEntriesQueryDecoratorTest extends TestCase
         $decorated = $decorator->createQueryBuilder('page', $context);
 
         self::assertSame($queryBuilder, $decorated);
-        self::assertSame('entry.uuid NOT IN (:app_hidden)', (string) $decorated->getDQLPart('where'));
+        $where = $decorated->getDQLPart('where');
+        self::assertInstanceOf(Andx::class, $where);
+        self::assertSame(['entry.uuid NOT IN (:app_hidden)'], $where->getParts());
         self::assertSame(['0193a5be-71b0-7a3c-9d4e-5f6a7b8c9d0e'], $decorated->getParameter('app_hidden')?->getValue());
     }
 }
