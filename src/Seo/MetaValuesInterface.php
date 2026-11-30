@@ -8,8 +8,8 @@ use Setono\SyliusCMSPlugin\Model\EntryInterface;
 use Sylius\Component\Core\Model\ChannelInterface;
 
 /**
- * The title and meta description an entry shows in a channel and locale, which its head tags print. See "SEO fields"
- * and "Head tags" in docs/spec/urls-and-seo.md
+ * The title and meta description an entry shows in a channel and locale, which its head tags print, and an SEO plugin
+ * reads. See "SEO fields" and "Head tags" in docs/spec/urls-and-seo.md and "Integrating" in docs/spec/extending.md
  */
 interface MetaValuesInterface
 {

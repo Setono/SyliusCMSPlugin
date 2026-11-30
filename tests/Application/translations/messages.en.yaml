@@ -63,6 +63,8 @@ app:
             whatsapp: WhatsApp
         problem:
             disabled_product: The Products block hand-picks "%product%", which is disabled, so it leaves it out.
+        source:
+            store_locations: Store locations
         slot:
             announcements: Announcements, above the header
             promo_after_blocks: 'Promo pages: after the blocks'
