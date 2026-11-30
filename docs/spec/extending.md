@@ -286,7 +286,7 @@ The models are in `Setono\SyliusCMSPlugin\Model`, each named as its interface wi
 
 `Setono\SyliusCMSPlugin\Targeting\DateWindow` has `from` and `until` (`?DateTimeImmutable`, in UTC, to the second: "Show from" inclusive and "Show until" exclusive), its constructor `new DateWindow(?DateTimeImmutable $from = null, ?DateTimeImmutable $until = null)`, which throws an `InvalidArgumentException` when `until` doesn't come after `from`, and `contains(DateTimeImmutable $at): bool`. `Audience`, in the same namespace, has `mode`, an `AudienceMode` case (`Everyone`, `Only` or `Except`), `groups` (sorted customer group values: codes, `@guest` and `@no_group`), its constructor `new Audience(AudienceMode $mode, iterable $groups = [])`, and `allows(string $customerGroup): bool`.
 
-The bookkeeping methods are internal: `setUuid()` and `setCreatedAt()`, which an import uses, `setChangedAt()`, `setLastEdited()`, `publish()`, the block tree as it's stored (`getBlockTree()`, `setBlockTree()`, `getBlockTreeJson()`) and the translation state (`EntryTranslationInterface::getTranslated()` and `setTranslated()`). A project reads a translation's state through [`TranslationStateInterface`](#translation-state).
+The bookkeeping methods are internal: `setUuid()` and `setCreatedAt()`, which an import uses, `setChangedAt()`, `setLastEdited()`, `publish()`, which only records a publish, as a project publishes through `EntryPublisherInterface` ([Writing content](#writing-content)), the block tree as it's stored (`getBlockTree()`, `setBlockTree()`, `getBlockTreeJson()`) and the translation state (`EntryTranslationInterface::getTranslated()` and `setTranslated()`). A project reads a translation's state through [`TranslationStateInterface`](#translation-state).
 
 ### Media items
 
@@ -304,7 +304,7 @@ The bookkeeping methods are internal: `setUuid()` and `setCreatedAt()`, which an
 | `getPoster()`, `setPoster(?MediaItemInterface)` | A video's poster, an image media item. |
 | `getCreatedAt()`, `getChangedAt()` | In UTC. `changedAt` is when its metadata, focal point or file was last saved. |
 
-Its translations are `MediaItemTranslationInterface`, with `getAltText()` and `setAltText()`. The bookkeeping methods are internal: `setUuid()`, which an import uses, the setters of what's read from its file (`setKind()`, `setOriginalFilename()`, `setPath()`, `setMimeType()`, `setSize()`, `setDimensions()` and `setChecksum()`), which uploading and [replacing a file](media.md#replacing-a-file) set, and `setChangedAt()`.
+Its translations are `MediaItemTranslationInterface`, with `getAltText()` and `setAltText()`. The bookkeeping methods are internal: `setUuid()`, which an import uses, the setters of what's read from its file (`setKind()`, `setOriginalFilename()`, `setPath()`, `setMimeType()`, `setSize()`, `setDimensions()` and `setChecksum()`), which uploading, through `MediaUploaderInterface` ([Writing content](#writing-content)), and [replacing a file](media.md#replacing-a-file) set, and `setChangedAt()`.
 
 ## Field types
 
