@@ -15,7 +15,8 @@ use Symfony\Contracts\Service\ResetInterface;
  * name in it, ordered by position, for the Product attribute binding's attribute parameter, and for the
  * product_attribute search. They're read once per request
  *
- * @internal
+ * Its class name is promised, so a project's Choice field can name it in choicesProvider. Its constructor is internal.
+ * See "Dynamic choices" in docs/spec/extending.md
  */
 final class ProductAttributeChoicesProvider implements ChoicesProviderInterface, ResetInterface
 {
@@ -23,6 +24,8 @@ final class ProductAttributeChoicesProvider implements ChoicesProviderInterface,
     private ?array $attributes = null;
 
     /**
+     * @internal
+     *
      * @param RepositoryInterface<ProductAttributeInterface> $attributeRepository
      */
     public function __construct(private readonly RepositoryInterface $attributeRepository)

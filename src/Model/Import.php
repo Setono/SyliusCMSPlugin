@@ -60,6 +60,9 @@ class Import implements ImportInterface
         return $this->filename;
     }
 
+    /**
+     * @internal
+     */
     public function setFilename(string $filename): void
     {
         $this->filename = $filename;
@@ -70,6 +73,9 @@ class Import implements ImportInterface
         return $this->path;
     }
 
+    /**
+     * @internal
+     */
     public function setPath(string $path): void
     {
         $this->path = $path;
@@ -83,6 +89,9 @@ class Import implements ImportInterface
         return UtcColumn::read($this->createdAt);
     }
 
+    /**
+     * @internal
+     */
     public function setCreatedAt(\DateTimeImmutable $createdAt): void
     {
         $this->createdAt = self::utc($createdAt);
@@ -108,6 +117,9 @@ class Import implements ImportInterface
         return UtcColumn::read($this->startedAt);
     }
 
+    /**
+     * @internal
+     */
     public function start(\DateTimeImmutable $startedAt): void
     {
         $this->startedAt = self::utc($startedAt);
@@ -118,11 +130,17 @@ class Import implements ImportInterface
         return $this->isWaiting() && null !== $this->startedAt;
     }
 
+    /**
+     * @internal
+     */
     public function retry(): void
     {
         $this->startedAt = null;
     }
 
+    /**
+     * @internal
+     */
     public function check(array $dryRun): void
     {
         $this->assertState(ImportState::Checking);
@@ -132,11 +150,17 @@ class Import implements ImportInterface
         $this->startedAt = null;
     }
 
+    /**
+     * @internal
+     */
     public function getDryRun(): ?array
     {
         return $this->dryRun;
     }
 
+    /**
+     * @internal
+     */
     public function confirm(bool $overwrite, bool $publish): void
     {
         $this->assertState(ImportState::Checked);
@@ -156,6 +180,9 @@ class Import implements ImportInterface
         return $this->publish;
     }
 
+    /**
+     * @internal
+     */
     public function finish(array $result, \DateTimeImmutable $finishedAt): void
     {
         $this->assertState(ImportState::Checking, ImportState::Importing);
@@ -166,11 +193,17 @@ class Import implements ImportInterface
         $this->finishedAt = self::utc($finishedAt);
     }
 
+    /**
+     * @internal
+     */
     public function getResult(): ?array
     {
         return $this->result;
     }
 
+    /**
+     * @internal
+     */
     public function abandon(\DateTimeImmutable $abandonedAt): void
     {
         if (!$this->isAbandonable()) {
@@ -187,6 +220,9 @@ class Import implements ImportInterface
         return UtcColumn::read($this->finishedAt);
     }
 
+    /**
+     * @internal
+     */
     public function fail(string $reason, \DateTimeImmutable $failedAt): void
     {
         $this->assertState(ImportState::Checking, ImportState::Importing);
@@ -197,6 +233,9 @@ class Import implements ImportInterface
         $this->finishedAt = self::utc($failedAt);
     }
 
+    /**
+     * @internal
+     */
     public function stop(\DateTimeImmutable $stoppedAt): void
     {
         if (!$this->isRunning()) {

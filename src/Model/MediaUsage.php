@@ -34,6 +34,9 @@ class MediaUsage implements MediaUsageInterface
         return $this->entry;
     }
 
+    /**
+     * @internal
+     */
     public function setEntry(?EntryInterface $entry): void
     {
         $this->entry = $entry;
@@ -44,6 +47,9 @@ class MediaUsage implements MediaUsageInterface
         return $this->preset;
     }
 
+    /**
+     * @internal
+     */
     public function setPreset(?EditorPresetInterface $preset): void
     {
         $this->preset = $preset;
@@ -54,6 +60,9 @@ class MediaUsage implements MediaUsageInterface
         return $this->mediaItemUuid;
     }
 
+    /**
+     * @internal
+     */
     public function setMediaItemUuid(string $mediaItemUuid): void
     {
         $this->mediaItemUuid = $mediaItemUuid;
@@ -64,6 +73,9 @@ class MediaUsage implements MediaUsageInterface
         return $this->inDraft;
     }
 
+    /**
+     * @internal
+     */
     public function setInDraft(bool $inDraft): void
     {
         $this->inDraft = $inDraft;
@@ -74,6 +86,9 @@ class MediaUsage implements MediaUsageInterface
         return $this->inPublished;
     }
 
+    /**
+     * @internal
+     */
     public function setInPublished(bool $inPublished): void
     {
         $this->inPublished = $inPublished;

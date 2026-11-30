@@ -24,6 +24,9 @@ class BestsellerScore implements BestsellerScoreInterface
         return $this->channelCode;
     }
 
+    /**
+     * @internal
+     */
     public function setChannelCode(string $channelCode): void
     {
         $this->channelCode = $channelCode;
@@ -34,6 +37,9 @@ class BestsellerScore implements BestsellerScoreInterface
         return $this->productCode;
     }
 
+    /**
+     * @internal
+     */
     public function setProductCode(string $productCode): void
     {
         $this->productCode = $productCode;
@@ -44,6 +50,9 @@ class BestsellerScore implements BestsellerScoreInterface
         return $this->score;
     }
 
+    /**
+     * @internal
+     */
     public function setScore(float $score): void
     {
         $this->score = $score;

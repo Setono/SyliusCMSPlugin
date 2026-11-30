@@ -21,6 +21,9 @@ use Setono\SyliusCMSPlugin\Field\Code;
 )]
 final class EmbedCode
 {
+    /**
+     * @internal
+     */
     public const CODE = 'embed_code';
 
     #[Code(label: 'setono_sylius_cms.field.embed_code.code', help: 'setono_sylius_cms.field.embed_code.code_help')]

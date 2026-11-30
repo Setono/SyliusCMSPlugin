@@ -41,11 +41,17 @@ class ScheduledPublish implements ScheduledPublishInterface
         return $this->entry;
     }
 
+    /**
+     * @internal
+     */
     public function setEntry(EntryInterface $entry): void
     {
         $this->entry = $entry;
     }
 
+    /**
+     * @internal
+     */
     public function schedule(\DateTimeImmutable $publishAt, ?string $scheduledBy): void
     {
         $this->publishAt = $publishAt->setTimezone(new \DateTimeZone('UTC'));
@@ -72,6 +78,9 @@ class ScheduledPublish implements ScheduledPublishInterface
         return $this->scheduledBy;
     }
 
+    /**
+     * @internal
+     */
     public function fail(string $reason): void
     {
         $this->failureReason = $reason;

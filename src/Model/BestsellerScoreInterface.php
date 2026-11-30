@@ -11,6 +11,8 @@ use Sylius\Resource\Model\ResourceInterface;
  * calculator last scored it. setono:cms:bestsellers:compute replaces a channel's rows, and the Bestsellers source joins
  * the products a shopper may see against the channel's. Channels and products are named by code, as the calculator
  * names them, so the rows are written without loading either. See "Bestsellers" in docs/spec/sources.md
+ *
+ * The plugin alone writes it, so the methods that change it are @internal. See "Resources" in docs/spec/extending.md
  */
 interface BestsellerScoreInterface extends ResourceInterface
 {
@@ -18,10 +20,16 @@ interface BestsellerScoreInterface extends ResourceInterface
 
     public function getChannelCode(): string;
 
+    /**
+     * @internal
+     */
     public function setChannelCode(string $channelCode): void;
 
     public function getProductCode(): string;
 
+    /**
+     * @internal
+     */
     public function setProductCode(string $productCode): void;
 
     /**
@@ -29,5 +37,8 @@ interface BestsellerScoreInterface extends ResourceInterface
      */
     public function getScore(): float;
 
+    /**
+     * @internal
+     */
     public function setScore(float $score): void;
 }
