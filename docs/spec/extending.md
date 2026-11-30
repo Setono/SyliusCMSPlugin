@@ -9,7 +9,7 @@ The developer-facing API: attributes, field types, interfaces, events, Twig func
 
 Everything a developer adds is a PHP class registered by attribute: block types, layouts, content types, sources, condition kinds, bindable properties, link targets, context resolvers and upgraders. Where one of these has settings that editors fill in, each setting is a typed property with a [field attribute](#field-types). Symfony Validator constraints sit on the same properties.
 
-- **Discovery.** Classes with these attributes are registered through Symfony autoconfiguration, so in an app they only need to be under a resource the app's `services.yaml` loads. A bundle registers them as autoconfigured services too (`autoconfigure: true`), since the service tags autoconfiguration gives them, such as `setono_sylius_cms.block_type`, are internal. Block types and layouts are registered as metadata, not as shared services, because they're hydrated per use.
+- **Discovery.** Classes with these attributes are registered through Symfony autoconfiguration, so in an app they only need to be under a resource the app's `services.yaml` loads. A bundle registers them as autoconfigured services too (`autoconfigure: true`), since the service tags autoconfiguration gives them, such as `setono_sylius_cms.block_type`, are internal. The one exception is `setono_sylius_cms.problem_kind` with `lint: true`, the tag a project adds to a [problem kind](#problem-kinds) for `setono:cms:lint` to report it. Block types and layouts are registered as metadata, not as shared services, because they're hydrated per use.
 - **Services.** Sources, condition kinds, bindable properties, link targets, context resolvers, upgraders, field type handlers and [problem kinds](#problem-kinds) are services and can take constructor dependencies.
 - **Parameters.** A source, condition kind or bindable property with parameters names a parameters class in its attribute (`params:`). That class's typed properties carry field attributes, and the plugin passes a hydrated instance to the service's method. Without `params:`, the method gets an instance of `Setono\SyliusCMSPlugin\Attribute\NoParams`.
 - **Codes are unique per kind.** Two block types with the same code fail the container build, and so on for every kind. Codes match `^[a-z][a-z0-9_]*$` and never change once content uses them. Projects should prefix theirs, such as `app_hero`.
@@ -770,7 +770,7 @@ interface PresetProblemKindInterface
 
 `PresetProblem`'s constructor takes `kind`, `severity`, `preset`, `message` and an optional `fix`: `Fix::onPresetsScreen($preset)` for an editor preset, or `null` for a code preset, which is fixed in code. Of `Setono\SyliusCMSPlugin\Preset\Preset`, a kind reads `blocks` (its top-level `StoredBlock`s), `id()` (an editor preset's UUID, or a code preset's code) and `isFromCode()`.
 
-**`setono:cms:lint`** reports a kind's problems too when its service is also tagged `setono_sylius_cms.problem_kind` with `lint: true`, as the shipped kinds about stored content are:
+**`setono:cms:lint`** reports a kind's problems too when its service is also tagged `setono_sylius_cms.problem_kind` with `lint: true`, as the shipped kinds about stored content are. It's the one service tag the plugin promises ([The model](#the-model)):
 
 ```yaml
 services:
