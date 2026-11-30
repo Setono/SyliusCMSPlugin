@@ -48,7 +48,7 @@ final class ExportPresetCommandTest extends KernelTestCase
         // The media field is left empty
         self::assertSame([['heading', ['text' => ['en_US' => 'Spring sale']]], ['image', ['caption' => ['en_US' => 'Our shop']]]], array_map(static fn (array $block): array => [$block['type'], $block['fields']], $written['blocks']));
 
-        $validated = self::command('setono:cms:preset:validate', ['paths' => [$file]]);
+        $validated = self::command('setono:cms:preset:validate', ['path' => [$file]]);
         self::assertSame(Command::SUCCESS, $validated->getStatusCode(), $validated->getDisplay());
         self::assertStringContainsString('[OK] 1 preset file is valid.', self::display($validated));
     }

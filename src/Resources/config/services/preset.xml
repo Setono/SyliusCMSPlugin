@@ -23,7 +23,7 @@
 
         <!-- The presets editors saved, read from their rows -->
         <service id="Setono\SyliusCMSPlugin\Preset\EditorPresetProvider" class="Setono\SyliusCMSPlugin\Preset\EditorPresetProvider">
-            <argument type="service" id="setono_sylius_cms.repository.editor_preset"/>
+            <argument type="service" id="Setono\SyliusCMSPlugin\Repository\EditorPresetRepositoryInterface"/>
             <argument type="service" id="logger"/>
 
             <tag name="setono_sylius_cms.preset_provider" priority="50"/>
@@ -31,7 +31,7 @@
 
         <!-- Saves editor presets at once: ★ in the builder, Replace, a rename, a new category and an import -->
         <service id="Setono\SyliusCMSPlugin\Preset\EditorPresetSaver" class="Setono\SyliusCMSPlugin\Preset\EditorPresetSaver">
-            <argument type="service" id="setono_sylius_cms.repository.editor_preset"/>
+            <argument type="service" id="Setono\SyliusCMSPlugin\Repository\EditorPresetRepositoryInterface"/>
             <argument type="service" id="setono_sylius_cms.factory.editor_preset"/>
             <argument type="service" id="doctrine"/>
             <argument type="service" id="clock"/>
@@ -39,7 +39,7 @@
         <service id="Setono\SyliusCMSPlugin\Preset\EditorPresetSaverInterface" alias="Setono\SyliusCMSPlugin\Preset\EditorPresetSaver"/>
 
         <service id="Setono\SyliusCMSPlugin\Preset\EditorPresetDeleter" class="Setono\SyliusCMSPlugin\Preset\EditorPresetDeleter">
-            <argument type="service" id="setono_sylius_cms.repository.editor_preset"/>
+            <argument type="service" id="Setono\SyliusCMSPlugin\Repository\EditorPresetRepositoryInterface"/>
             <argument type="service" id="doctrine"/>
         </service>
         <service id="Setono\SyliusCMSPlugin\Preset\EditorPresetDeleterInterface" alias="Setono\SyliusCMSPlugin\Preset\EditorPresetDeleter"/>

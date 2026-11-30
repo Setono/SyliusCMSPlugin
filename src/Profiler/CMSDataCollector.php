@@ -9,7 +9,7 @@ use Setono\SyliusCMSPlugin\Model\EntryInterface;
 use Setono\SyliusCMSPlugin\Model\PlacementInterface;
 use Setono\SyliusCMSPlugin\Model\SnippetInterface;
 use Setono\SyliusCMSPlugin\Query\NotVisibleReason;
-use Setono\SyliusCMSPlugin\Query\VisibleEntriesQueryInterface;
+use Setono\SyliusCMSPlugin\Query\NotVisibleReasonsInterface;
 use Setono\SyliusCMSPlugin\Registry\SlotRegistryInterface;
 use Setono\SyliusCMSPlugin\Rendering\CandidatePlacement;
 use Setono\SyliusCMSPlugin\Rendering\PlacementOutcome;
@@ -57,7 +57,7 @@ final class CMSDataCollector extends DataCollector implements LateDataCollectorI
     public function __construct(
         private readonly RenderedSlots $slots,
         private readonly SlotRegistryInterface $slotRegistry,
-        private readonly VisibleEntriesQueryInterface $visibleEntries,
+        private readonly NotVisibleReasonsInterface $notVisibleReasons,
         private readonly EntryRepositoryInterface $entries,
         private readonly PlacementRepositoryInterface $placements,
         private readonly ChannelContextInterface $channelContext,
@@ -272,7 +272,7 @@ final class CMSDataCollector extends DataCollector implements LateDataCollectorI
 
         $reasons = [];
         if ([] !== $notVisible && null !== $trace->renderContext) {
-            foreach ($this->visibleEntries->whyNotVisible(SnippetInterface::CONTENT_TYPE, array_values($notVisible), $trace->renderContext) as $uuid => $reason) {
+            foreach ($this->notVisibleReasons->whyNotVisible(SnippetInterface::CONTENT_TYPE, array_values($notVisible), $trace->renderContext) as $uuid => $reason) {
                 $reasons[$uuid] = $reason->value;
             }
         }

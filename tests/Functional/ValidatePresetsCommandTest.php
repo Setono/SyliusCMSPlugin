@@ -39,6 +39,19 @@ final class ValidatePresetsCommandTest extends KernelTestCase
     }
 
     /**
+     * The argument is named as "Console commands" in docs/spec/extending.md writes it, which --help shows
+     *
+     * @test
+     */
+    public function it_takes_the_files_to_validate_as_its_path_argument(): void
+    {
+        self::bootKernel();
+        $command = (new Application(self::$kernel))->find('setono:cms:preset:validate');
+
+        self::assertSame('setono:cms:preset:validate [<path>...]', $command->getSynopsis());
+    }
+
+    /**
      * @test
      */
     public function it_exits_non_zero_naming_each_error_of_the_files_given(): void
@@ -132,7 +145,7 @@ final class ValidatePresetsCommandTest extends KernelTestCase
     {
         self::bootKernel();
         $tester = new CommandTester((new Application(self::$kernel))->find('setono:cms:preset:validate'));
-        $tester->execute(['paths' => $paths], ['decorated' => false]);
+        $tester->execute(['path' => $paths], ['decorated' => false]);
 
         return $tester;
     }

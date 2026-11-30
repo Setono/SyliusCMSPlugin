@@ -48,14 +48,14 @@ final class Rating extends Field
 namespace App\CMS\Field;
 
 use Setono\SyliusCMSPlugin\Field\Field;
-use Setono\SyliusCMSPlugin\Field\FieldHandlerInterface;
+use Setono\SyliusCMSPlugin\Field\FitCheckingFieldHandlerInterface;
 use Setono\SyliusCMSPlugin\Field\HydrationContext;
 use Symfony\Component\Validator\Context\ExecutionContextInterface;
 
 /**
  * Stores a rating as a whole number from 1 to the field's max
  */
-final class RatingHandler implements FieldHandlerInterface
+final class RatingHandler implements FitCheckingFieldHandlerInterface
 {
     public function schema(Field $field): array
     {
@@ -70,7 +70,7 @@ final class RatingHandler implements FieldHandlerInterface
 
     public function hydrate(Field $field, mixed $value, HydrationContext $context): ?int
     {
-        return self::fits($field, $value) ? $value : null;
+        return $this->fits($field, $value) ? $value : null;
     }
 
     public function references(Field $field, mixed $value): iterable
@@ -80,7 +80,7 @@ final class RatingHandler implements FieldHandlerInterface
 
     public function validate(Field $field, mixed $value, ExecutionContextInterface $context): void
     {
-        if (null !== $value && !self::fits($field, $value)) {
+        if (null !== $value && !$this->fits($field, $value)) {
             $context->buildViolation('app.cms.rating.out_of_range')
                 ->setParameter('%max%', (string) self::max($field))
                 ->addViolation()
@@ -91,7 +91,7 @@ final class RatingHandler implements FieldHandlerInterface
     /**
      * @phpstan-assert-if-true int $value
      */
-    private static function fits(Field $field, mixed $value): bool
+    public function fits(Field $field, mixed $value): bool
     {
         return is_int($value) && $value >= 1 && $value <= self::max($field);
     }
@@ -109,6 +109,7 @@ final class RatingHandler implements FieldHandlerInterface
 | `hydrate()` | Turns a stored value into what templates get, lazily. `null` means it's missing, also for a stored value that doesn't fit. Records it refers to are in `$context->references`, loaded before rendering. |
 | `references()` | The records a value refers to, as `Setono\SyliusCMSPlugin\Field\Reference`s, such as `new Reference('media_item', $uuid, true)`. They're loaded with every other reference on the page, kept in the media usage index, and brought along by an export when the third argument says it depends on them. |
 | `validate()` | Adds a violation for a value that doesn't fit, which refuses the publish. Messages are in the `validators` domain. |
+| `fits()` | Whether a stored value fits the field type, from `FitCheckingFieldHandlerInterface`, which is optional ([below](#taking-part-in-the-plugins-checks)). |
 
 Autoconfiguration tags a service that implements `FieldHandlerInterface`, so the handler can take dependencies, such as
 the translator to translate its field control's own strings into `x-cms-options`.
@@ -228,9 +229,62 @@ The container build checks every field type that the block types, layouts, conte
 use: a code used twice, a code that isn't `^[a-z][a-z0-9_]*$`, and a project's own field type without a valid `control`
 fail it.
 
+## Taking part in the plugin's checks
+
+Three optional interfaces, in `Setono\SyliusCMSPlugin\Field`, let a handler say more about its values. Each extends
+`FieldHandlerInterface`, so the handler implements them in its place.
+
+**Whether a value fits.** A value that doesn't fit its field type counts as missing, and the admin flags it as an error,
+which `setono:cms:lint` reports. Without `FitCheckingFieldHandlerInterface`, a value fits when its JSON type is the
+schema's, so any integer would be a rating. The rating handler implements it, so a 7 is flagged.
+
+`fits()` gets one value that isn't missing. `validate()` still refuses a value that doesn't fit, with a message saying
+why, and `hydrate()` still gives `null` for it. A value that renders but that publish should refuse fits, as a Number
+field's number outside its range does.
+
+**Whether a value holds nothing.** `null`, `''` and `[]` are missing. A field type whose values are objects can hold
+nothing in another shape, such as an empty rich text document. `EmptinessCheckingFieldHandlerInterface::isEmpty()` says
+so, and such a value counts as missing: a required field refuses it, and a translatable field falls back past it. The
+test application's opening hours call a week without hours or a photo empty:
+
+```php
+public function isEmpty(Field $field, mixed $value): bool
+{
+    return ['days' => []] === $value;
+}
+```
+
+**What's saved.** `SanitizingFieldHandlerInterface::sanitize()` cleans up each value the builder's autosave saves, such
+as rich text dropping what its schema doesn't have. The opening hours leave out a day without hours and keep the
+photo's UUID in lowercase. A draft saves even when it's invalid, so give back a value you can't clean up as it is, and
+let publish refuse it:
+
+```php
+public function sanitize(Field $field, mixed $value): mixed
+{
+    if (!$this->fits($field, $value)) {
+        return $value;
+    }
+
+    if (isset($value['days'])) {
+        $value['days'] = array_filter($value['days'], static fn (mixed $hours): bool => null !== $hours && ['opens' => '', 'closes' => ''] !== $hours);
+    }
+
+    if (isset($value['photo'])) {
+        $value['photo'] = strtolower($value['photo']);
+    }
+
+    return $value;
+}
+```
+
+A link target has optional interfaces of its own, which every Link field and rich text use
+([Adding a link target](link-targets.md)).
+
 ## More
 
 The test application's opening hours field type stores an object with a media item in it, translates its field
-control's strings, and picks the media item with `.builder.pickMedia()`: `tests/Application/Field/OpeningHours.php`,
-`OpeningHoursHandler.php` and `tests/Application/public/cms/opening-hours.js`. The full contract is in
-[Field types](../spec/extending.md#field-types) and [Field controls](../spec/extending.md#field-controls).
+control's strings, picks the media item with `.builder.pickMedia()`, and implements all three optional interfaces:
+`tests/Application/Field/OpeningHours.php`, `OpeningHoursHandler.php` and `tests/Application/public/cms/opening-hours.js`.
+The full contract is in [Field types](../spec/extending.md#field-types) and
+[Field controls](../spec/extending.md#field-controls).

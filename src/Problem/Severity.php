@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Setono\SyliusCMSPlugin\Problem;
 
 /**
- * How bad a problem is. See "Problems" in docs/spec/admin.md
+ * How bad a problem is. See "Problem kinds" in docs/spec/extending.md and "Problems" in docs/spec/admin.md
  */
 enum Severity: string
 {
@@ -17,6 +17,8 @@ enum Severity: string
 
     /**
      * The problems, of entries or of presets, with the errors first, each in the order given, as the admin lists them
+     *
+     * @internal
      *
      * @template T of Problem|PresetProblem
      *

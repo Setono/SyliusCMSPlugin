@@ -12,6 +12,7 @@ use Setono\SyliusCMSPlugin\Problem\ProblemCountUpdater;
 use Setono\SyliusCMSPlugin\Problem\ProblemFinder;
 use Setono\SyliusCMSPlugin\Problem\ReferenceProblemKindInterface;
 use Setono\SyliusCMSPlugin\Problem\TimeDependentProblemKindInterface;
+use Symfony\Component\Config\Resource\FileResource;
 use Symfony\Component\DependencyInjection\Argument\IteratorArgument;
 use Symfony\Component\DependencyInjection\Compiler\CompilerPassInterface;
 use Symfony\Component\DependencyInjection\Compiler\PriorityTaggedServiceTrait;
@@ -22,7 +23,8 @@ use Symfony\Component\DependencyInjection\Reference;
  * Hands the problem kinds, the services tagged setono_sylius_cms.problem_kind, to the problem finder, which the
  * overview page reads every kind through, and those whose tag has `lint: true` to setono:cms:lint. The time-dependent
  * kinds go to the problem count provider, which finds their problems when it reads the counts, and the others to the
- * problem count updater, which stores theirs, with their classes to the fingerprint of what the counts depend on.
+ * problem count updater, which stores theirs, with their classes and a hash of each one's file to the fingerprint of
+ * what the counts depend on, so a deploy that changes a kind's code counts every entry again.
  * Those of them about references go to the problem count listener, with the classes they reference and the fields
  * they refer to them by. A tag's `priority` orders them. See "Problems" in docs/spec/admin.md
  */
@@ -61,7 +63,7 @@ final class RegisterProblemKindsPass implements CompilerPassInterface
         }
 
         if ($container->hasDefinition(ProblemCountFingerprint::class)) {
-            $container->getDefinition(ProblemCountFingerprint::class)->setArgument(0, array_map(static fn (Reference $kind): string => $classes[(string) $kind], $stored));
+            $container->getDefinition(ProblemCountFingerprint::class)->setArgument(0, self::codeOf($container, array_map(static fn (Reference $kind): string => $classes[(string) $kind], $stored)));
         }
 
         if ($container->hasDefinition(ProblemCountProvider::class)) {
@@ -111,6 +113,32 @@ final class RegisterProblemKindsPass implements CompilerPassInterface
         }
 
         return array_filter($fields, static fn (?array $classFields): bool => null !== $classFields);
+    }
+
+    /**
+     * The kinds' classes, each with a hash of its file, which the container is built again for when it changes, as in
+     * development
+     *
+     * @param list<class-string> $classes
+     *
+     * @return array<class-string, string>
+     */
+    private static function codeOf(ContainerBuilder $container, array $classes): array
+    {
+        $code = [];
+        foreach ($classes as $class) {
+            $file = (new \ReflectionClass($class))->getFileName();
+            $hash = is_string($file) ? hash_file('xxh128', $file) : false;
+            // Only PHP's own classes have no file
+            if (!is_string($file) || !is_string($hash)) {
+                throw new \LogicException(sprintf('The problem kind %s must be a class declared in a file', $class));
+            }
+
+            $container->addResource(new FileResource($file));
+            $code[$class] = $hash;
+        }
+
+        return $code;
     }
 
     /**

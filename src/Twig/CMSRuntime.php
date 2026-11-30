@@ -28,6 +28,7 @@ final readonly class CMSRuntime implements RuntimeExtensionInterface
         private FieldMarker $fieldMarker,
         private EntryFieldValues $entryFieldValues,
         private PreviewContext $previewContext,
+        private RenderContexts $renderContexts,
     ) {
     }
 
@@ -42,23 +43,19 @@ final readonly class CMSRuntime implements RuntimeExtensionInterface
     /**
      * Prints a field of a block, a layout or an entry. A block's or a layout's value is already hydrated, with fallback
      * resolved, and rich text is printed as its HTML. An entry's field is hydrated by its field type, and a translatable
-     * one falls back through the fallback chain of the render context's locale. In the builder's preview, a field of a block being rendered is marked, so editors
-     * can type it in place
+     * one falls back through the fallback chain of the render context's locale: the template's, or the shop's in a
+     * template the plugin didn't render, such as a theme's. In the builder's preview, a field of a block being rendered
+     * is marked, so editors can type it in place
      *
      * @param array<string, mixed> $context
      */
     public function field(array $context, object $subject, string $name): string
     {
-        $renderContext = $context[self::RENDER_CONTEXT] ?? null;
-
         if ($subject instanceof EntryInterface) {
-            if (!$renderContext instanceof RenderContext) {
-                throw new \LogicException(sprintf('An entry\'s fields can only be printed from a template that has the render context in "%s", such as a layout template', self::RENDER_CONTEXT));
-            }
-
-            return self::escape($subject, $name, $this->entryFieldValues->value($subject, $name, $renderContext));
+            return self::escape($subject, $name, $this->entryFieldValues->value($subject, $name, $this->renderContexts->of($context)));
         }
 
+        $renderContext = $context[self::RENDER_CONTEXT] ?? null;
         $html = self::escape($subject, $name, FieldValue::read($subject, $name));
 
         $view = self::viewOf($context['view'] ?? null, $subject);
@@ -73,7 +70,9 @@ final readonly class CMSRuntime implements RuntimeExtensionInterface
      * Reads a field of a block, a layout or an entry without printing it, such as a media list's ItemList to loop over or
      * a media field's media item. A block's or a layout's value is already hydrated, with fallback resolved, and null
      * when it's missing, such as a broken reference. An entry's field is hydrated by its field type, such as a Media
-     * field's media item, and a translatable one falls back through the fallback chain of the render context's locale. It's never marked for typing in place
+     * field's media item, and a translatable one falls back through the fallback chain of the render context's locale:
+     * the template's, or the shop's in a template the plugin didn't render, such as a theme's. It's never marked for
+     * typing in place
      *
      * @param array<string, mixed> $context
      */
@@ -83,12 +82,7 @@ final readonly class CMSRuntime implements RuntimeExtensionInterface
             return FieldValue::read($subject, $name);
         }
 
-        $renderContext = $context[self::RENDER_CONTEXT] ?? null;
-        if (!$renderContext instanceof RenderContext) {
-            throw new \LogicException(sprintf('An entry\'s fields can only be read from a template that has the render context in "%s", such as a layout template', self::RENDER_CONTEXT));
-        }
-
-        return $this->entryFieldValues->value($subject, $name, $renderContext);
+        return $this->entryFieldValues->value($subject, $name, $this->renderContexts->of($context));
     }
 
     /**

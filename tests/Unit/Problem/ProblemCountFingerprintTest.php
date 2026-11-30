@@ -45,7 +45,8 @@ final class ProblemCountFingerprintTest extends TestCase
 {
     use ProphecyTrait;
 
-    private const KINDS = [UnknownBlockType::class, MisfitValue::class];
+    /** The classes of the kinds whose problems are stored, each with a hash of its file */
+    private const KINDS = [UnknownBlockType::class => 'a1b2', MisfitValue::class => 'c3d4'];
 
     private const BLOCK_TYPES = ['heading' => Heading::class, 'spacer' => Spacer::class];
 
@@ -92,7 +93,8 @@ final class ProblemCountFingerprintTest extends TestCase
      */
     public function provideChangedCode(): iterable
     {
-        yield 'a problem kind added' => [self::fingerprint(kinds: [...self::KINDS, self::class])];
+        yield 'a problem kind added' => [self::fingerprint(kinds: [...self::KINDS, self::class => 'e5f6'])];
+        yield 'a problem kind\'s code changed' => [self::fingerprint(kinds: [MisfitValue::class => 'e5f6'] + self::KINDS)];
         yield 'a block type removed' => [self::fingerprint(blockTypes: ['heading' => Heading::class])];
         yield 'a block type switched off' => [self::fingerprint(disabledBlockTypes: ['spacer'])];
         yield 'a content type removed' => [self::fingerprint(contentTypes: ['page' => self::CONTENT_TYPES['page']])];
@@ -147,7 +149,7 @@ final class ProblemCountFingerprintTest extends TestCase
     }
 
     /**
-     * @param list<class-string> $kinds
+     * @param array<class-string, string> $kinds
      * @param array<string, class-string>|BlockTypeRegistryInterface $blockTypes
      * @param list<string> $disabledBlockTypes
      * @param array<string, array{model: class-string<EntryInterface>, translation: class-string|null, resource: string}> $contentTypes

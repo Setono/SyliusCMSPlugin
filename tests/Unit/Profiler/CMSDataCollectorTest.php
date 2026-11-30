@@ -15,7 +15,7 @@ use Setono\SyliusCMSPlugin\Profiler\CMSDataCollector;
 use Setono\SyliusCMSPlugin\Profiler\RecordedFailure;
 use Setono\SyliusCMSPlugin\Profiler\RenderedSlots;
 use Setono\SyliusCMSPlugin\Query\NotVisibleReason;
-use Setono\SyliusCMSPlugin\Query\VisibleEntriesQueryInterface;
+use Setono\SyliusCMSPlugin\Query\NotVisibleReasonsInterface;
 use Setono\SyliusCMSPlugin\Registry\SlotRegistry;
 use Setono\SyliusCMSPlugin\Rendering\CandidatePlacement;
 use Setono\SyliusCMSPlugin\Rendering\PlacementData;
@@ -34,8 +34,8 @@ final class CMSDataCollectorTest extends TestCase
 {
     use ProphecyTrait;
 
-    /** @var ObjectProphecy<VisibleEntriesQueryInterface> */
-    private ObjectProphecy $visibleEntries;
+    /** @var ObjectProphecy<NotVisibleReasonsInterface> */
+    private ObjectProphecy $notVisibleReasons;
 
     /** @var ObjectProphecy<EntryRepositoryInterface> */
     private ObjectProphecy $entries;
@@ -57,7 +57,7 @@ final class CMSDataCollectorTest extends TestCase
         $this->mainRequest = new Request();
         $this->requestStack = new RequestStack();
         $this->requestStack->push($this->mainRequest);
-        $this->visibleEntries = $this->prophesize(VisibleEntriesQueryInterface::class);
+        $this->notVisibleReasons = $this->prophesize(NotVisibleReasonsInterface::class);
         $this->entries = $this->prophesize(EntryRepositoryInterface::class);
         $this->entries->findByUuids(Argument::any())->willReturn([]);
         $this->placements = $this->prophesize(PlacementRepositoryInterface::class);
@@ -96,7 +96,7 @@ final class CMSDataCollectorTest extends TestCase
             new CandidatePlacement(self::placement('06', $capped), PlacementOutcome::CapReached, $capped),
         ];
         $this->slots->end($slot, 1.5);
-        $this->visibleEntries->whyNotVisible('snippet', [$draft->getUuid(), $wholesale->getUuid()], $renderContext)->willReturn([
+        $this->notVisibleReasons->whyNotVisible('snippet', [$draft->getUuid(), $wholesale->getUuid()], $renderContext)->willReturn([
             $wholesale->getUuid() => NotVisibleReason::OutsideAudience,
             $draft->getUuid() => NotVisibleReason::NotPublished,
         ]);
@@ -125,7 +125,7 @@ final class CMSDataCollectorTest extends TestCase
         $slot = $this->slots->start('shop.top');
         $slot->renderContext = Rendering::context();
         $slot->candidates = [new CandidatePlacement(self::placement('01', $gone), PlacementOutcome::SnippetNotVisible)];
-        $this->visibleEntries->whyNotVisible(Argument::cetera())->willReturn([]);
+        $this->notVisibleReasons->whyNotVisible(Argument::cetera())->willReturn([]);
 
         $candidate = $this->collected()->getSlots()[0]['candidates'][0] ?? null;
 
@@ -207,7 +207,7 @@ final class CMSDataCollectorTest extends TestCase
         $slot = $this->slots->start('shop.top');
         $slot->renderContext = Rendering::context();
         $slot->candidates = [new CandidatePlacement(self::placement('01', $draft), PlacementOutcome::SnippetNotVisible)];
-        $this->visibleEntries->whyNotVisible(Argument::cetera())->willReturn([$draft->getUuid() => NotVisibleReason::Disabled])->shouldBeCalledOnce();
+        $this->notVisibleReasons->whyNotVisible(Argument::cetera())->willReturn([$draft->getUuid() => NotVisibleReason::Disabled])->shouldBeCalledOnce();
         $this->entries->findByUuids(Argument::any())->willReturn([$draft])->shouldBeCalledOnce();
         $this->placements->findOutsideChannel(Argument::cetera())->willReturn([])->shouldBeCalledOnce();
 
@@ -281,7 +281,7 @@ final class CMSDataCollectorTest extends TestCase
         $slot = $this->slots->start('shop.top');
         $slot->renderContext = Rendering::context();
         $slot->candidates = [new CandidatePlacement(self::placement('01', $draft), PlacementOutcome::SnippetNotVisible)];
-        $this->visibleEntries->whyNotVisible(Argument::cetera())->shouldNotBeCalled();
+        $this->notVisibleReasons->whyNotVisible(Argument::cetera())->shouldNotBeCalled();
         $this->entries->findByUuids(Argument::any())->shouldNotBeCalled();
         $this->placements->findOutsideChannel(Argument::cetera())->shouldNotBeCalled();
 
@@ -365,7 +365,7 @@ final class CMSDataCollectorTest extends TestCase
             'shop.footer' => ['label' => 'setono_sylius_cms.slot.shop.footer', 'provides' => [], 'cap' => null],
             'product.after_price' => ['label' => 'setono_sylius_cms.slot.product.after_price', 'provides' => ['product'], 'cap' => null, 'template_event' => ['name' => 'sylius.shop.product.show.right_sidebar', 'priority' => 28]],
             'taxon.header' => ['label' => 'setono_sylius_cms.slot.taxon.header', 'provides' => ['taxon'], 'cap' => null, 'template_event' => ['name' => 'sylius.shop.taxon.header', 'priority' => 1]],
-        ]), $this->visibleEntries->reveal(), $this->entries->reveal(), $this->placements->reveal(), $this->channelContext->reveal(), $this->requestStack);
+        ]), $this->notVisibleReasons->reveal(), $this->entries->reveal(), $this->placements->reveal(), $this->channelContext->reveal(), $this->requestStack);
     }
 
     private static function snippet(string $title): SnippetInterface

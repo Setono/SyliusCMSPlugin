@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace Setono\SyliusCMSPlugin\Tests\Unit\Event;
+namespace Setono\SyliusCMSPlugin\Tests\Unit\Publishing;
 
 use PHPUnit\Framework\TestCase;
-use Setono\SyliusCMSPlugin\Event\AfterCommitDispatcher;
 use Setono\SyliusCMSPlugin\Event\EntryCreated;
 use Setono\SyliusCMSPlugin\Event\EntryPublished;
+use Setono\SyliusCMSPlugin\Publishing\AfterCommitDispatcher;
 use Symfony\Component\EventDispatcher\EventDispatcher;
 
 /**

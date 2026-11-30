@@ -21,7 +21,7 @@ use Setono\SyliusCMSPlugin\Targeting\AudienceMode;
  * "cms_visible_", so callers can add theirs. Each rule is one condition, which the visible queries require and
  * whyNotVisible() checks in order
  */
-final readonly class VisibleEntriesQuery implements VisibleEntriesQueryInterface
+final readonly class VisibleEntriesQuery implements VisibleEntriesQueryInterface, NotVisibleReasonsInterface
 {
     public function __construct(
         private ManagerRegistry $managerRegistry,

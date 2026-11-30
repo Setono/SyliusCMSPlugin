@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace Setono\SyliusCMSPlugin\Tests\Unit\Event;
+namespace Setono\SyliusCMSPlugin\Tests\Unit\Publishing;
 
 use PHPUnit\Framework\TestCase;
 use Prophecy\Argument;
 use Prophecy\PhpUnit\ProphecyTrait;
 use Prophecy\Prophecy\ObjectProphecy;
-use Setono\SyliusCMSPlugin\Event\AfterCommitMessageBus;
 use Setono\SyliusCMSPlugin\Media\DeleteReplacedFile;
+use Setono\SyliusCMSPlugin\Publishing\AfterCommitMessageBus;
 use Symfony\Component\Messenger\Envelope;
 use Symfony\Component\Messenger\MessageBusInterface;
 use Symfony\Component\Messenger\Stamp\DelayStamp;

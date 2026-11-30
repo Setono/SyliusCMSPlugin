@@ -6,7 +6,9 @@ namespace Setono\SyliusCMSPlugin\Event;
 
 /**
  * A listener's veto of what the event comes before, such as a publish or a delete, with a message the admin shows.
- * For an event that extends Symfony's Event
+ * For an event that extends Symfony's Event. The pre-events' veto() is promised through them, the trait isn't
+ *
+ * @internal
  */
 trait VetoTrait
 {

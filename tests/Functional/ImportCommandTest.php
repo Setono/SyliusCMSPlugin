@@ -384,6 +384,37 @@ final class ImportCommandTest extends KernelTestCase
     }
 
     /**
+     * What "Events" in docs/spec/extending.md promises a listener of ImportFinished: the UUIDs of the records it created,
+     * updated and left unchanged, and each reference that doesn't resolve, by the record that holds it, its label, its
+     * type and its code or UUID
+     *
+     * @test
+     */
+    public function it_gives_an_import_finished_listener_what_it_created_and_updated_and_each_reference_that_does_not_resolve(): void
+    {
+        self::createPageWithUuid(self::PAGE, 'Autumn sale (old)', 'autumn-sale');
+        /** @var \ArrayObject<int, ImportFinished> $heard */
+        $heard = new \ArrayObject();
+        self::eventDispatcher()->addListener(ImportFinished::class, static function (ImportFinished $event) use ($heard): void {
+            $heard->append($event);
+        });
+
+        $tester = self::import(['path' => self::FIXTURE, '--overwrite' => true], boot: false);
+
+        self::assertSame(Command::SUCCESS, $tester->getStatusCode(), $tester->getDisplay());
+        $finished = $heard->getArrayCopy();
+        self::assertCount(1, $finished);
+        $result = $finished[0]->result;
+        self::assertSame([self::INNER_SNIPPET, self::SNIPPET, self::PRESET, ...self::MEDIA_ITEMS, ...self::MEDIA_FOLDERS], $result->created());
+        self::assertSame([self::PAGE], $result->updated());
+        self::assertSame([], $result->unchanged());
+        self::assertSame(
+            [[self::SNIPPET, 'Autumn banner', 'taxon', 't_shirts']],
+            array_map(static fn (UnresolvedReference $reference): array => [$reference->uuid, $reference->label, $reference->type, $reference->id], $result->unresolvedReferences()),
+        );
+    }
+
+    /**
      * @test
      */
     public function it_skips_records_identical_to_the_targets_even_when_the_target_changed_them_later(): void

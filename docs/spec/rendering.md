@@ -102,7 +102,7 @@ The shipped stylesheet and carousel script ([Blocks](blocks.md)) load through th
 A Symfony profiler panel, in dev, lists each slot rendered on the page, including slots rendered in sub-requests such as `taxon.header`, with:
 
 - the context it resolved, and whether it came from the template event or a resolver
-- every candidate placement, in editor order, with whether it showed and, if not, why: its page scope didn't match, its snippet isn't published or is disabled, outside its date window, not in the channel, not translated or held back, or outside the audience, or the slot's cap was already reached
+- every candidate placement, in editor order, with whether it showed and, if not, why: its page scope didn't match, its snippet isn't published or is disabled, outside its date window, not in the channel, not translated or held back, or outside the audience, or the slot's cap was already reached. The reasons come from the plugin's rules of [when an entry shows](content-model.md#when-an-entry-shows), so a snippet that only a project's own visible entries query leaves out ([Extending](extending.md#sources)) shows as not visible with no reason
 - render time and any block that threw
 
 ## Kept for a later API
