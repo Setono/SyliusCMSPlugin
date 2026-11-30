@@ -103,7 +103,7 @@
             <argument type="service" id="Setono\SyliusCMSPlugin\Repository\PlacementRepositoryInterface"/>
             <argument type="service" id="Setono\SyliusCMSPlugin\Factory\PlacementFactoryInterface"/>
             <argument type="service" id="Setono\SyliusCMSPlugin\Publishing\EditRecorder"/>
-            <argument type="service" id="Setono\SyliusCMSPlugin\Event\AfterCommitDispatcher"/>
+            <argument type="service" id="Setono\SyliusCMSPlugin\Publishing\AfterCommitDispatcher"/>
         </service>
 
         <service id="Setono\SyliusCMSPlugin\Transfer\Import\ImportApplier" class="Setono\SyliusCMSPlugin\Transfer\Import\ImportApplier">
@@ -122,7 +122,7 @@
             <argument type="service" id="Setono\SyliusCMSPlugin\Validation\EntryValidatorInterface"/>
             <argument type="service" id="Setono\SyliusCMSPlugin\Publishing\EntryPublisherInterface"/>
             <argument type="service" id="Setono\SyliusCMSPlugin\Transfer\Import\TargetRecords"/>
-            <argument type="service" id="Setono\SyliusCMSPlugin\Event\AfterCommitDispatcher"/>
+            <argument type="service" id="Setono\SyliusCMSPlugin\Publishing\AfterCommitDispatcher"/>
         </service>
 
         <!-- Media come first, their files stored once the plan is complete (docs/spec/transfer.md#what-an-import-does) -->
@@ -132,8 +132,8 @@
             <argument type="service" id="Setono\SyliusCMSPlugin\Repository\MediaFolderRepositoryInterface"/>
             <argument type="service" id="setono_sylius_cms.factory.media_item"/>
             <argument type="service" id="setono_sylius_cms.factory.media_folder"/>
-            <argument type="service" id="Setono\SyliusCMSPlugin\Event\AfterCommitDispatcher"/>
-            <argument type="service" id="Setono\SyliusCMSPlugin\Event\AfterCommitMessageBus"/>
+            <argument type="service" id="Setono\SyliusCMSPlugin\Publishing\AfterCommitDispatcher"/>
+            <argument type="service" id="Setono\SyliusCMSPlugin\Publishing\AfterCommitMessageBus"/>
             <argument type="service" id="clock"/>
             <argument type="service" id="Setono\SyliusCMSPlugin\Media\GracePeriod"/>
         </service>
@@ -144,8 +144,8 @@
             <argument type="service" id="Setono\SyliusCMSPlugin\Transfer\Import\MediaApplier"/>
             <argument type="service" id="Setono\SyliusCMSPlugin\Transfer\Import\ImportApplier"/>
             <argument type="service" id="setono_sylius_cms.manager.entry"/>
-            <argument type="service" id="Setono\SyliusCMSPlugin\Event\AfterCommitDispatcher"/>
-            <argument type="service" id="Setono\SyliusCMSPlugin\Event\AfterCommitMessageBus"/>
+            <argument type="service" id="Setono\SyliusCMSPlugin\Publishing\AfterCommitDispatcher"/>
+            <argument type="service" id="Setono\SyliusCMSPlugin\Publishing\AfterCommitMessageBus"/>
             <argument type="service" id="setono_sylius_cms.storage"/>
             <argument type="service" id="doctrine"/>
         </service>

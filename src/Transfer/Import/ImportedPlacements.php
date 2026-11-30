@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Setono\SyliusCMSPlugin\Transfer\Import;
 
 use Doctrine\ORM\EntityManagerInterface;
-use Setono\SyliusCMSPlugin\Event\AfterCommitDispatcher;
+use Setono\SyliusCMSPlugin\Publishing\AfterCommitDispatcher;
 use Setono\SyliusCMSPlugin\Event\PlacementsChanged;
 use Setono\SyliusCMSPlugin\Factory\PlacementFactoryInterface;
 use Setono\SyliusCMSPlugin\Model\PlacementInterface;

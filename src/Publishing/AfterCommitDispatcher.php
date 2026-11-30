@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Setono\SyliusCMSPlugin\Event;
+namespace Setono\SyliusCMSPlugin\Publishing;
 
 use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 use Symfony\Contracts\Service\ResetInterface;
@@ -16,6 +16,8 @@ use Symfony\Contracts\Service\ResetInterface;
  *
  * A service that also dispatches a veto, such as BeforeEntryPublish, which must reach listeners at once, keeps Symfony's
  * event dispatcher
+ *
+ * @internal
  */
 final class AfterCommitDispatcher implements EventDispatcherInterface, ResetInterface
 {

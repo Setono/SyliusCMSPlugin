@@ -6,14 +6,14 @@
         The event dispatcher of the services that dispatch their events once their transaction commits, which an import
         holds back until its one transaction commits (docs/spec/transfer.md#what-an-import-does)
         -->
-        <service id="Setono\SyliusCMSPlugin\Event\AfterCommitDispatcher" class="Setono\SyliusCMSPlugin\Event\AfterCommitDispatcher">
+        <service id="Setono\SyliusCMSPlugin\Publishing\AfterCommitDispatcher" class="Setono\SyliusCMSPlugin\Publishing\AfterCommitDispatcher">
             <argument type="service" id="event_dispatcher"/>
 
             <tag name="kernel.reset" method="reset"/>
         </service>
 
         <!-- The counterpart for messages, such as a replaced file's delayed delete, on Sylius's event bus -->
-        <service id="Setono\SyliusCMSPlugin\Event\AfterCommitMessageBus" class="Setono\SyliusCMSPlugin\Event\AfterCommitMessageBus">
+        <service id="Setono\SyliusCMSPlugin\Publishing\AfterCommitMessageBus" class="Setono\SyliusCMSPlugin\Publishing\AfterCommitMessageBus">
             <argument type="service" id="sylius.event_bus"/>
 
             <tag name="kernel.reset" method="reset"/>
@@ -65,7 +65,7 @@
             <argument type="service" id="Setono\SyliusCMSPlugin\Publishing\WorkingCopyManagerInterface"/>
             <argument type="service" id="Setono\SyliusCMSPlugin\Publishing\EntryLock"/>
             <argument type="service" id="clock"/>
-            <argument type="service" id="Setono\SyliusCMSPlugin\Event\AfterCommitDispatcher"/>
+            <argument type="service" id="Setono\SyliusCMSPlugin\Publishing\AfterCommitDispatcher"/>
             <argument type="service" id="Setono\SyliusCMSPlugin\Registry\ContentTypeRegistryInterface"/>
             <argument type="service" id="Setono\SyliusCMSPlugin\Publishing\PublishCheck"/>
             <argument type="service" id="Setono\SyliusCMSPlugin\Revision\RevisionRecorderInterface"/>
@@ -88,7 +88,7 @@
             <argument type="service" id="setono_sylius_cms.factory.scheduled_publish"/>
             <argument type="service" id="setono_sylius_cms.manager.scheduled_publish"/>
             <argument type="service" id="sylius.event_bus"/>
-            <argument type="service" id="Setono\SyliusCMSPlugin\Event\AfterCommitDispatcher"/>
+            <argument type="service" id="Setono\SyliusCMSPlugin\Publishing\AfterCommitDispatcher"/>
             <argument type="service" id="clock"/>
             <argument type="service" id="security.token_storage"/>
         </service>
@@ -117,7 +117,7 @@
         <service id="Setono\SyliusCMSPlugin\Publishing\EntrySettingsSaver" class="Setono\SyliusCMSPlugin\Publishing\EntrySettingsSaver">
             <argument type="service" id="doctrine"/>
             <argument type="service" id="clock"/>
-            <argument type="service" id="Setono\SyliusCMSPlugin\Event\AfterCommitDispatcher"/>
+            <argument type="service" id="Setono\SyliusCMSPlugin\Publishing\AfterCommitDispatcher"/>
             <argument type="service" id="Setono\SyliusCMSPlugin\Targeting\ChannelsAndAudienceModifierInterface"/>
             <argument type="service" id="Setono\SyliusCMSPlugin\Publishing\EditRecorder"/>
             <argument type="service" id="Setono\SyliusCMSPlugin\Validation\EntryUrlValidatorInterface"/>

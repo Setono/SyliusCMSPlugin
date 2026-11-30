@@ -25,6 +25,25 @@ final class EventsTest extends TestCase
     private const UUID = '0193a5be-71b0-7a3c-9d4e-5f6a7b8c9d0e';
 
     /**
+     * The namespace "Events" in docs/spec/extending.md reserves for the events: the 16 it lists, the interface of those
+     * that change shopper output, and the internal trait the pre-events' veto() comes from
+     *
+     * @test
+     */
+    public function it_holds_the_events_and_nothing_else_in_the_events_namespace(): void
+    {
+        $classes = array_map(static fn (string $file): string => basename($file, '.php'), glob(dirname(__DIR__, 3) . '/src/Event/*.php') ?: []);
+        sort($classes);
+
+        self::assertSame([
+            'BeforeEntryDelete', 'BeforeEntryPublish', 'BeforeMediaItemDelete', 'BestsellersComputed', 'EntryCreated',
+            'EntryDeleted', 'EntryPublishCancelled', 'EntryPublishFailed', 'EntryPublishScheduled', 'EntryPublished',
+            'EntrySettingsChanged', 'ImportFinished', 'MediaItemDeleted', 'MediaItemReplaced', 'MediaItemSaved',
+            'PlacementsChanged', 'StorefrontChangedInterface', 'VetoTrait',
+        ], $classes);
+    }
+
+    /**
      * @test
      */
     public function it_lets_a_publish_go_ahead_unless_a_listener_vetoes_it(): void

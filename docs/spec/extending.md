@@ -664,7 +664,7 @@ Each value has a `path` (`entry.<field>`, `layout.<field>` or `block.<key>.<fiel
 
 ## Events
 
-Events are classes in `Setono\SyliusCMSPlugin\Event`, dispatched synchronously on Symfony's event dispatcher.
+Events are classes in `Setono\SyliusCMSPlugin\Event`, dispatched synchronously on Symfony's event dispatcher. The namespace holds the events below and `StorefrontChangedInterface`, and nothing else a project uses: the trait the pre-events' `veto()` comes from is internal.
 
 **Pre-events** are dispatched before the change and can stop it. A listener calls `veto(string $message)`, which stops propagation, and the builder or admin shows the message:
 

@@ -7,7 +7,7 @@ namespace Setono\SyliusCMSPlugin\Transfer\Import;
 use Doctrine\ORM\EntityManagerInterface;
 use Psr\Container\ContainerInterface;
 use Setono\SyliusCMSPlugin\EntryFormat\EntryDenormalizer;
-use Setono\SyliusCMSPlugin\Event\AfterCommitDispatcher;
+use Setono\SyliusCMSPlugin\Publishing\AfterCommitDispatcher;
 use Setono\SyliusCMSPlugin\Event\EntryCreated;
 use Setono\SyliusCMSPlugin\Model\EntryInterface;
 use Setono\SyliusCMSPlugin\Model\SnippetInterface;
