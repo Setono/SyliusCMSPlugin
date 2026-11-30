@@ -31,6 +31,9 @@ class MediaFolder implements MediaFolderInterface
         return $this->uuid;
     }
 
+    /**
+     * @internal
+     */
     public function setUuid(string $uuid): void
     {
         $this->uuid = $uuid;

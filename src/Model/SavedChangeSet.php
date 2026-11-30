@@ -34,6 +34,9 @@ class SavedChangeSet implements SavedChangeSetInterface
         return $this->lockToken;
     }
 
+    /**
+     * @internal
+     */
     public function getChanges(): string
     {
         return $this->changes;

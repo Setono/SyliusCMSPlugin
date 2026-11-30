@@ -34,16 +34,25 @@ class EditorPreset implements EditorPresetInterface
         return $this->uuid;
     }
 
+    /**
+     * @internal
+     */
     public function setUuid(string $uuid): void
     {
         $this->uuid = strtolower($uuid);
     }
 
+    /**
+     * @internal
+     */
     public function getContent(): string
     {
         return $this->content;
     }
 
+    /**
+     * @internal
+     */
     public function setContent(string $content): void
     {
         $this->content = $content;
@@ -59,6 +68,9 @@ class EditorPreset implements EditorPresetInterface
         return UtcColumn::read($this->changedAt);
     }
 
+    /**
+     * @internal
+     */
     public function setChangedAt(\DateTimeImmutable $changedAt): void
     {
         $this->changedAt = $changedAt->setTimezone(new \DateTimeZone('UTC'));

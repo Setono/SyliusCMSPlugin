@@ -26,6 +26,9 @@ use Setono\SyliusCMSPlugin\Value\ItemList;
 )]
 final class Entries
 {
+    /**
+     * @internal
+     */
     public const CODE = 'entries';
 
     /** @var ItemList<EntryInterface>|null */

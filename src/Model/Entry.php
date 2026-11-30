@@ -136,6 +136,9 @@ abstract class Entry implements EntryInterface
         return $this->uuid;
     }
 
+    /**
+     * @internal
+     */
     public function setUuid(string $uuid): void
     {
         $this->uuid = $uuid;
@@ -146,6 +149,9 @@ abstract class Entry implements EntryInterface
         return $this->createdAt;
     }
 
+    /**
+     * @internal
+     */
     public function setCreatedAt(\DateTimeImmutable $createdAt): void
     {
         $this->createdAt = $createdAt;
@@ -166,11 +172,17 @@ abstract class Entry implements EntryInterface
         return null !== $this->lastPublishedAt;
     }
 
+    /**
+     * @internal
+     */
     public function publish(\DateTimeImmutable $at): void
     {
         $this->lastPublishedAt = $this->changedAt = $at;
     }
 
+    /**
+     * @internal
+     */
     public function setChangedAt(\DateTimeImmutable $changedAt): void
     {
         $this->changedAt = $changedAt;
@@ -186,6 +198,9 @@ abstract class Entry implements EntryInterface
         return $this->lastEditedBy;
     }
 
+    /**
+     * @internal
+     */
     public function setLastEdited(\DateTimeImmutable $at, ?string $by): void
     {
         $this->lastEditedAt = $at->setTimezone(new \DateTimeZone('UTC'));
@@ -280,16 +295,25 @@ abstract class Entry implements EntryInterface
         $this->audienceGroups->removeElement($group);
     }
 
+    /**
+     * @internal
+     */
     public function getBlockTree(): StoredTree
     {
         return (new StoredTreeSerializer())->fromJson($this->blockTree);
     }
 
+    /**
+     * @internal
+     */
     public function setBlockTree(StoredTree $tree): void
     {
         $this->blockTree = (new StoredTreeSerializer())->toJson($tree);
     }
 
+    /**
+     * @internal
+     */
     public function getBlockTreeJson(): string
     {
         return $this->blockTree;

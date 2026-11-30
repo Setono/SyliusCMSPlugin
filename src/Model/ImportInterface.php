@@ -13,6 +13,9 @@ use Sylius\Resource\Model\ResourceInterface;
  * the worker recorded. The zip is let go of, and deleted, when the import finishes or is abandoned. The results are
  * Transfer\Import\ImportResult as Transfer\Import\ImportResultNormalizer writes them. See "Transfer" in
  * docs/spec/admin.md and "Who runs it" in docs/spec/transfer.md
+ *
+ * The plugin alone writes it, so the methods that change it are @internal, and so are the results as it stores them.
+ * See "Resources" in docs/spec/extending.md
  */
 interface ImportInterface extends ResourceInterface
 {
@@ -25,6 +28,9 @@ interface ImportInterface extends ResourceInterface
      */
     public function getFilename(): string;
 
+    /**
+     * @internal
+     */
     public function setFilename(string $filename): void;
 
     /**
@@ -32,10 +38,16 @@ interface ImportInterface extends ResourceInterface
      */
     public function getPath(): ?string;
 
+    /**
+     * @internal
+     */
     public function setPath(string $path): void;
 
     public function getCreatedAt(): \DateTimeImmutable;
 
+    /**
+     * @internal
+     */
     public function setCreatedAt(\DateTimeImmutable $createdAt): void;
 
     public function getState(): ImportState;
@@ -58,6 +70,8 @@ interface ImportInterface extends ResourceInterface
     /**
      * Records that the worker started its dry run or, once it's confirmed, the import. The worker saves it before it
      * runs it, in a write of its own, so a run that stops the worker leaves it running
+     *
+     * @internal
      */
     public function start(\DateTimeImmutable $startedAt): void;
 
@@ -70,11 +84,15 @@ interface ImportInterface extends ResourceInterface
     /**
      * Has it wait for the worker again after an unexpected error, which Messenger retries, so the retry runs it rather
      * than taking it for a run the worker stopped while running
+     *
+     * @internal
      */
     public function retry(): void;
 
     /**
      * Records the dry run's result, which would apply, and waits for an admin user to confirm it
+     *
+     * @internal
      *
      * @param array<string, mixed> $dryRun
      *
@@ -83,12 +101,16 @@ interface ImportInterface extends ResourceInterface
     public function check(array $dryRun): void;
 
     /**
+     * @internal
+     *
      * @return array<string, mixed>|null
      */
     public function getDryRun(): ?array;
 
     /**
      * Has the worker import it, with these options
+     *
+     * @internal
      *
      * @param bool $overwrite whether to overwrite the records the plan lists as conflicts
      * @param bool $publish whether to publish every entry it writes
@@ -104,6 +126,8 @@ interface ImportInterface extends ResourceInterface
     /**
      * Records its result, which is its dry run's when that refused, and lets go of the zip
      *
+     * @internal
+     *
      * @param array<string, mixed> $result
      *
      * @throws \LogicException unless the worker is checking or importing it
@@ -111,12 +135,16 @@ interface ImportInterface extends ResourceInterface
     public function finish(array $result, \DateTimeImmutable $finishedAt): void;
 
     /**
+     * @internal
+     *
      * @return array<string, mixed>|null
      */
     public function getResult(): ?array;
 
     /**
      * Lets go of the zip of an import no one confirmed
+     *
+     * @internal
      *
      * @throws \LogicException once it's confirmed or done
      */
@@ -131,6 +159,8 @@ interface ImportInterface extends ResourceInterface
      * Records the unexpected error the worker kept failing to check or import it with, once Messenger gave up retrying,
      * and lets go of the zip, which the caller deletes
      *
+     * @internal
+     *
      * @throws \LogicException unless the worker checks or imports it
      */
     public function fail(string $reason, \DateTimeImmutable $failedAt): void;
@@ -138,6 +168,8 @@ interface ImportInterface extends ResourceInterface
     /**
      * Fails it because the worker stopped while running it, as on a fatal error such as PHP running out of memory,
      * which leaves no error to record, so it isn't run again, and lets go of the zip, which the caller deletes
+     *
+     * @internal
      *
      * @throws \LogicException unless it's running
      */

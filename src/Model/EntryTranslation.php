@@ -90,11 +90,17 @@ class EntryTranslation extends AbstractTranslation implements EntryTranslationIn
         $this->shown = $shown;
     }
 
+    /**
+     * @internal
+     */
     public function getTranslated(): array
     {
         return $this->translated;
     }
 
+    /**
+     * @internal
+     */
     public function setTranslated(array $translated): void
     {
         $this->translated = $translated;
