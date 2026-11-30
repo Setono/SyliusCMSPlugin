@@ -494,6 +494,30 @@ interface VisibleTaxonsQueryInterface
 }
 ```
 
+An entry source lists its entries in the order their content type declares (`#[ContentType(order:)]`, [Content types](#content-types)), as the shipped entry sources do. It applies that order to the visible entries query through this service, rather than reading the content type itself:
+
+```php
+namespace Setono\SyliusCMSPlugin\Query;
+
+interface EntryOrderInterface
+{
+    /**
+     * Orders the query's "entry" alias, the visible entries query's root, by the content type's order, and then by the
+     * entry's ID, so entries that tie keep one order and pages never overlap or skip any.
+     *
+     * @throws \InvalidArgumentException when the code has no such content type
+     */
+    public function applyTo(QueryBuilder $queryBuilder, string $contentType): void;
+}
+```
+
+```php
+$queryBuilder = $this->visibleEntries->createQueryBuilder('store_location', $context);
+$this->entryOrder->applyTo($queryBuilder, 'store_location');
+
+return new QueryAdapter($queryBuilder, false);
+```
+
 ## Condition kinds
 
 ```php
@@ -651,7 +675,7 @@ interface BestsellersCalculatorInterface
 
 ## Rendering services
 
-Placements, URL lookups and reference loading each sit behind one interface, so a project can add a cache by decorating it and invalidating on [`StorefrontChangedInterface`](#events) events ([ADR 0021](../adr/0021-storefront-output-renders-on-every-request-in-v2-0.md)):
+Placements, URL lookups and reference loading each sit behind one interface, so a project can add a cache by decorating it and invalidating on [`StorefrontChangedInterface`](#events) events ([ADR 0021](../adr/0021-storefront-output-renders-on-every-request-in-v2-0.md)). The services other plugins build on, such as an entry's URL and its meta values, are under [Integrating](#integrating):
 
 ```php
 namespace Setono\SyliusCMSPlugin\Rendering;
@@ -691,7 +715,7 @@ interface HostPageUrlGeneratorInterface
 }
 ```
 
-`PlacementData` is a serializable value object, so a decorator can cache it: the placement's UUID, the snippet's UUID, the slot identifier, the page scope's conditions and the position. `EntryUrlMatch` has the entry's UUID and content type code, and `redirectTo`: the current path when `$path` is an old slug, otherwise `null`.
+`PlacementData` is a serializable value object, so a decorator can cache it: the placement's UUID, the snippet's UUID, the slot identifier, the page scope's conditions and the position. `EntryUrlMatch` (`Setono\SyliusCMSPlugin\Rendering\EntryUrlMatch`) has the entry's UUID (`uuid`) and content type code (`contentType`), `redirectTo`: the current path when `$path` is an old slug, otherwise `null`, and `homepage`: whether the entry is the channel's homepage, so its URL redirects to `/{locale}/` ([URLs and SEO](urls-and-seo.md#rendering-the-homepage)). A caching decorator keeps all four.
 
 `RenderContext` (`Setono\SyliusCMSPlugin\Rendering\RenderContext`) carries the channel, the locale code, the currency code, the customer (or `null`), the customer group value (a group code, `@guest` or `@no_group`), the current time, the host-page context (`get(string $key): ?object`) and its preview mode: `null`, `builder` or `share` ([Rendering](rendering.md#preview-mode-and-share-links)). Preview mode's Shown to and Date set the customer group value and the time here, and nowhere else.
 
@@ -711,6 +735,116 @@ interface TranslationStateInterface
 ```
 
 Each value has a `path` (`entry.<field>`, `layout.<field>` or `block.<key>.<field>`), a `state` (`Untranslated`, `Outdated` or `UpToDate`), the source locale, the source value, the source's current fingerprint and the current value. A Link field of the default shape is shared, but its label, and the URL of a target whose ref is translatable, are per locale: its value in a locale is `{"label": …, "ref": …}` with what that locale has of them, and `write()` sets them into the link. A translator passes the fingerprint it read back to `write()`, so a source that changed while the translation was in flight leaves the value outdated. Completeness counts and outdated flags read the same service ([Localization](localization.md#completeness-and-outdated-flags)).
+
+## Integrating
+
+Other plugins and a project's own code build on the CMS through these services. Each is aliased by its interface, so a project injects it, or decorates it to change what the CMS itself does. An SEO plugin prints Open Graph tags from an entry's meta values and canonical URL, a sitemap lists the entries' URLs and each channel's homepage, and an import from a PIM uploads media files and publishes the entries it writes.
+
+### URLs, meta values and the homepage
+
+```php
+namespace Setono\SyliusCMSPlugin\Routing;
+
+interface EntryUrlGeneratorInterface
+{
+    /**
+     * The entry's URL in the context's channel and locale while the shopper the context describes may see it there, as
+     * cms_url() prints it: its own URL, or /{locale}/ for the channel's homepage. Null when its content type has no URL
+     * of its own, it has no slug in the locale, or it isn't visible.
+     *
+     * @param UrlGeneratorInterface::ABSOLUTE_PATH|UrlGeneratorInterface::ABSOLUTE_URL $referenceType
+     */
+    public function generate(EntryInterface $entry, RenderContext $context, int $referenceType = UrlGeneratorInterface::ABSOLUTE_PATH): ?string;
+}
+```
+
+```php
+namespace Setono\SyliusCMSPlugin\Seo;
+
+interface CanonicalUrlGeneratorInterface
+{
+    /**
+     * The entry's own URL in the channel and locale, without a query string, whether shoppers may see it or not: the
+     * canonical link cms_head_tags() prints, and /{locale}/ for the channel's homepage. Null when its content type has no
+     * URL of its own or it has no slug in the locale.
+     *
+     * @param UrlGeneratorInterface::ABSOLUTE_URL|UrlGeneratorInterface::ABSOLUTE_PATH $referenceType
+     */
+    public function generate(EntryInterface $entry, ChannelInterface $channel, string $localeCode, int $referenceType = UrlGeneratorInterface::ABSOLUTE_URL): ?string;
+}
+
+interface MetaValuesInterface
+{
+    /**
+     * The title cms_meta_title() prints: the meta title exactly, or else the title followed by the channel's name
+     * ("About us | Fashion Web Store"), each through the fallback chain. Null when neither has a value.
+     */
+    public function title(EntryInterface $entry, ChannelInterface $channel, string $localeCode): ?string;
+
+    /**
+     * The meta description cms_head_tags() prints: the meta description, or else the field the content type names in
+     * descriptionField, each through the fallback chain. Null when neither has a value.
+     */
+    public function description(EntryInterface $entry, string $localeCode): ?string;
+}
+```
+
+```php
+namespace Setono\SyliusCMSPlugin\Homepage;
+
+interface HomepageProviderInterface
+{
+    /**
+     * The page that's the homepage of the context's channel, when the shopper may see it in the context's locale. Null
+     * when the channel has none, or the shopper may not see it, and Sylius's own homepage shows.
+     */
+    public function getHomepage(RenderContext $context): ?PageInterface;
+}
+```
+
+- **Visibility.** `EntryUrlGeneratorInterface` and `HomepageProviderInterface` keep to what the shopper in the render context may see ([When an entry shows](content-model.md#when-an-entry-shows)). A sitemap lists what anyone may see, in a guest's context: `new RenderContext($channel, $localeCode, $currencyCode, null, '@guest', new \DateTimeImmutable())`. `CanonicalUrlGeneratorInterface` and `MetaValuesInterface` don't check visibility.
+- **Which page is a homepage.** `PageInterface::isHomepageOf(string $channelCode)` tells whether a page is a channel's homepage, whether shoppers may see it or not ([Homepage](urls-and-seo.md#homepage)).
+- **Absolute URLs** are on the host of the router's request context, which in the shop is the request's. A console command, such as one that writes a sitemap, sets the router's request context to the channel's hostname before it generates them.
+- **One place for an entry's URL.** `cms_url()`, links to an entry, and the canonical and hreflang links all come from `CanonicalUrlGeneratorInterface`, which the plugin decorates itself for homepages. A project that decorates it moves all of them together. Decorating `EntryUrlGeneratorInterface` changes `cms_url()` alone.
+
+### Writing content
+
+A project that writes content from code, such as an import from a PIM or a deploy script, publishes and uploads through the same services as the admin:
+
+```php
+namespace Setono\SyliusCMSPlugin\Publishing;
+
+interface EntryPublisherInterface
+{
+    /**
+     * Publishes the entry's working copy as Publish does in the builder: a published entry's draft, or the rows of one
+     * that was never published.
+     *
+     * @throws InvalidEntryException when validation finds errors in the working copy, listed in its errors
+     * @throws PublishVetoedException when a BeforeEntryPublish listener vetoes the publish, with the listener's message
+     */
+    public function publish(EntryInterface $entry): void;
+}
+```
+
+```php
+namespace Setono\SyliusCMSPlugin\Media;
+
+interface MediaUploaderInterface
+{
+    /**
+     * Checks the file and stores it as a new media item in the folder, or in Unsorted for null, named by the original
+     * filename without its extension. When its content matches an existing media item's current file, it stores nothing
+     * and answers with that media item, unless $copy says to upload a copy anyway.
+     *
+     * @throws RefusedFileException
+     */
+    public function upload(\SplFileInfo $file, string $originalFilename, ?MediaFolderInterface $folder, bool $copy = false): UploadResult;
+}
+```
+
+- **Publishing** runs every step of [Publishing now](publishing.md#publishing-now) in one transaction, for a persisted entry. It dispatches `BeforeEntryPublish` with `scheduled` `false` inside the transaction, and `EntryPublished` once the transaction commits ([Events](#events)). It ends a scheduled publish the entry has. A refused or vetoed publish changes nothing. The interface's `publishScheduled()` is the Messenger worker's, and isn't part of the contract.
+- **Uploading** checks the file as the media library checks an upload, against `media.types` and the upload limit of the PHP that runs it ([Media](media.md#uploading)). `RefusedFileException` refuses a file, with the message editors would see (its `reason`, a `TranslatableMessage`). `UploadResult` (`Setono\SyliusCMSPlugin\Media\UploadResult`) has `mediaItem` and `duplicate`, which is `true` when the answer is the existing media item, and is built with `UploadResult::created($mediaItem)` or `UploadResult::duplicateOf($mediaItem)`. A new media item isn't used anywhere yet, so an upload dispatches no event.
 
 ## Events
 
@@ -770,9 +904,9 @@ The plugin sends four messages on Sylius's event bus, routed to Sylius's `main` 
 | `cms_video(video, options = {})` | safe HTML | Renders a video as the Video block shows it. `video` is a video media item or its UUID, rendered as a `<video>` of its current file with `controls`, `playsinline` and `preload="metadata"`, or a YouTube or Vimeo URL, rendered as the provider's privacy-enhanced embed in a lazy `<iframe>`. Options: `poster` (an image media item or its UUID, over the video media item's own poster, shown as one WebP variant cropped to 16:9 and at most 1280 wide), `title` (the embed's `title`, which names it to screen readers) and `class`. It prints nothing for `null`, a broken reference, a media item that isn't a video or a URL it doesn't know, and in the builder's preview a grey 16:9 placeholder instead ([Blocks](blocks.md#video)). |
 | `cms_media_url(media)` | `?string` | The [permanent URL](media.md#permanent-urls) of a document or video media item, or of its UUID, which links to it lead to, such as the Downloads block's. `null` for `null`, a UUID no media item has, or an image, which has no permanent URL. |
 | `cms_link(link)` | `?ResolvedLink` | Resolves a `Link` value. `null` means don't render the link. |
-| `cms_url(entry)` | `?string` | An entry's path in the current channel and locale, as the `entry` link target builds it (`/{locale}/` for the channel's homepage), or `null` when it has none or isn't visible. Given a taxon, its product listing's path, as the `taxon` link target builds it, or `null` without a translation in the locale. Relative, as Sylius's `path()` gives. |
-| `cms_head_tags(entry)` | safe HTML | Prints the meta and link tags of an entry shown at its own URL or as a homepage, for the shop layout's `metatags` block: the meta description, robots, the canonical link and the hreflang links ([URLs and SEO](urls-and-seo.md#head-tags)). A tag added later reaches every layout that calls it. |
-| `cms_meta_title(entry)` | `string` | The title text of an entry shown at its own URL or as a homepage, for the shop layout's `title` block: the meta title exactly, or else the title followed by the channel's name ("About us \| Fashion Web Store"), each through the fallback chain ([URLs and SEO](urls-and-seo.md#head-tags)). |
+| `cms_url(entry)` | `?string` | An entry's path in the current channel and locale, as the `entry` link target builds it (`/{locale}/` for the channel's homepage), or `null` when it has none or isn't visible. Given a taxon, its product listing's path, as the `taxon` link target builds it, or `null` without a translation in the locale. Relative, as Sylius's `path()` gives. An entry's URL comes from `EntryUrlGeneratorInterface`, which gives it in PHP ([Integrating](#integrating)). |
+| `cms_head_tags(entry)` | safe HTML | Prints the meta and link tags of an entry shown at its own URL or as a homepage, for the shop layout's `metatags` block: the meta description, robots, the canonical link and the hreflang links ([URLs and SEO](urls-and-seo.md#head-tags)). A tag added later reaches every layout that calls it. The meta description and the canonical URL come from `MetaValuesInterface` and `CanonicalUrlGeneratorInterface`, which give them in PHP ([Integrating](#integrating)). |
+| `cms_meta_title(entry)` | `string` | The title text of an entry shown at its own URL or as a homepage, for the shop layout's `title` block: the meta title exactly, or else the title followed by the channel's name ("About us \| Fashion Web Store"), each through the fallback chain ([URLs and SEO](urls-and-seo.md#head-tags)). `MetaValuesInterface::title()` gives it in PHP ([Integrating](#integrating)). |
 | `cms_preview_mode()` | `?string` | `builder` in the builder's preview, `share` on a share link, otherwise `null`. Themes use it to leave out analytics and other tracking ([Rendering](rendering.md#preview-mode-and-share-links)). |
 
 **Templates** are overridden the Symfony way, under `templates/bundles/SetonoSyliusCMSPlugin/`, or in a Sylius theme. There's no template suggestion chain. The shipped templates are at:

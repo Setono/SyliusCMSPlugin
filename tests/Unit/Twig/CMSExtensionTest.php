@@ -17,7 +17,6 @@ use Setono\SyliusCMSPlugin\Field\DateHandler;
 use Setono\SyliusCMSPlugin\Field\FieldHandlerLocator;
 use Setono\SyliusCMSPlugin\Field\TextHandler;
 use Setono\SyliusCMSPlugin\Link\ResolvedLink;
-use Setono\SyliusCMSPlugin\Link\Target\EntryLinkTarget;
 use Setono\SyliusCMSPlugin\Link\Target\TaxonLinkTarget;
 use Setono\SyliusCMSPlugin\Localization\Availability;
 use Setono\SyliusCMSPlugin\Localization\FallbackChain;
@@ -46,6 +45,7 @@ use Setono\SyliusCMSPlugin\Rendering\RenderContextFactoryInterface;
 use Setono\SyliusCMSPlugin\Rendering\SlotRendererInterface;
 use Setono\SyliusCMSPlugin\Rendering\TwigBlockRenderer;
 use Setono\SyliusCMSPlugin\Repository\ShareLinkRepositoryInterface;
+use Setono\SyliusCMSPlugin\Routing\EntryUrlGenerator;
 use Setono\SyliusCMSPlugin\Seo\CanonicalUrlGenerator;
 use Setono\SyliusCMSPlugin\Seo\MetaValues;
 use Setono\SyliusCMSPlugin\Tests\Support\Rendering;
@@ -198,7 +198,7 @@ final class CMSExtensionTest extends IntegrationTestCase
                 }
             }),
             LinkRuntime::class => fn (): LinkRuntime => new LinkRuntime(
-                new EntryLinkTarget($this->visibleEntries(), $canonicalUrls, $this->prophesize(SearchInterface::class)->reveal()),
+                new EntryUrlGenerator($this->visibleEntries(), $canonicalUrls),
                 new TaxonLinkTarget($this->prophesize(ReferenceTypeLoaderInterface::class)->reveal(), $shopUrls, $this->prophesize(SearchInterface::class)->reveal()),
                 new RenderContexts($this->shopRenderContext()),
             ),

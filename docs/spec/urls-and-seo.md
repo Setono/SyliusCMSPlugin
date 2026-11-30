@@ -105,6 +105,7 @@ A page can be a channel's [homepage](../../GLOSSARY.md#entries).
 - **A page that leaves a channel stays its homepage**, and the admin warns about it ([Admin](admin.md#problems)) until the page is back in the channel or no longer its homepage. Shoppers there can't see the page meanwhile, so Sylius's own homepage shows.
 - **Stored on the CMS side, by channel code**, so projects don't extend Sylius's Channel entity.
 - **It takes effect on save**, like placements, and fires `EntrySettingsChanged` with `homepage` ([Extending](extending.md#events)). It travels in a transfer as an on-save setting ([Transfer](transfer.md)).
+- **Looked up in PHP** through `HomepageProviderInterface`, which gives the page that's a channel's homepage when the shopper may see it, as a sitemap or an SEO plugin needs ([Extending](extending.md#integrating)).
 
 ### Rendering the homepage
 
@@ -137,7 +138,7 @@ An entry shown at its own URL, or as a homepage, prints these into the shop layo
 - **Canonical:** `<link rel="canonical">` with the entry's own absolute URL in the current channel and locale, without the query string. For a homepage it's `/{locale}/`. On page 2 onwards of a paginated Entries block, it's the entry's own URL with `?page=N`, the one exception to dropping the query string ([ADR 0019](../adr/0019-categories-are-entries-and-collections-are-listed-by-pages.md)).
 - **Hreflang:** a `<link rel="alternate" hreflang="…">` for each locale the entry is visible in for the current channel and shopper, with that locale's absolute URL, plus `x-default` pointing at the channel's default locale when the entry is visible there. Hreflang values use the locale code with a hyphen, such as `en-US`. Page 2 and later of a [paginated listing](collections.md#pagination) print no hreflang, because the other locales' page N needn't hold the same entries.
 
-The CMS prints no Open Graph tags, so they never appear twice beside an SEO plugin's.
+The CMS prints no Open Graph tags, so they never appear twice beside an SEO plugin's. An SEO plugin reads the same values in PHP: the title and the meta description from `MetaValuesInterface`, the canonical URL from `CanonicalUrlGeneratorInterface`, and an entry's URL from `EntryUrlGeneratorInterface` ([Extending](extending.md#integrating)).
 
 ## Previews and share links
 
