@@ -21,11 +21,17 @@ trait VetoTrait
         $this->stopPropagation();
     }
 
+    /**
+     * @internal what the plugin reads after dispatching a pre-event, which a listener only vetoes
+     */
     public function isVetoed(): bool
     {
         return null !== $this->vetoMessage;
     }
 
+    /**
+     * @internal
+     */
     public function getVetoMessage(): ?string
     {
         return $this->vetoMessage;

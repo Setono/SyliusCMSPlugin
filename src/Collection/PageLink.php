@@ -24,6 +24,8 @@ final readonly class PageLink
 
     /**
      * @param int<1, max> $page
+     *
+     * @internal
      */
     public static function to(int $page, string $url, bool $current = false): self
     {
@@ -32,6 +34,8 @@ final readonly class PageLink
 
     /**
      * The pages left out between two links
+     *
+     * @internal
      */
     public static function gap(): self
     {

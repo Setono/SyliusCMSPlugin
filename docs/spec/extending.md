@@ -17,6 +17,8 @@ Everything a developer adds is a PHP class registered by attribute: block types,
 
 Class-level attributes live in `Setono\SyliusCMSPlugin\Attribute`, field attributes in `Setono\SyliusCMSPlugin\Field`, and the interfaces below in the namespaces their headings name.
 
+The value objects that promised methods take or return, such as `ResolvedLink`, `Reference` and `HydrationContext`, are read-only and have the properties this chapter names. Each one's constructor takes those properties as arguments of the same names, so a project builds one, in a link target or a test, with named arguments, and a later release only adds optional ones. Where this chapter names static constructors instead, such as `UploadResult::created()` and `ItemList::of()`, a project builds it with those, and one whose constructors it doesn't name, such as `Pagination`, only the plugin builds. Members of theirs this chapter doesn't name are internal.
+
 ## Block types
 
 ```php
@@ -204,6 +206,19 @@ class StoreLocation extends Entry
                       model: App\Entity\PageTranslation
   ```
 - **Disabling a shipped content type** with `disabled.content_types` hides it from the admin, the builder, sources and routing. Its columns stay mapped. A collection is switched off as a whole: its entries' content type with the category content type it names, or the build fails.
+- **Filling values on publish.** A content type that fills values of its own when an entry is published, as Blog post fills its date on the first publish when it's empty ([Collections](collections.md#the-blog-posts-date)), implements this on its model:
+
+  ```php
+  namespace Setono\SyliusCMSPlugin\Model;
+
+  interface FillsOnPublishInterface extends EntryInterface
+  {
+      /** $publishedAt is the time of the publish, in UTC. */
+      public function fillOnPublish(\DateTimeImmutable $publishedAt): void;
+  }
+  ```
+
+  Every publish, now, scheduled or an import's, calls it inside its transaction, after it copied the draft onto the rows and before it stores the revision, so the revision and shoppers see the values it fills ([Publishing](publishing.md#publishing-now)). It's called on every publish, so one that fills a value once, as Blog post does its date, checks that the value is empty first.
 
 ### Shipped content types
 
@@ -257,7 +272,9 @@ Every field attribute extends `Setono\SyliusCMSPlugin\Field\Field`, which has th
 
 - **List fields.** `sources: true` offers every source of the right kind, a list offers only those codes, and `false` allows only hand-picking. `limit` is the default number of items shown when a source fills the list. A source's own parameter fields are always hand-picked.
 - **Dynamic choices.** A `Choice` field whose choices come from the store, such as the association types of the Associations source, names a service implementing `Setono\SyliusCMSPlugin\Field\ChoicesProviderInterface`, whose `getChoices(string $localeCode): array` returns value to label. It's used instead of `choices`. A value the provider no longer gives doesn't fit the field, so publish refuses it, even the code of a channel, locale or customer group the store no longer has. Only a condition, a block's visibility condition or a placement's page scope, keeps one of those, and the admin flags it ([Targeting](targeting.md#deleted-records-in-conditions)).
-- **`ItemList`** (`Setono\SyliusCMSPlugin\Value\ItemList`) is iterable and countable over the items that show, resolved lazily on first read. `adapter()` returns the Pagerfanta adapter, and `pager(int $page)` returns a `Pagerfanta` for the paginated Entries block.
+- **`ItemList`** (`Setono\SyliusCMSPlugin\Value\ItemList`) is iterable and countable over the items that show, resolved lazily on first read. `isEmpty()` tells whether none show, and `toArray()` returns them as a list. `adapter()` returns the Pagerfanta adapter, and `pager(int $page)` returns a `Pagerfanta` for the paginated Entries block. `ItemList::of(array $items)` builds a list that shows the items given, in their order, and `ItemList::empty()` one that shows none, such as for a project's own field type.
+- **A `Link` field's value** (`Setono\SyliusCMSPlugin\Value\Link`) is the link in the current locale, with its ref and label picked through the fallback chain: `target` (the link target's code), `ref` (what it refers to: a code, a UUID or a URL, or the bound value when the ref is a binding), `anchor` (a fragment without the `#`, or `null`), `label` (the editor's label, or `null` to show the target's name) and `resolved`, the `ResolvedLink` it leads to, with the anchor, or `null` when it doesn't resolve for the shopper. `cms_link()` returns `resolved` ([Link targets](#link-targets), [Content model](content-model.md#links)).
+- **A `RichText` field's value** (`Setono\SyliusCMSPlugin\Value\RichText`) has `document` (the ProseMirror document, sanitised against the [rich text schema](content-model.md#rich-text)), `html` (the HTML `cms_field()` prints, in which a link that doesn't resolve is plain text and a binding token shows its bound value, or its fallback) and `unresolvedLinks` (how many of its links don't resolve for the shopper, each counted once, `0` by default).
 - **`contentType`** on `Entry` and `Entries` names a content type by its model, or by a class or interface its model extends, so it still names a shipped content type whose model a project overrides, such as `BlogCategory::class`. The builder's picker searches only that content type's entries, and a picked entry of another content type isn't shown.
 - **`Entries(indexed: true)`** writes the field's UUIDs to the (entry, field, UUID) reference table on publish ([Collections](collections.md#categories)). Only a content type's own shared field is indexed: `indexed: true` on a block type's, a layout's or a translatable field, or among a source's parameters, fails the container build, since the table holds a UUID by its entry and field.
 - **No colour, spacing or icon fields** ([ADR 0017](../adr/0017-shipped-blocks-are-theme-agnostic.md)), and no repeater ([ADR 0020](../adr/0020-extension-points-are-classes-whose-typed-properties-are-their-fields.md)).
@@ -313,6 +330,8 @@ interface FieldHandlerInterface
 ```
 
 `Reference` (`Setono\SyliusCMSPlugin\Field\Reference`) has `type` (`product`, `taxon`, `channel`, `customer_group`, `locale`, `product_attribute`, `entry` or `media_item`), `id` (a code or a UUID) and `dependency` (`true` when an export must bring the record along). Snippets and media items in a block tree are dependencies, and entries, products and taxons are links.
+
+`HydrationContext` (`Setono\SyliusCMSPlugin\Field\HydrationContext`) has `renderContext`, the `RenderContext` of what's being rendered, and `references`, the `ReferenceMap` of the records that the references of the tree being rendered resolve to, loaded in one pass before it renders, and empty by default ([Rendering services](#rendering-services)). A handler hydrates a reference the map doesn't hold as missing: it's broken, or the shopper may not see what it refers to.
 
 The schema's `x-cms-*` keywords. The plugin adds most of them around what the handler's `schema()` returns:
 
@@ -555,7 +574,7 @@ interface ImageProviderInterface
 }
 ```
 
-`ImageTransform` holds `width` (`int`), `aspectRatio` (`?float`, width divided by height), `format` (`'webp'`, `'avif'` or `'original'`) and `focalPoint` (`x` and `y` from 0 to 1). The default provider uses LiipImagine ([Media](media.md#image-processing)). A project swaps it for an image CDN by aliasing the interface to its own service.
+`ImageTransform` holds `width` (`int`, in pixels), `aspectRatio` (`?float`, width divided by height, or `null` to keep the source's), `format` (an `ImageFormat`: `Webp`, `Avif` or `Original`, the source's own, backed by `'webp'`, `'avif'` and `'original'`) and `focalPoint` (a `FocalPoint`, by default `FocalPoint::center()`: `x` and `y` from 0 to 1, from the top left, which a crop keeps in view). `height()` is the height in pixels its aspect ratio gives, rounded to a whole pixel and at least 1, or `null` without an aspect ratio. `FocalPoint::center()` is the middle, at 0.5 and 0.5, and `equals(FocalPoint $other)` tells whether two are at the same place. `ImageFormat::mimeType()` is the MIME type a `<source type>` names, `null` for `Original`. All three are in `Setono\SyliusCMSPlugin\Media`, and their constructors throw `\InvalidArgumentException` for a width or aspect ratio that isn't positive, or an `x` or `y` outside 0 to 1. The default provider uses LiipImagine ([Media](media.md#image-processing)). A project swaps it for an image CDN by aliasing the interface to its own service.
 
 `cms_image()` offers a format, such as AVIF, only where `Setono\SyliusCMSPlugin\Media\ImageFormatsInterface::supports(ImageFormat $format): bool` says the images are served in it. The default answers WebP and the original format always, and AVIF where LiipImagine's image library writes it, so a project with an image CDN aliases this interface too.
 
@@ -615,6 +634,33 @@ interface ReferenceLoaderInterface
 }
 ```
 
+`ReferenceMap` holds the records that references resolve to for the context's shopper, by reference type and id, as a `Reference` names them ([Adding a field type](#adding-a-field-type)). The plugin's loader fills it with the media items, entries, products and taxons it finds, so a reference that's broken, or whose record the shopper may not see, isn't in it. Field type handlers read it from their `HydrationContext`, and a decorator of the loader builds it:
+
+```php
+namespace Setono\SyliusCMSPlugin\Rendering;
+
+final readonly class ReferenceMap
+{
+    /** @param array<string, array<string, object>> $records reference type => (id => record) */
+    public function __construct(array $records = []);
+
+    /** The record the reference resolves to, or null when it isn't in the map. */
+    public function get(string $type, string $id): ?object;
+
+    public function has(string $type, string $id): bool;
+
+    /** @return array<string, object> every record of the type it holds, id => record */
+    public function all(string $type): array;
+
+    /**
+     * A map with these records of the type added, by id, over any it holds with the same id. The map itself doesn't change.
+     *
+     * @param array<string, object> $records id => record
+     */
+    public function with(string $type, array $records): self;
+}
+```
+
 A snippet's preview and share links show it on the host page of one of its placements ([Builder](builder.md#snippet-preview)). The plugin knows the pages of the stock context keys' objects and the slots of the shop's layout. A project decorates `HostPageUrlGeneratorInterface` for a slot of its own whose page it knows, such as a store locator's:
 
 ```php
@@ -627,7 +673,9 @@ interface HostPageUrlGeneratorInterface
 }
 ```
 
-`PlacementData` is a serializable value object, so a decorator can cache it: the placement's UUID, the snippet's UUID, the slot identifier, the page scope's conditions and the position. `EntryUrlMatch` (`Setono\SyliusCMSPlugin\Rendering\EntryUrlMatch`) has the entry's UUID (`uuid`) and content type code (`contentType`), `redirectTo`: the current path when `$path` is an old slug, otherwise `null`, and `homepage`: whether the entry is the channel's homepage, so its URL redirects to `/{locale}/` ([URLs and SEO](urls-and-seo.md#rendering-the-homepage)). A caching decorator keeps all four.
+`SlotMetadata` (`Setono\SyliusCMSPlugin\Registry\SlotMetadata`) is the slot as the code declares it under `slots` ([Configuration](#configuration)): `identifier`, `label` (a translation key), `provides` (`list<string>`, the context keys it provides, `[]` by default), `cap` (`?int`, the number of placements that show at most, or `null` for no cap, the default), `templateEvent` (`?string`, the Sylius template event it renders in, or `null`, the default, for a slot rendered with `cms_slot()`) and `templateEventPriority` (`int`, the priority of its block on that event, `0` by default).
+
+`PlacementData` (`Setono\SyliusCMSPlugin\Rendering\PlacementData`) is a serializable value object, so a decorator can cache it: `uuid` (the placement's), `snippetUuid` (the snippet's), `slot` (the slot identifier), `pageScope` (the page scope's conditions, in the [stored condition format](content-model.md#visibility-conditions)) and `position` (`int`, lower first). `EntryUrlMatch` (`Setono\SyliusCMSPlugin\Rendering\EntryUrlMatch`) has the entry's UUID (`uuid`) and content type code (`contentType`), `redirectTo`: the current path when `$path` is an old slug, otherwise `null`, and `homepage`: whether the entry is the channel's homepage, so its URL redirects to `/{locale}/` ([URLs and SEO](urls-and-seo.md#rendering-the-homepage)). A caching decorator keeps all four.
 
 `RenderContext` (`Setono\SyliusCMSPlugin\Rendering\RenderContext`) carries the channel, the locale code, the currency code, the customer (or `null`), the customer group value (a group code, `@guest` or `@no_group`), the current time, the host-page context (`get(string $key): ?object`) and its preview mode: `null`, `builder` or `share` ([Rendering](rendering.md#preview-mode-and-share-links)). Preview mode's Shown to and Date set the customer group value and the time here, and nowhere else.
 
@@ -638,7 +686,11 @@ No translator ships in v2. The `Setono\SyliusCMSPlugin\Translation\TranslationSt
 ```php
 interface TranslationStateInterface
 {
-    /** Every translatable value of the entry's draft for $localeCode, with its state, source locale, source value and source fingerprint. */
+    /**
+     * Every translatable value of the entry's draft for $localeCode, with its state, source locale, source value and source fingerprint.
+     *
+     * @return iterable<TranslatableValue>
+     */
     public function values(EntryInterface $entry, string $localeCode): iterable;
 
     /** Writes a translated value into the draft, recording its source locale and $sourceFingerprint: the fingerprint of the source value that was actually translated. */
@@ -646,7 +698,16 @@ interface TranslationStateInterface
 }
 ```
 
-Each value has a `path` (`entry.<field>`, `layout.<field>` or `block.<key>.<field>`), a `state` (`Untranslated`, `Outdated` or `UpToDate`), the source locale, the source value, the source's current fingerprint and the current value. A Link field of the default shape is shared, but its label, and the URL of a target whose ref is translatable, are per locale: its value in a locale is `{"label": …, "ref": …}` with what that locale has of them, and `write()` sets them into the link. A translator passes the fingerprint it read back to `write()`, so a source that changed while the translation was in flight leaves the value outdated. Completeness counts and outdated flags read the same service ([Localization](localization.md#completeness-and-outdated-flags)).
+Each value is a `Setono\SyliusCMSPlugin\Translation\TranslatableValue`, with:
+
+- `path`: where the value is, `entry.<field>`, `layout.<field>` or `block.<key>.<field>`
+- `state`: a `Setono\SyliusCMSPlugin\Translation\ValueState`, the string-backed enum whose cases are `Untranslated` (`untranslated`), `Outdated` (`outdated`) and `UpToDate` (`up_to_date`) ([Content model](content-model.md#translation-state))
+- `sourceLocaleCode`: the locale to translate it from, which is the one it was translated from, or for an untranslated value the first locale in its [fallback chain](localization.md#fallback-chain) that has a value, or else the first that has one. `null` for a value typed without a source
+- `sourceValue`: the source's value now, or `null` when it has none
+- `sourceFingerprint`: the fingerprint of the source's value now, or `null` when it has none
+- `value`: the value in the locale, or `null` when it's missing
+
+A Link field of the default shape is shared, but its label, and the URL of a target whose ref is translatable, are per locale: its value in a locale is `{"label": …, "ref": …}` with what that locale has of them, and `write()` sets them into the link. A translator passes the fingerprint it read back to `write()`, so a source that changed while the translation was in flight leaves the value outdated. Completeness counts and outdated flags read the same service ([Localization](localization.md#completeness-and-outdated-flags)).
 
 ## Integrating
 
@@ -797,7 +858,7 @@ Every event that changes shopper output implements `StorefrontChangedInterface`,
 | `cms_field(subject, name)` | safe HTML | Prints a field of a block, a layout or an entry: hydrated, with fallback and bindings resolved, and rich text rendered. In preview mode it adds the marker that lets the builder type it in place. |
 | `cms_value(subject, name)` | the hydrated value | Reads a field without printing it, such as an `ItemList` to loop over. |
 | `cms_card(entry, display)` | safe HTML | Renders an entry through the card its content type declares for the display, as the Entries block does ([Cards](collections.md#cards)). The card template gets `entry` and `display`, and nothing else of the calling template's. Nothing for an entry whose content type has no card for the display. |
-| `cms_pagination(view)` | `?Pagination` | The page of the entry's [paginated Entries block](collections.md#pagination) that shows, when `view` is that block: `entries()` (that page's entries), `links` (a `PageLink` per linked page, with `page`, `url` and `current`, and a gap with a `page` of `null`), `previous` and `next` (`null` on the first and last page), and `pager` (the `Pagerfanta`). Each link leads to the entry's URL with `?page=N`, page 1 without it. `null` for an Entries block that doesn't paginate or is a snippet's. The Entries block's template prints the links through `@SetonoSyliusCMSPlugin/block/_pagination.html.twig`. |
+| `cms_pagination(view)` | `?Pagination` | The page of the entry's [paginated Entries block](collections.md#pagination) that shows, when `view` is that block, as a `Setono\SyliusCMSPlugin\Collection\Pagination`: `entries()` (that page's entries), `links` (a `Collection\PageLink` per linked page, with `page`, `url` and `current`, and a gap with a `page` and `url` of `null`), `previous` and `next` (`null` on the first and last page), and `pager` (the `Pagerfanta`). Each link leads to the entry's URL with `?page=N`, page 1 without it. `null` for an Entries block that doesn't paginate or is a snippet's. The Entries block's template prints the links through `@SetonoSyliusCMSPlugin/block/_pagination.html.twig`. |
 | `cms_block(view)` | safe HTML | Renders one `BlockView`, with its markers in preview mode. |
 | `cms_blocks(views)` | safe HTML | Renders `BlockView`s in order. |
 | `cms_slot(id, context = {})` | safe HTML | Renders a slot from a template, passing host-page context by key ([Slots](slots.md#rendering-a-slot)). A slot the code doesn't declare throws in dev, and in production prints nothing and is logged at `error` with its identifier ([Rendering](rendering.md#failures)). |

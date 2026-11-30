@@ -191,7 +191,7 @@ Preview mode injects a bridge script into the page, which shoppers never get.
 
 The builder talks to plain JSON controllers under the admin firewall, not to API Platform. Every endpoint below is prefixed with `/{admin}/cms/api`, where `{admin}` is Sylius's admin path ([Routes](extending.md#routes)). Each requires an admin user and checks a CSRF token on every request that changes something.
 
-**These endpoints are internal.** Only the builder app that ships with the plugin calls them, so their paths, route names and bodies aren't part of the BC promise and can change in any release, together with the app. They're listed here to guide the build. Two things they carry are contracts anyway: entries travel in the [entry format](content-model.md#entry-format), and what field controls reach through `.builder` ([Extending](extending.md#field-controls)) keeps its shape.
+**These endpoints are internal.** Only the plugin's own admin calls them: the builder app that ships with it, which also runs the media library, and the create dialog and the Presets screen for a slug and a preset's download. So their paths, route names and bodies aren't part of the BC promise and can change in any release, together with the app. The table lists all of them, to guide the build. Two things they carry are contracts anyway: entries travel in the [entry format](content-model.md#entry-format), and what field controls reach through `.builder` ([Extending](extending.md#field-controls)) keeps its shape.
 
 | Name (`setono_sylius_cms_admin_api_…`) | Method | Path | Purpose |
 | --- | --- | --- | --- |
@@ -205,6 +205,8 @@ The builder talks to plain JSON controllers under the admin firewall, not to API
 | `entry_schedule_cancel` | DELETE | `/entries/{uuid}/schedule` | Cancels the scheduled publish and unlocks the draft. |
 | `entry_discard` | POST | `/entries/{uuid}/discard` | Discards the draft. |
 | `entry_presence` | POST | `/entries/{uuid}/presence` | Tells the server the editor still has the entry open, and answers with who else does. |
+| `entry_urls` | GET | `/entries/{uuid}/urls` | What the URL & SEO tab shows beside the slug, as the server has it: warnings by locale, for a URL another entry has drafted and a published URL another route now takes, and the URLs of the old slugs that redirect. |
+| `slug` | GET | `/slug?title=` | The slug Sylius's slug generator makes of a title, which the create dialog fills the slug from while the editor types the title ([URLs and SEO](urls-and-seo.md#slugs)). |
 | `preview_token` | POST | `/preview/token` | Creates a preview token for an entry, channel, locale, sample object, placement, Shown to and Date, and answers with the iframe URL. |
 | `preview_render` | POST | `/preview/render` | Renders the given blocks of the working copy under a preview token, and answers with their HTML by key. A snippet's render with the preview's sample object. |
 | `preview_snippet` | GET | `/preview/snippet` | Under a snippet's preview token, what the top bar shows: the sample object, with whether it's inside the placement's page scope, and the snippets shoppers see where the placement loses its capped slot. |
@@ -213,7 +215,15 @@ The builder talks to plain JSON controllers under the admin firewall, not to API
 | `snippet_blocks` | GET | `/snippets/{uuid}/blocks` | The blocks a Snippet block shows: the snippet's published content, upgraded, without blocks of removed types. "Detach to edit here" copies them, with new keys. |
 | `source_count` | POST | `/sources/count` | How many items a source yields for given parameters under a preview token. |
 | `card_displays` | POST | `/cards/displays` | The displays the Entries block offers for what its `entries` field holds, under a preview token: those of the content type a source lists on the previewed page, those every picked entry's content type has, or every display when it can't tell ([Collections](collections.md#the-entries-block)). |
-| `media_upload` | POST | `/media` | Uploads files into a folder, answering with the new media items or the duplicates found ([Media](media.md)). |
+| `media_index` | GET | `/media` | The media items the library shows, newest first, a page at a time, each with its usage count: in a folder, Unsorted or All media, filtered by a search, kinds, missing alt text, being unused, or UUIDs, which media fields look up the media items they hold with ([Media](media.md#search-and-filters)). |
+| `media_upload` | POST | `/media` | Uploads files into a folder, answering with the new media items, the duplicates found and the refused files ([Media](media.md#uploading)). |
+| `media_update` | PATCH | `/media/{uuid}` | Saves a media item's metadata, which takes effect at once: its name, folder (Move), credit, alt texts, focal point and poster ([Media](media.md#metadata)). |
+| `media_delete` | DELETE | `/media/{uuid}` | Deletes a media item nothing uses, with its file and its variants. Refuses one in use, and one a `BeforeMediaItemDelete` listener vetoes ([Media](media.md#deleting)). |
+| `media_uses` | GET | `/media/{uuid}/uses` | The media item's Used in list: the entries whose draft or published content uses it, and the editor presets that do ([Media](media.md#usage-index)). |
+| `media_replace` | POST | `/media/{uuid}/file` | Replaces the media item's file, which takes effect at once wherever it's used ([Media](media.md#replacing-a-file)). |
+| `media_folder_index` | GET | `/media-folders` | Every folder of the media library, with its parent ([Media](media.md#folders)). |
+| `media_folder_create` | POST | `/media-folders` | Creates a folder, at the top or inside another. |
+| `media_folder_update` | PATCH | `/media-folders/{uuid}` | Renames a folder, or moves it into another folder or to the top. No file moves. |
 | `preset_index` | GET | `/presets?entry=&parent=` | The block presets, code and editor, with their metadata, why each is marked invalid, whether each fits the spot (the entry's top level, or the children of the block `parent`) and why not, and the blocks each would insert, for the live render. Also the starting points of the entry's content type, which saving the whole tree can replace, and the categories in use, of every preset, which saving a preset suggests. |
 | `preset_create` | POST | `/presets` | Saves the selected blocks, or the whole tree as a starting point, as an editor preset. The blocks are named by their keys, or `"startingPoint": true` asks for the whole tree, with its layout and the layout's field values, for the entry's content type. Both are read from the entry's working copy as the server has it, so the builder sends its unsaved changes first. |
 | `preset_replace` | PUT | `/presets/{uuid}` | Replaces an editor preset's blocks ("Replace <name>"), or an editor starting point's tree and layout with the whole tree of an entry of its content type. A block preset stays a block preset, and a starting point a starting point. |

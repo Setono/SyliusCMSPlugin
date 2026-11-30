@@ -45,11 +45,17 @@ final class Entries extends ListField
         parent::__construct($label, $max, $sources, $limit, $help, $required, $translatable);
     }
 
+    /**
+     * @internal
+     */
     public function itemType(): string
     {
         return ReferenceType::ENTRY;
     }
 
+    /**
+     * @internal
+     */
     public function itemClass(): string
     {
         return EntryInterface::class;
@@ -57,6 +63,8 @@ final class Entries extends ListField
 
     /**
      * An entry, of its content type when it names one
+     *
+     * @internal
      */
     public function accepts(mixed $item): bool
     {
