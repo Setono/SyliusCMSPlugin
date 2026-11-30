@@ -17,7 +17,7 @@ use Symfony\Contracts\Translation\TranslatorInterface;
  *
  * @internal
  */
-final readonly class BindingValidator
+final readonly class BindingValidator implements BindingValidatorInterface
 {
     public function __construct(
         private BindablePropertyRegistryInterface $properties,
@@ -27,11 +27,6 @@ final readonly class BindingValidator
     ) {
     }
 
-    /**
-     * @param StoredBinding $binding the property and its stored parameter values; its fallback is checked as the field's
-     *                               value, by the field's own validation
-     * @param list<BindingType> $accepts the binding types the field accepts
-     */
     public function validate(StoredBinding $binding, array $accepts, ExecutionContextInterface $context): void
     {
         if (!$this->properties->has($binding->property)) {

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Setono\SyliusCMSPlugin\Tests\Support;
 
-use Setono\SyliusCMSPlugin\Binding\BindingResolver;
+use Setono\SyliusCMSPlugin\Binding\BindingResolverInterface;
 use Setono\SyliusCMSPlugin\Field\FieldHandlerLocator;
 use Setono\SyliusCMSPlugin\Field\HydrationContext;
 use Setono\SyliusCMSPlugin\Localization\FallbackValues;
@@ -63,7 +63,7 @@ final class Rendering
     /**
      * Hydrates blocks with the field handlers, checking bound values against the constraints on their properties' attributes
      */
-    public static function hydrator(FieldHandlerLocator $handlers, FallbackValues $fallbackValues, ?BindingResolver $bindings = null): BlockHydrator
+    public static function hydrator(FieldHandlerLocator $handlers, FallbackValues $fallbackValues, ?BindingResolverInterface $bindings = null): BlockHydrator
     {
         return new BlockHydrator(
             $handlers,

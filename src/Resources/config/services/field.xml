@@ -32,8 +32,8 @@
             <!-- Rich text's links resolve through their link targets, like Link fields -->
             <argument type="service" id="Setono\SyliusCMSPlugin\Link\LinkResolver"/>
             <!-- Its binding tokens resolve like bound fields -->
-            <argument type="service" id="Setono\SyliusCMSPlugin\Binding\BindingResolver"/>
-            <argument type="service" id="Setono\SyliusCMSPlugin\Binding\BindingValidator"/>
+            <argument type="service" id="Setono\SyliusCMSPlugin\Binding\BindingResolverInterface"/>
+            <argument type="service" id="Setono\SyliusCMSPlugin\Binding\BindingValidatorInterface"/>
 
             <tag name="setono_sylius_cms.field_handler"/>
         </service>
@@ -100,8 +100,8 @@
             <argument type="service" id="Setono\SyliusCMSPlugin\Link\LinkResolver"/>
             <argument type="service" id="Setono\SyliusCMSPlugin\Localization\FallbackChainInterface"/>
             <!-- A link to a URL can show a binding of type url in its ref -->
-            <argument type="service" id="Setono\SyliusCMSPlugin\Binding\BindingResolver"/>
-            <argument type="service" id="Setono\SyliusCMSPlugin\Binding\BindingValidator"/>
+            <argument type="service" id="Setono\SyliusCMSPlugin\Binding\BindingResolverInterface"/>
+            <argument type="service" id="Setono\SyliusCMSPlugin\Binding\BindingValidatorInterface"/>
 
             <tag name="setono_sylius_cms.field_handler"/>
         </service>

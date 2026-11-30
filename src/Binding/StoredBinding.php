@@ -10,9 +10,9 @@ use Setono\SyliusCMSPlugin\Registry\Code;
  * What a bound field stores in place of a value: {"$bind": "<context key>.<property code>", "$params": {…},
  * "$fallback": …}. The parameters are shared field values of the bindable property's parameters class, and the fallback
  * is what the field would otherwise store: a value, a locale map of values for a translatable field, or null. A Link
- * holds one in its ref. See "Field values" in docs/spec/content-model.md
- *
- * @internal
+ * holds one in its ref, and a project field type whose handler implements InnerBindingFieldHandlerInterface holds them
+ * where its values keep them. See "Field values" in docs/spec/content-model.md and "Field types" in
+ * docs/spec/extending.md
  */
 final readonly class StoredBinding
 {

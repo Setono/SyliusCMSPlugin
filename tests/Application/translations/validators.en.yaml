@@ -1,5 +1,7 @@
 app:
     cms:
+        fact:
+            invalid: This isn't a fact.
         opening_hours:
             invalid: These aren't opening hours.
             unknown_day: '"%day%" isn''t a day of the week.'

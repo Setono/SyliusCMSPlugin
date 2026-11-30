@@ -4,6 +4,7 @@ app:
             brand: Brand
         block_type:
             gallery: Gallery
+            key_fact: Key fact
             media_orientation: Media orientation
             product_note: Product note
             store_hours: Store hours
@@ -23,6 +24,9 @@ app:
             announcement: Announcement
             recipe: Recipe
             store_location: Store location
+        fact:
+            label: Label
+            value: Value
         field:
             channel: Channel
             intro: Introduction
@@ -30,6 +34,7 @@ app:
             picks: Picks
             city: City
             directions: Directions
+            fact: Fact
             headline: Headline
             image: Image
             opening_hours: Opening hours

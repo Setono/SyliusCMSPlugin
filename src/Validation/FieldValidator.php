@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Setono\SyliusCMSPlugin\Validation;
 
-use Setono\SyliusCMSPlugin\Binding\BindingValidator;
+use Setono\SyliusCMSPlugin\Binding\BindingValidatorInterface;
 use Setono\SyliusCMSPlugin\Binding\BoundValue;
 use Setono\SyliusCMSPlugin\Binding\StoredBinding;
 use Setono\SyliusCMSPlugin\Field\LinkLocaleParts;
@@ -31,7 +31,7 @@ final readonly class FieldValidator
         private FallbackValues $fallbackValues,
         private ValidatorInterface $validator,
         private TranslatorInterface $translator,
-        private BindingValidator $bindingValidator,
+        private BindingValidatorInterface $bindingValidator,
     ) {
     }
 

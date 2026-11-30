@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Setono\SyliusCMSPlugin\Field;
 
-use Setono\SyliusCMSPlugin\Binding\BindingResolver;
+use Setono\SyliusCMSPlugin\Binding\BindingResolverInterface;
 use Setono\SyliusCMSPlugin\Binding\BindingType;
-use Setono\SyliusCMSPlugin\Binding\BindingValidator;
+use Setono\SyliusCMSPlugin\Binding\BindingValidatorInterface;
 use Setono\SyliusCMSPlugin\Binding\StoredBinding;
 use Setono\SyliusCMSPlugin\Link\LinkResolver;
 use Setono\SyliusCMSPlugin\Link\Target\UrlLinkTarget;
@@ -30,8 +30,8 @@ final readonly class LinkHandler implements FitCheckingFieldHandlerInterface, Em
         private LinkTargetRegistryInterface $linkTargets,
         private LinkResolver $linkResolver,
         private FallbackChainInterface $fallbackChain,
-        private BindingResolver $bindings,
-        private BindingValidator $bindingValidator,
+        private BindingResolverInterface $bindings,
+        private BindingValidatorInterface $bindingValidator,
     ) {
     }
 

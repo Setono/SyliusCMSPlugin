@@ -1,0 +1,5 @@
+{# The template of the test application's Key fact block type (tests/Application/Block/KeyFact.php), with its own fact field type #}
+{% set fact = cms_value(block, 'fact') %}
+<dl class="app-key-fact{{ view.styleClass ? ' ' ~ view.styleClass }}">
+    {%- if fact is not null %}<dt>{{ fact.label }}</dt><dd>{{ fact.value }}</dd>{% endif -%}
+</dl>

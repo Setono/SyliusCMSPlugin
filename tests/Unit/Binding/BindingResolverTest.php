@@ -16,7 +16,8 @@ use Sylius\Component\Core\Model\Product;
 
 /**
  * A binding resolves against the host-page context, the channel or the customer, and is empty when the property, its
- * object or its value is missing. See "Bindings" in docs/spec/slots.md
+ * object or its value is missing. Through BindingResolverInterface, which a project field type's handler injects. See
+ * "Bindings" in docs/spec/slots.md and "Field types" in docs/spec/extending.md
  */
 final class BindingResolverTest extends TestCase
 {

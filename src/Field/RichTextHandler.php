@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Setono\SyliusCMSPlugin\Field;
 
-use Setono\SyliusCMSPlugin\Binding\BindingResolver;
+use Setono\SyliusCMSPlugin\Binding\BindingResolverInterface;
 use Setono\SyliusCMSPlugin\Binding\BindingType;
-use Setono\SyliusCMSPlugin\Binding\BindingValidator;
+use Setono\SyliusCMSPlugin\Binding\BindingValidatorInterface;
 use Setono\SyliusCMSPlugin\Binding\StoredBinding;
 use Setono\SyliusCMSPlugin\Link\LinkResolver;
 use Setono\SyliusCMSPlugin\Link\ResolvedLink;
@@ -29,8 +29,8 @@ final readonly class RichTextHandler implements SanitizingFieldHandlerInterface,
     public function __construct(
         private RichTextSchema $schema,
         private LinkResolver $linkResolver,
-        private BindingResolver $bindings,
-        private BindingValidator $bindingValidator,
+        private BindingResolverInterface $bindings,
+        private BindingValidatorInterface $bindingValidator,
     ) {
     }
 
