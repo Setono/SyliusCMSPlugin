@@ -46,7 +46,8 @@ final readonly class PresetsScreenRequest
     }
 
     /**
-     * An editor preset's Edit form (Form\Type\PresetDetailsType) or Delete form (Form\Type\DeletePresetType)
+     * An editor preset's Edit form (Form\Type\PresetDetailsType) or Delete form (Form\Type\DeletePresetType). Typed as
+     * FormFactoryInterface::createNamed() is, so a form made without data may hold none
      *
      * @template TFormType of FormTypeInterface<TData>
      * @template TData
@@ -54,11 +55,16 @@ final readonly class PresetsScreenRequest
      * @param class-string<TFormType> $type
      * @param TData|null $data
      *
-     * @return FormInterface<TData|null>
+     * @return ($data is null ? FormInterface<TData|null> : FormInterface<TData>)
      */
     public function form(string $type, Preset $preset, mixed $data = null, ?string $action = null): FormInterface
     {
-        return $this->formFactory->createNamed(self::formName($preset->id()), $type, $data, null === $action ? [] : ['action' => $action]);
+        $name = self::formName($preset->id());
+        $options = null === $action ? [] : ['action' => $action];
+
+        return null === $data
+            ? $this->formFactory->createNamed($name, $type, null, $options)
+            : $this->formFactory->createNamed($name, $type, $data, $options);
     }
 
     /**
