@@ -514,6 +514,10 @@ setono_sylius_cms:
         misfit_entry_value: '%field% holds a value that doesn''t fit its field type, so it counts as empty.'
         misfit_layout_value: '%field% in the layout holds a value that doesn''t fit its field type, so it counts as empty.'
         misfit_value: '%field% in the %block% block holds a value that doesn''t fit its field type, so it counts as empty.'
+        page_scope_broken_reference: '%field% in the page scope of the placement in "%slot%" refers to %type% that was deleted, so the condition no longer counts it.'
+        page_scope_deleted_channel: 'The channel "%code%" in the page scope of the placement in "%slot%" was deleted, so the condition no longer counts it.'
+        page_scope_deleted_customer_group: 'The customer group "%code%" in the page scope of the placement in "%slot%" was deleted, so the condition no longer counts it.'
+        page_scope_deleted_locale: 'The locale "%code%" in the page scope of the placement in "%slot%" was deleted, so the condition no longer counts it.'
         page_scope_removed_kind: 'The page scope of the placement in "%slot%" has a condition of the kind "%kind%", which the code no longer has, so the placement shows nothing.'
         page_scope_unprovided: 'The page scope of the placement in "%slot%" has a condition, %kind%, that needs the host-page context "%context%", which the slot no longer provides, so the placement shows nothing.'
         preset_removed_block_type: 'It has blocks of the type %types%, which the code no longer has, so inserting it leaves them out.'
@@ -537,6 +541,7 @@ setono_sylius_cms:
     # Each kind of problem, by its code, as the Overview's Needs attention groups them. A project names its own kinds here
     problem_kind:
         broken_condition_reference: Broken references in conditions
+        broken_page_scope_reference: Broken references in page scopes
         broken_reference: Broken references
         capped_slot_without_catch_all: Capped slots without a catch-all placement
         category_archive_without_entries: Category pages without an Entries block

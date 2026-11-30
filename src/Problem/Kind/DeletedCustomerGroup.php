@@ -28,9 +28,9 @@ use Symfony\Contracts\Service\ResetInterface;
  * kind's, in a shipped kind or a project's own, and publish keeps a deleted one there (Validation\ConditionValidator).
  * Its code is left dangling (ADR 0002) and matches nobody, so "is one of" and "Only these" no longer let anyone in
  * through it, and "is not one of" and "Everyone except these" no longer keep anyone out through it. It's fixed in the
- * builder: at the block, or in the entry's settings. A customer group deleted, or added again with its code, has the
- * entries that may name it counted again. See "Deleted customer groups" in docs/spec/targeting.md and "Problems" in
- * docs/spec/admin.md
+ * builder: at the block, or in the entry's settings. One in a placement's page scope is BrokenPageScopeReference's
+ * problem, flagged on the snippet. A customer group deleted, or added again with its code, has the entries that may
+ * name it counted again. See "Deleted customer groups" in docs/spec/targeting.md and "Problems" in docs/spec/admin.md
  */
 final class DeletedCustomerGroup implements ReferenceProblemKindInterface, ResetInterface
 {

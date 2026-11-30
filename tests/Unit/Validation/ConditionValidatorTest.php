@@ -94,21 +94,20 @@ final class ConditionValidatorTest extends TestCase
     }
 
     /**
-     * A page scope's parameters are checked on their own, where nothing flags a deleted record yet, so they refuse a
-     * channel, locale or customer group the store no longer has, as a block's field does
+     * A page scope's parameters are checked on their own, and keep a channel, locale or customer group the store no
+     * longer has, as a block's condition does: the admin flags it there too (BrokenPageScopeReference)
      *
      * @test
      */
-    public function it_refuses_a_channel_locale_or_customer_group_the_store_no_longer_has_in_parameters_checked_on_their_own(): void
+    public function it_accepts_a_channel_locale_or_customer_group_the_store_no_longer_has_in_parameters_checked_on_their_own(): void
     {
-        foreach ([['channel', 'channels', ['WEB', 'OUTLET']], ['locale', 'locales', ['sv_SE']], ['customer_group', 'groups', ['@guest', 'wholesale']]] as [$kind, $param, $value]) {
-            self::assertEquals(
-                [new ValidationError(null, $param, null, 'The value you selected is not a valid choice.')],
-                $this->validator()->validateParams(self::kinds()->get($kind), [$param => $value]),
-            );
-        }
-
-        self::assertSame([], $this->validator()->validateParams(self::kinds()->get('channel'), ['channels' => ['WEB']]));
+        self::assertSame([], $this->validator()->validateParams(self::kinds()->get('channel'), ['channels' => ['WEB', 'OUTLET']]));
+        self::assertSame([], $this->validator()->validateParams(self::kinds()->get('locale'), ['locales' => ['sv_SE']]));
+        self::assertSame([], $this->validator()->validateParams(self::kinds()->get('customer_group'), ['groups' => ['@guest', 'wholesale']]));
+        self::assertEquals(
+            [new ValidationError(null, 'channels', null, 'The value you selected is not a valid choice.')],
+            $this->validator()->validateParams(self::kinds()->get('channel'), ['channels' => 'WEB']),
+        );
     }
 
     /**

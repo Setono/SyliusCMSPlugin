@@ -67,6 +67,22 @@ final readonly class BrokenReferences
      */
     public function entriesReferencing(iterable $records, array $formerValues = []): iterable
     {
+        $ids = self::idsOf($records, $formerValues);
+
+        return [] === $ids ? [] : $this->entries->findReferencing($ids);
+    }
+
+    /**
+     * The codes and UUIDs content may refer to the records by, now or before, each once: a CMS record's UUID and any
+     * other's code
+     *
+     * @param iterable<object> $records
+     * @param list<string> $formerValues the codes or UUIDs they had before
+     *
+     * @return list<string>
+     */
+    public static function idsOf(iterable $records, array $formerValues = []): array
+    {
         $ids = $formerValues;
         foreach ($records as $record) {
             $id = match (true) {
@@ -80,6 +96,6 @@ final readonly class BrokenReferences
             }
         }
 
-        return [] === $ids ? [] : $this->entries->findReferencing(array_values(array_unique($ids)));
+        return array_values(array_unique($ids));
     }
 }
