@@ -126,7 +126,7 @@ final class ProjectFieldTypeChecksTest extends MediaApiTestCase
     /**
      * The problems the entry's overview page lists: their kind, severity and description
      *
-     * @return list<array{string|null, string|null, string}>
+     * @return array<mixed>
      */
     private static function problems(KernelBrowser $client, string $uuid): array
     {
