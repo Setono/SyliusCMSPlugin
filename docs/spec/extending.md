@@ -689,8 +689,10 @@ Events are classes in `Setono\SyliusCMSPlugin\Event`, dispatched synchronously o
 | `MediaItemSaved` | `uuid` | yes |
 | `MediaItemReplaced` | `uuid` | yes |
 | `MediaItemDeleted` | `uuid` | yes |
-| `ImportFinished` | `result` (created, updated and unchanged UUIDs, and unresolved references) | yes |
+| `ImportFinished` | `result`: `created()`, `updated()` and `unchanged()`, and `unresolvedReferences()` | yes |
 | `BestsellersComputed` | `channelCodes` | yes |
+
+`ImportFinished::result` gives the UUIDs of the records the import created, updated and left unchanged as identical to the target's, each a list with entries first, and the references that don't resolve in the target ([Transfer](transfer.md#references-that-dont-resolve)) as a list of `Setono\SyliusCMSPlugin\Transfer\Import\UnresolvedReference`: `uuid` (the record that holds it), `label` (what names that record), `type` (`entry`, `media_item`, `product`, `taxon` or a project's own reference type, or `channel`, `customer_group`, `locale` or `product_attribute`) and `id` (the code or UUID it refers by). The rest of the result is internal.
 
 Every event that changes shopper output implements `StorefrontChangedInterface`, whose `getAffectedUuids(): ?array` lists the UUIDs it touches, so cache invalidation can listen once. `null` means the change can't be narrowed to records, as with `BestsellersComputed`. An empty list means it touched none, such as an import that changed nothing. Nothing in v2.0 listens to them for caching ([ADR 0021](../adr/0021-storefront-output-renders-on-every-request-in-v2-0.md)).
 
