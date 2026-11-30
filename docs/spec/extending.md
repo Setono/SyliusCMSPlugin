@@ -1093,7 +1093,7 @@ A block of the entry overview page gets `entry`, the entry, and `row`, its row i
 
 **Menus.** The plugin adds the item `setono_sylius_cms` to Sylius's admin menu (`sylius.menu.admin.main`), with the child `content`, which opens the hub. The hub's side menu is built with Sylius's `MenuBuilderEvent`, dispatched as `setono_sylius_cms.menu.admin.hub`, so a project adds its own items in a listener, as it extends Sylius's admin menu. Its items are `overview`, `entries` (with `all`, `page`, `snippet` and one per collection, named by its entries' content type code, such as `blog_post`) and `library` (with `media`, `presets` and `transfer`).
 
-**Twig functions.** The admin's templates read what they show through `cms_admin_*` functions, which a project's own blocks on these events can call too. Each function's name, arguments and return type are promised. The members of the admin's own view objects they return, the classes in `Setono\SyliusCMSPlugin\Admin` and those of `Registry\ContentTypeMetadata`, `Collection\CollectionMetadata`, `Problem\Problem` and `Tree\SnippetUse`, are internal: a project hands them on to the functions that take them, or to its own copy of a shipped template.
+**Twig functions.** The admin's templates read what they show through `cms_admin_*` functions, which a project's own blocks on these events can call too. Each function's name, arguments and return type are promised. The members of the admin's own view objects they return, the classes in `Setono\SyliusCMSPlugin\Admin` and those of `Registry\ContentTypeMetadata`, `Collection\CollectionMetadata` and `Tree\SnippetUse`, are internal: a project hands them on to the functions that take them, or to its own copy of a shipped template.
 
 | Function | Returns |
 | --- | --- |
@@ -1102,7 +1102,7 @@ A block of the entry overview page gets `entry`, the entry, and `row`, its row i
 | `cms_admin_where_it_shows(row)` | `Admin\WhereItShowsGrid`: where the entry shows, per channel and locale. |
 | `cms_admin_entry_urls(entry)` | `list<Admin\EntryUrl>` |
 | `cms_admin_channel_homepages(entry)` | `list<Admin\ChannelHomepage>` |
-| `cms_admin_entry_problems(entry)` | `list<Problem\Problem>`: its problems ([Admin](admin.md#problems)). |
+| `cms_admin_entry_problems(entry)` | `list<Problem\Problem>`: its problems ([Admin](admin.md#problems)), whose members are promised ([Problem kinds](#problem-kinds)). |
 | `cms_admin_entry_revisions(entry)` | `list<RevisionInterface>`, newest first. |
 | `cms_admin_entry_share_links(entry)` | `list<Admin\EntryShareLink>`, newest first. |
 | `cms_admin_share_link_targets(entry)` | `list<Admin\ShareLinkTarget>`: what a new share link can show. |
