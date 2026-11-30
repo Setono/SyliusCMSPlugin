@@ -4,5 +4,6 @@
         "."
     ],
     "kernel": "Setono\\SyliusCMSPlugin\\Tests\\Application\\Kernel",
+    "releaseMetadata": false,
     "translationDiagnostics": true
 }

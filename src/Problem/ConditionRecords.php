@@ -133,7 +133,11 @@ final class ConditionRecords implements ResetInterface
     private function storeRecordsIn(FieldMetadata $parameter, mixed $value): array
     {
         $field = $parameter->field;
-        $type = $field instanceof Choice ? self::STORE_CHOICES[(string) $field->choicesProvider] ?? null : null;
+        if (!$field instanceof Choice) {
+            return [];
+        }
+
+        $type = self::STORE_CHOICES[(string) $field->choicesProvider] ?? null;
         if (null === $type) {
             return [];
         }
