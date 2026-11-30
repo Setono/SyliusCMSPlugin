@@ -412,7 +412,7 @@ The schema's `x-cms-*` keywords. The plugin adds most of them around what the ha
 | `x-cms-required` | `true` or `false`. | the plugin, from the field's `required` |
 | `x-cms-translatable` | `true` or `false`. | the plugin, from the field's `translatable`, or the field type's default |
 | `x-cms-bindable` | The binding types the field accepts (`text`, `number`, `url`), or absent. | the plugin, from `#[FieldType(bindable:)]` |
-| `x-cms-binds-inside` | `true` when the field holds its bindings inside its values, as a Link's `ref` and rich text's tokens do, rather than as its whole value; absent otherwise. | the plugin, when the handler implements `InnerBindingFieldHandlerInterface` |
+| `x-cms-binds-inside` | `true` when the field holds its bindings inside its values, as a Link's `ref` and rich text's tokens do, rather than as its whole value; absent otherwise. | the plugin, when the field type is bindable and the handler implements `InnerBindingFieldHandlerInterface` ([Bindings inside values](#bindings-inside-values)) |
 | `x-cms-options` | The field type's own options, as JSON. | the handler |
 
 Everything else in the schema, the JSON Schema for one value, is the handler's.
@@ -422,12 +422,76 @@ Everything else in the schema, the JSON Schema for one value, is the handler's.
 A project's own field type comes with a [field control](../../GLOSSARY.md#content-structure): a custom element, loaded from a script listed under `setono_sylius_cms.builder.scripts`. Each script is resolved through Symfony's `asset()`, so a project whose build versions its files, with a JSON manifest, lists the asset path, such as `build/app/cms/controls.js`, and the builder loads the built file. A block type built only from shipped field types needs no JS.
 
 - The builder sets four properties on the element: `.value` (the stored value, for the current locale when the field is translatable, or `null` when it has none), `.field` (its schema), `.locale` (the locale being edited) and `.builder`. It sets `.field`, `.locale` and `.builder` before `.value`, and each again only when it changes.
-- `.builder` has `search(kind, query)`, which resolves to `[{ref, name, thumbnail}]` for `product`, `taxon`, `entry`, `media` or a link target's code, `pickMedia({kinds, multiple})`, which resolves to UUIDs or `null`, and `trans(key, params)`.
+- `.builder` has `search(kind, query)`, which resolves to `[{ref, name, thumbnail}]` for `product`, `taxon`, `entry`, `media` or a link target's code, `pickMedia({kinds, multiple})`, which resolves to UUIDs or `null`, `trans(key, params)` and `bindableProperties(types)`.
   - `pickMedia()` opens the media library as a picker, as a Media field does. `kinds` defaults to `['image']` and `multiple` to `false`, and it resolves to `null` when the editor cancels.
   - `trans()` translates the builder's own UI strings, the `setono_sylius_cms.builder.*` keys, filling in placeholders such as `{'%count%': 3}`, and gives back the key it doesn't know. A field type's own strings reach its field control translated, in `x-cms-options`, from its handler's `schema()`, which can inject the translator.
+  - `bindableProperties(types)` returns `[{binding, label, type}]`, the bindable properties a binding inside the field's value can show here, for a field type whose values hold their bindings ([Bindings inside values](#bindings-inside-values)). They're those the ⚡ picker would list, in the same order: of the binding types `types` names that the field accepts, or all it accepts when `types` is left out, whose context key the entry provides or the snippet declares, which the channel's and the customer's always fit. Properties with parameters, such as `product.attribute`, aren't listed, since a field control has no way to fill them in. The field control stores the one picked as `{"$bind": binding, "$params": {}, "$fallback": …}`. The builder sets `.builder` again when the list changes, such as when a snippet's context changes.
 - The field control dispatches a bubbling `cms-change` `CustomEvent` with `detail.value` whenever its value changes. `null`, `''`, `[]` or no `value` removes it. The builder doesn't set a value back on the element that just gave it, so the element keeps its own state, such as the focus.
 - The builder renders the element as a group its field's label names, and creates it once its custom element is defined. Scripts load as ES modules before the builder app, in the order they're listed.
 - The builder's store freezes the values it keeps, so the element gets a copy in `.value` and the builder keeps a copy of `detail.value`.
+
+### Bindings inside values
+
+A field type whose values hold [bindings](slots.md#bindings) inside them, as a Link's `ref` and rich text's tokens do, rather than as the whole value, declares the binding types it accepts in `#[FieldType(bindable:)]`, and its handler implements `InnerBindingFieldHandlerInterface`. The plugin then leaves its values to the handler and never reads one as a binding. The field's schema has `x-cms-binds-inside`, so the builder shows no ⚡ beside the field, and its [field control](#field-controls) binds the parts of the value that can show a property, with `.builder.bindableProperties()`.
+
+```php
+namespace Setono\SyliusCMSPlugin\Field;
+
+use Setono\SyliusCMSPlugin\Binding\StoredBinding;
+
+interface InnerBindingFieldHandlerInterface extends FieldHandlerInterface
+{
+    /**
+     * The bindings the value holds, or none for a value that doesn't fit. $value is one value: a translatable field's
+     * value in one locale.
+     *
+     * @return iterable<StoredBinding>
+     */
+    public function bindings(Field $field, mixed $value): iterable;
+}
+```
+
+```php
+namespace Setono\SyliusCMSPlugin\Binding;
+
+use Setono\SyliusCMSPlugin\Field\HydrationContext;
+use Symfony\Component\Validator\Context\ExecutionContextInterface;
+
+interface BindingResolverInterface
+{
+    /** @param list<BindingType> $accepts */
+    public function resolve(StoredBinding $binding, array $accepts, HydrationContext $context): string|int|float|null;
+}
+
+interface BindingValidatorInterface
+{
+    /** @param list<BindingType> $accepts */
+    public function validate(StoredBinding $binding, array $accepts, ExecutionContextInterface $context): void;
+}
+```
+
+- **`bindings()`** gives the plugin the bindings a value holds, which it checks as it checks a bound field: publish refuses one whose context key the entry doesn't provide or the snippet doesn't declare ([Snippets and their context](slots.md#snippets-and-their-context)), and the admin flags one of a property the code no longer has with `unknown_bindable_property` ([Admin](admin.md#problems)).
+- **The handler resolves and checks them itself**, with the two services above, which it injects by their interfaces. Their implementations are internal.
+  - In the handler's `hydrate()`, `BindingResolverInterface::resolve()` gives the bound property's value as a field accepting the binding types `$accepts` takes it, a number as its string where `text` is accepted. It's `null` when the value is empty: the code no longer has the property, `$accepts` doesn't hold its type, the page doesn't have its context key's object (a guest has no customer), or the property gives `null` or `''`. The handler shows the binding's fallback then.
+  - In the handler's `validate()`, `BindingValidatorInterface::validate()` adds a violation for a property the code doesn't have, of a type `$accepts` doesn't hold, without a required parameter, or with a parameter its field type refuses. It doesn't check the fallback, which the handler checks as it checks the part of the value it stands in for.
+  - `$accepts` is the binding types that part of the value accepts, among those the field type declares: `url` for a Link's `ref`, and `text` and `number` for rich text's tokens.
+
+`StoredBinding` (`Setono\SyliusCMSPlugin\Binding\StoredBinding`) is a binding as it's [stored](content-model.md#field-values), `{"$bind": …, "$params": {…}, "$fallback": …}`, as a `final readonly` value object:
+
+| Member | |
+| --- | --- |
+| `property` | `string`: `<context key>.<property code>`, such as `product.name`. |
+| `params` | `array<string, mixed>`: the bindable property's stored parameter values, by field name. |
+| `fallback` | `mixed`: what the field, or the part of a value that holds the binding, would otherwise store, or `null`. |
+| `__construct(string $property, array $params = [], mixed $fallback = null)` | |
+| `fromValue(mixed $value): ?self` | Static. The binding a stored value holds, or `null` when it isn't one, or doesn't fit the shape: the three keys and no more, a property `isProperty()` takes, parameters as a map, and a fallback that isn't a binding. Parameters or a fallback stored as an empty map, which canonical JSON decodes as an object, are read as arrays. |
+| `isBinding(mixed $value): bool` | Static. Whether a stored value is meant as a binding, a map with a `$bind` key, whether or not it fits the shape. |
+| `isProperty(string $property): bool` | Static. Whether the string names a property as `$bind` does: two codes joined by a dot. |
+| `contextKey(): string`, `code(): string` | The two parts of `property`. |
+| `toArray(): array` | The binding as it's stored, with no parameters as an empty map, an object in JSON. |
+| `BIND`, `PARAMS`, `FALLBACK` | Constants: the keys `$bind`, `$params` and `$fallback`. |
+
+The [field types guide](../guides/field-types.md#bindings-inside-a-value) adds a field type with a binding inside its values.
 
 ## Sources
 
@@ -554,7 +618,7 @@ interface BindablePropertyInterface
 }
 ```
 
-It reads the channel, locale, currency and customer from `$context`, like every other extension point ([Rendering](rendering.md)). `#[AsBindableProperty(contextKey, code, label, type, params = null)]`. `contextKey` is a context key, `channel` or `customer`. `type` is a `Setono\SyliusCMSPlugin\Binding\BindingType` case: `Text`, `Number` or `Url`. A binding is stored as `<contextKey>.<code>`.
+It reads the channel, locale, currency and customer from `$context`, like every other extension point ([Rendering](rendering.md)). `#[AsBindableProperty(contextKey, code, label, type, params = null)]`. `contextKey` is a context key, `channel` or `customer`. `type` is a `Setono\SyliusCMSPlugin\Binding\BindingType` case: `Text`, `Number` or `Url`. A binding is stored as `<contextKey>.<code>`, in a [`StoredBinding`](#bindings-inside-values)'s shape. A field of a bindable type shows it as its whole value, and a field type whose values hold bindings inside them resolves it with `BindingResolverInterface` ([Bindings inside values](#bindings-inside-values)).
 
 A property that's a plain property path can be declared in config instead:
 

@@ -225,7 +225,7 @@ Either can instead hold one of these special values. Keys that start with `$` ar
 
 | Special value | Shape | Where |
 | --- | --- | --- |
-| Binding | `{"$bind": "product.name", "$params": {}, "$fallback": null}` | Bindable fields, and a Link's `ref` ([Links](#links)). `$bind` is `<context key>.<property code>`. `$params` holds the bindable property's parameters, such as `{"attribute": "material"}` for Product attribute. `$fallback` is what the field would otherwise store (a value, or a locale map for a translatable field), or `null`. |
+| Binding | `{"$bind": "product.name", "$params": {}, "$fallback": null}` | Bindable fields, a Link's `ref` ([Links](#links)), and the parts of a project's own field type's value that hold bindings ([Extending](extending.md#bindings-inside-values)). `$bind` is `<context key>.<property code>`. `$params` holds the bindable property's parameters, such as `{"attribute": "material"}` for Product attribute. `$fallback` is what the field would otherwise store (a value, or a locale map for a translatable field), or `null`. |
 | Source | `{"$source": "bestsellers", "$params": {"taxon": "t_shirts"}, "$limit": 8}` | List fields. `$source` is the source's code, `$params` its parameter values, stored as shared field values, and `$limit` how many items show, or the page size when the list paginates. |
 | Translation key | `{"$trans": "setono_sylius_cms.preset.hero.heading", "$domain": "messages"}` | Translatable text-like fields, in code preset files only. `$domain` is optional and defaults to `messages`. On insert, each of the entry's locales gets the key's translation if there is one, and the others stay empty. |
 

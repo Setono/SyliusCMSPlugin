@@ -228,9 +228,173 @@ The container build checks every field type that the block types, layouts, conte
 use: a code used twice, a code that isn't `^[a-z][a-z0-9_]*$`, and a project's own field type without a valid `control`
 fail it.
 
+## Bindings inside a value
+
+A field of a bindable field type, such as Text, can show a [binding](bindable-properties.md) as its whole value: the
+builder puts ⚡ beside it. A field type whose values are objects can hold a binding in one part of the value instead, as
+a Link holds one in its `ref` and keeps its own label. Its handler implements
+`Setono\SyliusCMSPlugin\Field\InnerBindingFieldHandlerInterface`, resolves the binding when it hydrates the value and
+checks it on publish, and its field control lets the editor bind that part. This adds a fact, a label and its value,
+such as "Material: Cotton", whose value can show a property of the page's product instead.
+
+```php
+// src/CMS/Field/Fact.php
+namespace App\CMS\Field;
+
+use Setono\SyliusCMSPlugin\Attribute\FieldType;
+use Setono\SyliusCMSPlugin\Binding\BindingType;
+use Setono\SyliusCMSPlugin\Field\Field;
+
+#[\Attribute(\Attribute::TARGET_PROPERTY)]
+#[FieldType(code: 'app_fact', translatable: true, bindable: [BindingType::Text, BindingType::Number], control: 'app-fact')]
+final class Fact extends Field
+{
+}
+```
+
+`bindable` lists the binding types any part of the value accepts. The handler gets one value at a time, a translatable
+field's value in one locale, such as `{"label": "Price", "value": "Ask us"}`. A bound value holds a binding in place of
+its `value`, whose fallback is what it would otherwise hold:
+`{"label": "Price", "value": {"$bind": "product.price", "$params": {}, "$fallback": "Ask us"}}`.
+
+```php
+// src/CMS/Field/FactHandler.php
+namespace App\CMS\Field;
+
+use App\CMS\Value\Fact as FactValue;
+use Setono\SyliusCMSPlugin\Binding\BindingResolverInterface;
+use Setono\SyliusCMSPlugin\Binding\BindingType;
+use Setono\SyliusCMSPlugin\Binding\BindingValidatorInterface;
+use Setono\SyliusCMSPlugin\Binding\StoredBinding;
+use Setono\SyliusCMSPlugin\Field\Field;
+use Setono\SyliusCMSPlugin\Field\HydrationContext;
+use Setono\SyliusCMSPlugin\Field\InnerBindingFieldHandlerInterface;
+use Symfony\Component\Validator\Context\ExecutionContextInterface;
+
+final class FactHandler implements InnerBindingFieldHandlerInterface
+{
+    // What a fact's value accepts, as the field type declares it
+    private const ACCEPTS = [BindingType::Text, BindingType::Number];
+
+    public function __construct(
+        private readonly BindingResolverInterface $bindings,
+        private readonly BindingValidatorInterface $bindingValidator,
+    ) {
+    }
+
+    public function schema(Field $field): array
+    {
+        return [
+            'type' => 'object',
+            'properties' => [
+                'label' => ['type' => 'string'],
+                'value' => ['oneOf' => [['type' => 'string'], ['type' => 'object', 'required' => ['$bind', '$params', '$fallback']]]],
+            ],
+            'required' => ['label', 'value'],
+        ];
+    }
+
+    public function hydrate(Field $field, mixed $value, HydrationContext $context): ?FactValue
+    {
+        if (!self::fits($value)) {
+            return null;
+        }
+
+        // The property's value, or the fallback when it's empty, such as on a page without a product
+        $binding = StoredBinding::fromValue($value['value']);
+        $shown = null === $binding ? $value['value'] : $this->bindings->resolve($binding, self::ACCEPTS, $context) ?? $binding->fallback;
+
+        return null === $shown ? null : new FactValue($value['label'], (string) $shown);
+    }
+
+    public function bindings(Field $field, mixed $value): iterable
+    {
+        $binding = is_array($value) ? StoredBinding::fromValue($value['value'] ?? null) : null;
+
+        return null === $binding ? [] : [$binding];
+    }
+
+    public function references(Field $field, mixed $value): iterable
+    {
+        return [];
+    }
+
+    public function validate(Field $field, mixed $value, ExecutionContextInterface $context): void
+    {
+        if (null === $value) {
+            return;
+        }
+
+        if (!self::fits($value)) {
+            $context->buildViolation('app.cms.fact.invalid')->addViolation();
+
+            return;
+        }
+
+        $binding = StoredBinding::fromValue($value['value']);
+        if (null !== $binding) {
+            $this->bindingValidator->validate($binding, self::ACCEPTS, $context);
+        }
+    }
+
+    /**
+     * A label, and a text or a binding whose fallback is a text or null
+     *
+     * @phpstan-assert-if-true array{label: string, value: string|array<string, mixed>} $value
+     */
+    private static function fits(mixed $value): bool
+    {
+        if (!is_array($value) || !is_string($value['label'] ?? null)) {
+            return false;
+        }
+
+        if (!StoredBinding::isBinding($value['value'] ?? null)) {
+            return is_string($value['value'] ?? null);
+        }
+
+        $binding = StoredBinding::fromValue($value['value']);
+
+        return null !== $binding && (null === $binding->fallback || is_string($binding->fallback));
+    }
+}
+```
+
+| Method | Does |
+| --- | --- |
+| `bindings()` | The bindings a value holds, as `StoredBinding`s. The plugin checks them as it checks a bound field's: publish refuses one of a property whose context the entry doesn't provide, such as the product's price on a page, and the admin flags one of a property the code no longer has. |
+| `BindingResolverInterface::resolve()` | The property's value, for the binding types the part of the value accepts, or `null` when it's empty: the page has no product, a guest has no first name, or the property is gone. The handler shows the fallback then. |
+| `BindingValidatorInterface::validate()` | Refuses a property the code doesn't have, one of a type the part doesn't accept, and a missing or unfitting parameter. The handler checks the fallback itself, as it checks a value that isn't bound. |
+
+Inject both services by their interfaces, as autowiring does. `StoredBinding::fromValue()` reads a binding from a stored
+value, and gives `null` for anything else, so a text value and a binding never get mixed up.
+
+The field control binds the value with `.builder.bindableProperties()`, which lists the properties that fit here, as
+`[{binding, label, type}]`: of the field's binding types, whose context the entry provides or the snippet declares.
+The builder sets `.builder` again when that changes, such as when a snippet declares a product, so a control that
+renders in its `builder` setter keeps its list current. Store the property picked as a binding, and what was typed as
+its fallback:
+
+```js
+// public/cms/fact.js, inside the custom element's class
+#change() {
+    const property = this.#shows.value; // a <select> of this.builder.bindableProperties(), or '' for the typed value
+    const typed = this.#valueInput.value;
+    const value = property === '' ? typed : { $bind: property, $params: {}, $fallback: typed === '' ? null : typed };
+
+    this.#value = { label: this.#labelInput.value, value };
+    this.dispatchEvent(new CustomEvent('cms-change', { bubbles: true, detail: { value: this.#value } }));
+}
+```
+
+Properties with parameters, such as `product.attribute`, aren't listed, since a field control has no way to fill them
+in. `.builder.trans('setono_sylius_cms.builder.binding.fallback')` and `'setono_sylius_cms.builder.binding.pick'` give
+the builder's own words for "Fallback" and "Show instead".
+
 ## More
 
 The test application's opening hours field type stores an object with a media item in it, translates its field
 control's strings, and picks the media item with `.builder.pickMedia()`: `tests/Application/Field/OpeningHours.php`,
-`OpeningHoursHandler.php` and `tests/Application/public/cms/opening-hours.js`. The full contract is in
-[Field types](../spec/extending.md#field-types) and [Field controls](../spec/extending.md#field-controls).
+`OpeningHoursHandler.php` and `tests/Application/public/cms/opening-hours.js`. Its fact field type binds its value as
+above: `tests/Application/Field/Fact.php`, `FactHandler.php` and `tests/Application/public/cms/fact.js`. The full
+contract is in [Field types](../spec/extending.md#field-types), [Field controls](../spec/extending.md#field-controls)
+and [Bindings inside values](../spec/extending.md#bindings-inside-values).
