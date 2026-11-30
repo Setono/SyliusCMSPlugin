@@ -155,10 +155,9 @@ interface EntryInterface extends ResourceInterface, TranslatableInterface
     public function publish(\DateTimeImmutable $at): void;
 
     /**
-     * One block tree for all translations, as it's stored, without upgrading it. Read the rows' tree through
-     * StoredDataUpgraderInterface::readBlockTree(), or the working copy's through WorkingCopyProviderInterface
-     *
-     * @internal
+     * One block tree for all translations, as it's stored, without upgrading it. The entry a problem kind's findIn()
+     * gets has it upgraded. Read the rows' tree through StoredDataUpgraderInterface::readBlockTree(), or the working
+     * copy's through WorkingCopyProviderInterface
      */
     public function getBlockTree(): StoredTree;
 

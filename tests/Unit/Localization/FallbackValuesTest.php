@@ -17,14 +17,21 @@ use Setono\SyliusCMSPlugin\Localization\FallbackChainInterface;
 use Setono\SyliusCMSPlugin\Localization\FallbackValues;
 use Setono\SyliusCMSPlugin\Model\Page;
 use Setono\SyliusCMSPlugin\Model\PageTranslation;
+use Setono\SyliusCMSPlugin\Tests\Application\Field\OpeningHours;
+use Setono\SyliusCMSPlugin\Tests\Application\Field\OpeningHoursHandler;
 use Setono\SyliusCMSPlugin\Tests\Support\Links;
+use Setono\SyliusCMSPlugin\Tests\Unit\Builder\Fixture\OpeningHours as UncheckedOpeningHours;
+use Setono\SyliusCMSPlugin\Tests\Unit\Builder\Fixture\OpeningHoursHandler as UncheckedOpeningHoursHandler;
 use Symfony\Component\DependencyInjection\ServiceLocator;
+use Symfony\Component\Translation\IdentityTranslator;
 
 final class FallbackValuesTest extends TestCase
 {
     use ProphecyTrait;
 
     private const EMPTY_DOCUMENT = ['type' => 'doc', 'content' => [['type' => 'paragraph']]];
+
+    private const PHOTO = '0193a5be-6f1c-7d2e-9b41-6a8f0c2d3e4a';
 
     /**
      * @test
@@ -67,6 +74,51 @@ final class FallbackValuesTest extends TestCase
         yield 'the string zero' => ['0'];
         yield 'false' => [false];
         yield 'a list' => [['Hello']];
+    }
+
+    /**
+     * A project's field type says which of its values hold nothing, through EmptinessCheckingFieldHandlerInterface: the
+     * test application's opening hours, for a week without hours or a photo. See "Adding a field type" in
+     * docs/spec/extending.md
+     *
+     * @test
+     */
+    public function it_counts_what_a_project_field_type_calls_empty_as_missing(): void
+    {
+        $hours = new OpeningHours(label: 'Opening hours');
+
+        self::assertTrue($this->values()->isMissing($hours, ['days' => []]));
+        self::assertFalse($this->values()->isMissing($hours, ['days' => ['monday' => ['opens' => '09:00', 'closes' => '17:00']]]));
+        self::assertFalse($this->values()->isMissing($hours, ['photo' => self::PHOTO]));
+    }
+
+    /**
+     * A project's field type says which of its values fit it, through FitCheckingFieldHandlerInterface, such as opening
+     * hours whose days aren't an object, which the schema's type alone takes. See "Values that don't fit" in
+     * docs/spec/content-model.md
+     *
+     * @test
+     */
+    public function it_asks_a_project_field_type_whether_a_value_fits_it(): void
+    {
+        $hours = new OpeningHours(label: 'Opening hours');
+
+        self::assertTrue($this->values()->fits($hours, ['days' => ['monday' => ['opens' => '09:00', 'closes' => '17:00']], 'photo' => self::PHOTO]));
+        self::assertFalse($this->values()->fits($hours, ['days' => 'monday']));
+        self::assertFalse($this->values()->fits($hours, ['hours' => []]));
+        self::assertTrue($this->values()->fits($hours, ['days' => []]), 'A value that holds nothing is missing, which fits');
+    }
+
+    /**
+     * @test
+     */
+    public function it_takes_a_value_of_the_json_type_the_schema_names_as_fitting_a_field_type_that_does_not_say(): void
+    {
+        $field = new UncheckedOpeningHours(label: 'Opening hours');
+
+        self::assertTrue($this->values()->fits($field, ['days' => 'monday']));
+        self::assertFalse($this->values()->fits($field, 'monday'));
+        self::assertFalse($this->values()->isMissing($field, ['days' => []]), 'Only null, \'\' and [] are missing');
     }
 
     /**
@@ -184,6 +236,8 @@ final class FallbackValuesTest extends TestCase
             new FieldHandlerLocator(new ServiceLocator([
                 TextHandler::class => static fn (): TextHandler => new TextHandler(),
                 RichTextHandler::class => Links::richTextHandler(...),
+                OpeningHoursHandler::class => static fn (): OpeningHoursHandler => new OpeningHoursHandler(new IdentityTranslator()),
+                UncheckedOpeningHoursHandler::class => static fn (): UncheckedOpeningHoursHandler => new UncheckedOpeningHoursHandler(),
             ])),
             $fallbackChain->reveal(),
         );
