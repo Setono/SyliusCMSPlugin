@@ -927,7 +927,7 @@ The admin is built from Sylius's grids, template events and menus, which a proje
 | --- | --- | --- | --- |
 | `setono_sylius_cms_admin_entry` | A content type's entries | `title` (10), `status` (30), `translations` (40), `lastEdited` (50), `problems` (60) | `search`, `status`, `channel`, `translation` |
 | `setono_sylius_cms_admin_entry_all` | All entries | Those of `setono_sylius_cms_admin_entry`, which it extends, and `type` (20) | Those of `setono_sylius_cms_admin_entry` |
-| `setono_sylius_cms_admin_entry_collection` | A collection with categories: its entries and its categories | As `setono_sylius_cms_admin_entry_all` | Those of `setono_sylius_cms_admin_entry` |
+| `setono_sylius_cms_admin_entry_collection` | A collection with categories: its entries and its categories | Those of `setono_sylius_cms_admin_entry`, which it extends, and `type` (20) | Those of `setono_sylius_cms_admin_entry` |
 
 Each has the main action `create`, which opens the create dialog, and the item action `delete`. The `status`, `channel` and `translation` filters are of the filter types `setono_sylius_cms_entry_status`, `setono_sylius_cms_entry_channel` and `setono_sylius_cms_entry_translation`.
 
