@@ -94,18 +94,20 @@ A deleted customer group leaves a dangling code ([ADR 0002](../adr/0002-referenc
 - In a visibility condition, "is one of" no longer matches through it, and "is not one of" no longer excludes anyone through it.
 - In an audience, "Only these" no longer lets anyone in through it, and "Everyone except these" no longer keeps anyone out through it.
 
-The admin flags each one as a broken reference ([Admin](admin.md#problems)), and counts the entries that name the group again when it's deleted.
+The admin flags each one as a broken reference ([Admin](admin.md#problems)), and counts the entries that name the group again when it's deleted. A placement's page scope can name a customer group too, through a project's kind that reads the page and picks from the store's customer groups: a deleted one there is flagged on the snippet like any deleted record in a page scope, and counted again when it's deleted or given another code ([Deleted records in conditions](#deleted-records-in-conditions)).
 
 ## Deleted records in conditions
 
-A visibility condition that names a record the store no longer has keeps its dangling code or UUID ([ADR 0002](../adr/0002-references-by-code-and-uuid.md)) and no longer counts it: "is one of" no longer matches through it, and "is not one of" no longer excludes anything through it. Publish doesn't refuse it ([Publishing](publishing.md#validation)). The admin flags it as a broken reference, and counts the entries that may name it again when it's deleted or its code or UUID changes ([Admin](admin.md#problems)). That covers:
+A visibility condition or a page-scope condition that names a record the store no longer has keeps its dangling code or UUID ([ADR 0002](../adr/0002-references-by-code-and-uuid.md)) and no longer counts it: "is one of" no longer matches through it, and "is not one of" no longer excludes anything through it. Publish doesn't refuse it in a block's condition ([Publishing](publishing.md#validation)), and saving a placement doesn't refuse it in the page scope ([Slots](slots.md#page-scopes)). The admin flags it as a broken reference, on the entry whose block names it or on the snippet whose placement does, naming the block or the placement's slot, and counts the entries that may name it again when it's deleted or its code or UUID changes ([Admin](admin.md#problems)). That covers:
 
 - a channel, a locale or a customer group in a parameter that picks from the store's channels, locales or customer groups, such as the channel, locale and customer group kinds' own, in a shipped kind or a project's own ([Deleted customer groups](#deleted-customer-groups))
 - a product, taxon, entry or media item that a parameter's field type refers to, such as the product kind's products, in a shipped kind or a project's own
 
 A project's kind whose Choice parameter picks from records of its own, through its own choices provider ([Extending](extending.md#field-types)), isn't covered: a value its provider no longer gives doesn't fit the kind, so publish refuses it, and the admin doesn't flag it.
 
-Only a block's visibility condition keeps a channel, locale or customer group the store no longer has. A field that picks from the store's channels, locales or customer groups, in a block, a layout or an entry, refuses one on publish, as it refuses any choice it no longer offers ([Content model](content-model.md#fields)). So does a placement's page scope when it's saved, as the admin doesn't flag one there ([Slots](slots.md#page-scopes)).
+Only a condition, a block's or a page scope's, keeps a channel, locale or customer group the store no longer has. A field that picks from the store's channels, locales or customer groups, in a block, a layout or an entry, refuses one on publish, as it refuses any choice it no longer offers ([Content model](content-model.md#fields)).
+
+A page scope is JSON that no portable query can search, so a deleted record's snippets are found by loading the placements, which are few, in one query and checking their page scopes in PHP. Any other write of the records page scopes name, such as a product's price, runs no extra query.
 
 ## Caching contract
 

@@ -173,15 +173,18 @@ final class PageScopeValidatorTest extends TestCase
     }
 
     /**
-     * Nothing flags a deleted record in a page scope yet, so a parameter refuses a channel the store no longer has, as
-     * a block's field does, though a block's visibility condition keeps it. See "Validation" in docs/spec/publishing.md
+     * A page scope keeps a channel the store no longer has, as a block's visibility condition does: the admin flags it
+     * as a broken reference (BrokenPageScopeReference). A value that isn't a list of codes is still refused. See
+     * "Deleted records in conditions" in docs/spec/targeting.md
      *
      * @test
      */
-    public function it_refuses_a_channel_the_store_no_longer_has(): void
+    public function it_accepts_a_channel_the_store_no_longer_has_and_refuses_what_is_not_a_channel_code(): void
     {
         $kind = self::conditionKinds()->get('sold_in');
 
+        self::assertSame([], $this->validator()->validate('product.after_price', [['kind' => 'sold_in', 'negate' => false, 'params' => ['channels' => ['WEB', 'OUTLET']]]]));
+        self::assertSame([], $this->validator()->validate('product.after_price', [['kind' => 'sold_in', 'negate' => false, 'params' => ['channels' => ['WEB', 'B2B']]]]));
         self::assertEquals(
             [new TranslatableMessage('setono_sylius_cms.page_scope.field', [
                 '%number%' => 1,
@@ -189,9 +192,8 @@ final class PageScopeValidatorTest extends TestCase
                 '%field%' => new TranslatableMessage($kind->fields['channels']->field->label),
                 '%message%' => 'setono_sylius_cms.field.invalid_choice',
             ], 'validators')],
-            $this->validator()->validate('product.after_price', [['kind' => 'sold_in', 'negate' => false, 'params' => ['channels' => ['WEB', 'OUTLET']]]]),
+            $this->validator()->validate('product.after_price', [['kind' => 'sold_in', 'negate' => false, 'params' => ['channels' => ['WEB', 42]]]]),
         );
-        self::assertSame([], $this->validator()->validate('product.after_price', [['kind' => 'sold_in', 'negate' => false, 'params' => ['channels' => ['WEB', 'B2B']]]]));
     }
 
     /**

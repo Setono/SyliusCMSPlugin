@@ -67,4 +67,33 @@ final class PageScopesTest extends UITestCase
         Expect::locator($shop->locator('h1'))->toContainText('T-shirt');
         Expect::locator($shop->locator('.cms-slot--product-after-price'))->toHaveCount(0);
     }
+
+    /**
+     * See "Deleted records in conditions" in docs/spec/targeting.md and "Problems" in docs/spec/admin.md
+     *
+     * @test
+     */
+    public function it_lists_a_deleted_product_in_a_page_scope_as_an_error_on_the_snippet_s_overview_page_which_leads_to_the_placements(): void
+    {
+        $hat = self::createProduct('HAT', 'Hat');
+        $snippet = self::createSnippet('Hat care', [self::heading(self::HEADING, 'Hat care tips')], published: true);
+        self::scope(self::place($snippet, 'product.after_price'), [['kind' => 'product', 'negate' => false, 'params' => ['products' => ['HAT']]]]);
+        self::entityManager()->remove($hat);
+        self::entityManager()->flush();
+        $this->signInAsAdmin();
+
+        $browser = $this->visit(sprintf('/admin/cms/entry/%s', $snippet->getUuid()));
+
+        $problems = $browser->getByRole('region', ['name' => 'Problems']);
+        self::assertTexts(['Error'], $problems->locator('[data-problem] .header'));
+        self::assertTexts(
+            ['Products in the page scope of the placement in "Product page: under the price" refers to a product that was deleted, so the condition no longer counts it.'],
+            $problems->locator('[data-problem] .description'),
+        );
+
+        // Its fix leads to the placement, whose page scope is edited there
+        $problems->getByRole('link', ['name' => 'Go to Placements'])->click();
+        self::assertStringEndsWith(sprintf('/admin/cms/entry/%s#cms-section-placements', $snippet->getUuid()), $browser->url());
+        Expect::locator($browser->getByRole('region', ['name' => 'Placements'])->getByRole('button', ['name' => 'Edit page scope']))->toBeVisible();
+    }
 }

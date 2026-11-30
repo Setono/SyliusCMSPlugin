@@ -74,6 +74,25 @@ final class BrokenReferencesTest extends TestCase
         self::assertSame([], [...$this->references(entries: $entries->reveal())->entriesReferencing([new Channel(), new \stdClass()])]);
     }
 
+    /**
+     * A CMS record by its UUID and any other by its code, after the former ones, each once
+     *
+     * @test
+     */
+    public function it_gives_the_codes_and_uuids_content_may_refer_to_the_records_by_now_or_before(): void
+    {
+        $product = new Product();
+        $product->setCode('MUG');
+        $mediaItem = new MediaItem();
+        $page = new Page();
+
+        self::assertSame(
+            ['OLD', 'MUG', $mediaItem->getUuid(), $page->getUuid()],
+            BrokenReferences::idsOf([$product, $mediaItem, $page, $product, new Channel(), new \stdClass()], ['OLD', 'MUG']),
+        );
+        self::assertSame([], BrokenReferences::idsOf([new Channel()]));
+    }
+
     private function references(
         ?ReferenceTypeLoaderInterface $products = null,
         ?ReferenceTypeLoaderInterface $mediaItems = null,

@@ -255,14 +255,37 @@
         <service id="Setono\SyliusCMSPlugin\Problem\Kind\BrokenConditionReference" class="Setono\SyliusCMSPlugin\Problem\Kind\BrokenConditionReference">
             <argument type="service" id="Setono\SyliusCMSPlugin\Tree\TreeValues"/>
             <argument type="service" id="Setono\SyliusCMSPlugin\Registry\BlockTypeRegistryInterface"/>
+            <argument type="service" id="Setono\SyliusCMSPlugin\Problem\ConditionRecords"/>
+            <argument type="service" id="Setono\SyliusCMSPlugin\Problem\BrokenReferences"/>
+
+            <tag name="setono_sylius_cms.problem_kind" lint="true"/>
+        </service>
+
+        <!--
+        The records the conditions of blocks and of page scopes name, and which of them the store no longer has, for the
+        broken reference kinds about conditions. It reads the store's channels, locales and customer groups once a request
+        -->
+        <service id="Setono\SyliusCMSPlugin\Problem\ConditionRecords" class="Setono\SyliusCMSPlugin\Problem\ConditionRecords">
             <argument type="service" id="Setono\SyliusCMSPlugin\Registry\ConditionKindRegistryInterface"/>
             <argument type="service" id="Setono\SyliusCMSPlugin\Field\FieldHandlerLocator"/>
             <argument type="service" id="Setono\SyliusCMSPlugin\Problem\BrokenReferences"/>
             <argument type="service" id="sylius.repository.channel"/>
             <argument type="service" id="sylius.repository.locale"/>
+            <argument type="service" id="sylius.repository.customer_group"/>
+
+            <tag name="kernel.reset" method="reset"/>
+        </service>
+
+        <!--
+        A placement's page scope naming a record the store no longer has, such as a deleted product, which setono:cms:lint
+        reports with the other broken references
+        -->
+        <service id="Setono\SyliusCMSPlugin\Problem\Kind\BrokenPageScopeReference" class="Setono\SyliusCMSPlugin\Problem\Kind\BrokenPageScopeReference">
+            <argument type="service" id="Setono\SyliusCMSPlugin\Repository\PlacementRepositoryInterface"/>
+            <argument type="service" id="Setono\SyliusCMSPlugin\Registry\SlotRegistryInterface"/>
+            <argument type="service" id="Setono\SyliusCMSPlugin\Problem\ConditionRecords"/>
 
             <tag name="setono_sylius_cms.problem_kind" lint="true"/>
-            <tag name="kernel.reset" method="reset"/>
         </service>
 
         <!-- A snippet that would render inside itself, which setono:cms:lint reports -->

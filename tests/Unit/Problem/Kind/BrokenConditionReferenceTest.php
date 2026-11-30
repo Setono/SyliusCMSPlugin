@@ -22,6 +22,7 @@ use Setono\SyliusCMSPlugin\Model\EntryInterface;
 use Setono\SyliusCMSPlugin\Model\MediaItemInterface;
 use Setono\SyliusCMSPlugin\Model\Page;
 use Setono\SyliusCMSPlugin\Problem\BrokenReferences;
+use Setono\SyliusCMSPlugin\Problem\ConditionRecords;
 use Setono\SyliusCMSPlugin\Problem\Fix;
 use Setono\SyliusCMSPlugin\Problem\Kind\BrokenConditionReference;
 use Setono\SyliusCMSPlugin\Problem\Problem;
@@ -287,27 +288,37 @@ final class BrokenConditionReferenceTest extends TestCase
 
         $blockTypes = new BlockTypeRegistry(['heading' => Heading::class, 'columns' => Columns::class, 'column' => Column::class], new FieldReader());
 
+        // A deleted customer group is DeletedCustomerGroup's problem, so the store's groups are never read
+        $customerGroups = $this->prophesize(RepositoryInterface::class);
+        $customerGroups->findAll()->shouldNotBeCalled();
+
+        $brokenReferences = new BrokenReferences(
+            new ServiceLocator(['product' => static fn (): ReferenceTypeLoaderInterface => $products]),
+            $entries ?? $this->prophesize(EntryRepositoryInterface::class)->reveal(),
+        );
+
         return new BrokenConditionReference(
             new TreeValues($blockTypes, new LayoutRegistry([], new FieldReader())),
             $blockTypes,
-            Conditions::registry([
-                ChannelKind::CODE => new ChannelKind(),
-                LocaleKind::CODE => new LocaleKind(),
-                CustomerGroupKind::CODE => new CustomerGroupKind(),
-                ProductKind::CODE => new ProductKind(),
-                'product_available' => new ProductAvailable(),
-            ]),
-            new FieldHandlerLocator(new ServiceLocator([
-                ChoiceHandler::class => static fn (): ChoiceHandler => new ChoiceHandler(new IdentityTranslator()),
-                ListFieldHandler::class => static fn (): ListFieldHandler => Sources::listFieldHandler(),
-                ProductHandler::class => static fn (): ProductHandler => new ProductHandler(),
-            ])),
-            new BrokenReferences(
-                new ServiceLocator(['product' => static fn (): ReferenceTypeLoaderInterface => $products]),
-                $entries ?? $this->prophesize(EntryRepositoryInterface::class)->reveal(),
+            new ConditionRecords(
+                Conditions::registry([
+                    ChannelKind::CODE => new ChannelKind(),
+                    LocaleKind::CODE => new LocaleKind(),
+                    CustomerGroupKind::CODE => new CustomerGroupKind(),
+                    ProductKind::CODE => new ProductKind(),
+                    'product_available' => new ProductAvailable(),
+                ]),
+                new FieldHandlerLocator(new ServiceLocator([
+                    ChoiceHandler::class => static fn (): ChoiceHandler => new ChoiceHandler(new IdentityTranslator()),
+                    ListFieldHandler::class => static fn (): ListFieldHandler => Sources::listFieldHandler(),
+                    ProductHandler::class => static fn (): ProductHandler => new ProductHandler(),
+                ])),
+                $brokenReferences,
+                $channels,
+                $locales,
+                $customerGroups->reveal(),
             ),
-            $channels,
-            $locales,
+            $brokenReferences,
         );
     }
 }
