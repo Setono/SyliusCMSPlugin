@@ -12,6 +12,13 @@
             <tag name="kernel.reset" method="reset"/>
         </service>
 
+        <!-- An entry's URL while the shopper may see it, which cms_url() prints. A promised integration service (docs/spec/extending.md#integrating) -->
+        <service id="Setono\SyliusCMSPlugin\Routing\EntryUrlGenerator" class="Setono\SyliusCMSPlugin\Routing\EntryUrlGenerator">
+            <argument type="service" id="Setono\SyliusCMSPlugin\Rendering\EntryReferenceLoader"/>
+            <argument type="service" id="Setono\SyliusCMSPlugin\Seo\CanonicalUrlGeneratorInterface"/>
+        </service>
+        <service id="Setono\SyliusCMSPlugin\Routing\EntryUrlGeneratorInterface" alias="Setono\SyliusCMSPlugin\Routing\EntryUrlGenerator"/>
+
         <!-- Finds the Sylius or app route that takes an entry URL. #243's "Where it shows" reads it too -->
         <service id="Setono\SyliusCMSPlugin\Routing\RouteChecker" class="Setono\SyliusCMSPlugin\Routing\RouteChecker">
             <argument type="service" id="router"/>

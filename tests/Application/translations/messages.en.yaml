@@ -58,6 +58,8 @@ app:
             photo: Photo
         link_target:
             store: Store
+        source:
+            store_locations: Store locations
         slot:
             announcements: Announcements, above the header
             promo_after_blocks: 'Promo pages: after the blocks'
