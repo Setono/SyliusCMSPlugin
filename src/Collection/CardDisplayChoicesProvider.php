@@ -11,9 +11,15 @@ use Setono\SyliusCMSPlugin\Field\ChoicesProviderInterface;
  * carousel and accordion, named by setono_sylius_cms.choice.entries_display.<display>, or by the display itself without
  * a translation. The builder narrows them to the displays the listed entries have cards for. See "The Entries block" in
  * docs/spec/collections.md
+ *
+ * Its class name is promised, so a project's Choice field can name it in choicesProvider. Its constructor is internal.
+ * See "Dynamic choices" in docs/spec/extending.md
  */
 final readonly class CardDisplayChoicesProvider implements ChoicesProviderInterface
 {
+    /**
+     * @internal
+     */
     public function __construct(
         private CardDisplays $cardDisplays,
         private CollectionNames $collectionNames,

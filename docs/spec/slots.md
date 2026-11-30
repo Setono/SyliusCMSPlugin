@@ -34,7 +34,7 @@ setono_sylius_cms:
 | `cap` | `null` for no cap, or the number of placements that show at most ([Capped slots](#capped-slots)). |
 | `template_event` | Ties the slot to a Sylius 1.14 template event, with the block's priority. Leave it out for a slot rendered with `cms_slot()`. The Sylius 2.x port adds a `twig_hook` key beside it. |
 
-The identifier is what placements store. On Sylius 1.14, the plugin adds one block to each tied template event, which renders the slot. Only that tie changes in the Sylius 2 port.
+The identifier is what placements store. On Sylius 1.14, the plugin adds one block, `setono_sylius_cms.slot.<identifier>`, to each tied template event, and the block renders the slot. A project switches a stock slot off by disabling that block ([Extending](extending.md#admin)). Only that tie changes in the Sylius 2 port.
 
 **Slots don't limit block types.** Any snippet whose context fits can be placed in any slot. The builder's preview shows when something doesn't fit the space.
 

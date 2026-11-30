@@ -249,7 +249,7 @@ Markup: `<nav class="cms-link-list">` with `cms-link-list__heading` and `<ul cla
 | `heading` | Text | yes |
 | `documents` | Media list (`document`) | no |
 
-Markup: `cms-downloads`, with `cms-downloads__heading` and a list of `cms-downloads__item` links to each document's permanent URL ([Media](media.md#permanent-urls)).
+Markup: `cms-downloads`, with `cms-downloads__heading` and a list, `cms-downloads__items`, of `cms-downloads__item` links to each document's permanent URL ([Media](media.md#permanent-urls)).
 
 ### Products
 
@@ -270,7 +270,7 @@ Markup: `cms-products cms-products--<display>`, holding a `cms-products__item` p
 | --- | --- | --- |
 | `taxons` | Taxons, `limit: 8` | no |
 
-Markup: `cms-taxons`, a grid of `cms-taxons__item` tiles, each linking to the taxon's page with its first image, through Sylius's own images, and its name in `cms-taxons__name`. Taxon images aren't media items.
+Markup: `cms-taxons`, a grid of `cms-taxons__item` tiles, each linking to the taxon's page with its first image in `cms-taxons__image`, through Sylius's own images, and its name in `cms-taxons__name`. Taxon images aren't media items.
 
 ### Entries
 

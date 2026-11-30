@@ -54,11 +54,15 @@ interface EntryTranslationInterface extends ResourceInterface, TranslationInterf
      * the fingerprint of the value it was translated from. A value typed without a source has none.
      * See "Translation state" in docs/spec/content-model.md
      *
+     * @internal
+     *
      * @return array<string, array{from: string, fingerprint: string}> field name => where its value was translated from
      */
     public function getTranslated(): array;
 
     /**
+     * @internal
+     *
      * @param array<string, array{from: string, fingerprint: string}> $translated field name => where its value was translated from
      */
     public function setTranslated(array $translated): void;

@@ -9,6 +9,8 @@ use Sylius\Resource\Model\ResourceInterface;
 /**
  * An admin user who has an entry open in the builder, as of the last time their builder said so. See "Saving" in
  * docs/spec/publishing.md
+ *
+ * The plugin alone writes it, so the methods that change it are @internal. See "Resources" in docs/spec/extending.md
  */
 interface EntryPresenceInterface extends ResourceInterface
 {
@@ -30,6 +32,8 @@ interface EntryPresenceInterface extends ResourceInterface
 
     /**
      * The admin user's builder said again that they have the entry open
+     *
+     * @internal
      */
     public function see(string $name, \DateTimeImmutable $seenAt): void;
 }

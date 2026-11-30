@@ -11,6 +11,8 @@ use Sylius\Resource\Model\ResourceInterface;
  * or one editor preset's, in fields and in rich text. The index drives each media item's Used in list, the usage count
  * in the library, the unused filter and whether a media item can be deleted. Revisions and code presets aren't indexed
  * (ADR 0013). See "Usage index" in docs/spec/media.md
+ *
+ * The plugin alone writes it, so the methods that change it are @internal. See "Resources" in docs/spec/extending.md
  */
 interface MediaUsageInterface extends ResourceInterface
 {
@@ -21,6 +23,9 @@ interface MediaUsageInterface extends ResourceInterface
      */
     public function getEntry(): ?EntryInterface;
 
+    /**
+     * @internal
+     */
     public function setEntry(?EntryInterface $entry): void;
 
     /**
@@ -28,6 +33,9 @@ interface MediaUsageInterface extends ResourceInterface
      */
     public function getPreset(): ?EditorPresetInterface;
 
+    /**
+     * @internal
+     */
     public function setPreset(?EditorPresetInterface $preset): void;
 
     /**
@@ -36,6 +44,9 @@ interface MediaUsageInterface extends ResourceInterface
      */
     public function getMediaItemUuid(): string;
 
+    /**
+     * @internal
+     */
     public function setMediaItemUuid(string $mediaItemUuid): void;
 
     /**
@@ -44,6 +55,9 @@ interface MediaUsageInterface extends ResourceInterface
      */
     public function isInDraft(): bool;
 
+    /**
+     * @internal
+     */
     public function setInDraft(bool $inDraft): void;
 
     /**
@@ -51,5 +65,8 @@ interface MediaUsageInterface extends ResourceInterface
      */
     public function isInPublished(): bool;
 
+    /**
+     * @internal
+     */
     public function setInPublished(bool $inPublished): void;
 }

@@ -40,6 +40,9 @@ final readonly class DateWindow
         return (null === $this->from || $this->from <= $at) && (null === $this->until || $at < $this->until);
     }
 
+    /**
+     * @internal
+     */
     public function equals(self $other): bool
     {
         return self::same($this->from, $other->from) && self::same($this->until, $other->until);

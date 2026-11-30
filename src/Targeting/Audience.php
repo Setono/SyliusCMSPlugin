@@ -45,16 +45,25 @@ final readonly class Audience
         $this->groups = $unique;
     }
 
+    /**
+     * @internal
+     */
     public static function everyone(): self
     {
         return new self(AudienceMode::Everyone);
     }
 
+    /**
+     * @internal
+     */
     public static function only(string ...$groups): self
     {
         return new self(AudienceMode::Only, $groups);
     }
 
+    /**
+     * @internal
+     */
     public static function except(string ...$groups): self
     {
         return new self(AudienceMode::Except, $groups);
@@ -75,6 +84,9 @@ final readonly class Audience
         };
     }
 
+    /**
+     * @internal
+     */
     public function equals(self $other): bool
     {
         return $this->mode === $other->mode && $this->groups === $other->groups;

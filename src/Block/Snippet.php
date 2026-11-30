@@ -23,6 +23,9 @@ use Setono\SyliusCMSPlugin\Model\SnippetInterface;
 )]
 final class Snippet
 {
+    /**
+     * @internal
+     */
     public const CODE = 'snippet';
 
     #[SnippetField(label: 'setono_sylius_cms.field.snippet.snippet', required: true)]

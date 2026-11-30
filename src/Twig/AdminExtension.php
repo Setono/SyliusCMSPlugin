@@ -9,9 +9,10 @@ use Twig\TwigFunction;
 
 /**
  * The functions the CMS admin's own templates use, such as the field templates of the entry lists' grids and the
- * sections of the entry overview page and the panels of the Overview. They're internal to those templates, unlike the
- * cms_* functions of the spec. Their logic is in AdminRuntime, EntryOverviewRuntime and OverviewRuntime, which Twig
- * builds only when a template calls one
+ * sections of the entry overview page and the panels of the Overview. Their names, arguments and return types are
+ * promised, so a project's own block on the admin's template events can call them, but the members of the admin's view
+ * objects they return aren't. See "Admin" in docs/spec/extending.md. Their logic is in AdminRuntime,
+ * EntryOverviewRuntime, OverviewRuntime and PageScopeEditorRuntime, which Twig builds only when a template calls one
  *
  * @internal
  */

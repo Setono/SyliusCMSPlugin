@@ -4,6 +4,7 @@ app:
             brand: Brand
         block_type:
             gallery: Gallery
+            media_orientation: Media orientation
             product_note: Product note
             store_hours: Store hours
         condition_kind:

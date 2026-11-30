@@ -11,12 +11,16 @@ use Sylius\Resource\Model\ResourceInterface;
  * While it waits, the draft is locked. The Messenger worker runs it, with a delayed message that carries its token, so
  * the message of one that was cancelled or replaced does nothing. One that was stopped when it ran stays, flagged as
  * failed with the reason, until it's scheduled again or cancelled. See "Scheduled publishes" in docs/spec/publishing.md
+ *
+ * The plugin alone writes it, so the methods that change it are @internal. See "Resources" in docs/spec/extending.md
  */
 interface ScheduledPublishInterface extends ResourceInterface
 {
     /**
      * How long after its time a scheduled publish that hasn't run is overdue, when the admin warns that the Messenger
      * worker may not be running, as a date modifier
+     *
+     * @internal
      */
     public const OVERDUE_AFTER = '+5 minutes';
 
@@ -24,10 +28,15 @@ interface ScheduledPublishInterface extends ResourceInterface
 
     public function getEntry(): EntryInterface;
 
+    /**
+     * @internal
+     */
     public function setEntry(EntryInterface $entry): void;
 
     /**
      * Sets it for a time, by an editor, as waiting, with a new token. A failed one is no longer flagged
+     *
+     * @internal
      *
      * @param string|null $scheduledBy the editor's name, as the admin names editors, or null when no one is known
      */
@@ -50,6 +59,8 @@ interface ScheduledPublishInterface extends ResourceInterface
 
     /**
      * Flags it as stopped when it ran, by a validation error or a veto. It's no longer waiting, so the draft unlocks
+     *
+     * @internal
      */
     public function fail(string $reason): void;
 

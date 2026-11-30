@@ -37,16 +37,25 @@ class Revision implements RevisionInterface
         return $this->entry;
     }
 
+    /**
+     * @internal
+     */
     public function setEntry(EntryInterface $entry): void
     {
         $this->entry = $entry;
     }
 
+    /**
+     * @internal
+     */
     public function getContent(): string
     {
         return $this->content;
     }
 
+    /**
+     * @internal
+     */
     public function setContent(string $content): void
     {
         $this->content = $content;
@@ -60,6 +69,9 @@ class Revision implements RevisionInterface
         return UtcColumn::read($this->publishedAt);
     }
 
+    /**
+     * @internal
+     */
     public function setPublishedAt(\DateTimeImmutable $publishedAt): void
     {
         $this->publishedAt = $publishedAt->setTimezone(new \DateTimeZone('UTC'));
@@ -70,6 +82,9 @@ class Revision implements RevisionInterface
         return $this->publishedBy;
     }
 
+    /**
+     * @internal
+     */
     public function setPublishedBy(?string $publishedBy): void
     {
         $this->publishedBy = $publishedBy;
@@ -80,6 +95,9 @@ class Revision implements RevisionInterface
         return $this->scheduled;
     }
 
+    /**
+     * @internal
+     */
     public function setScheduled(bool $scheduled): void
     {
         $this->scheduled = $scheduled;

@@ -20,6 +20,8 @@ interface PlacementInterface extends ResourceInterface
 
     /**
      * For a placement an import creates, which keeps the UUID it has in the export (docs/spec/transfer.md#placements)
+     *
+     * @internal
      */
     public function setUuid(string $uuid): void;
 
