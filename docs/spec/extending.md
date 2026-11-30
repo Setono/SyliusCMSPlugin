@@ -431,7 +431,7 @@ interface TimeDependentConditionKindInterface extends ConditionKindInterface
 
 Publish checks a condition's parameter values by their fields, and then together against the Symfony Validator constraints on the parameters class, such as `Setono\SyliusCMSPlugin\Validation\Constraint\EndsAfterStart`, which the shipped date window's parameters carry: `#[EndsAfterStart(start: 'from', end: 'until')]` refuses an end that doesn't come after its start, at the end field ([Publishing](publishing.md#validation)). A parameter that picks from the store's channels, locales or customer groups, as the channel, locale and customer group kinds' do, keeps one the store no longer has, in a block's visibility condition and in a page scope alike, where the admin flags it ([Targeting](targeting.md#deleted-records-in-conditions)).
 
-`matches()` answers the condition. The plugin provides the negation by negating it, so kinds never implement it. It's asked only when the render context holds every context key the kind `needs`: without one, the condition never matches, negated or not ([Targeting](targeting.md#condition-kinds)). Kinds work in visibility conditions on blocks and in page scopes, never on entries ([ADR 0010](../adr/0010-entries-have-an-audience-not-visibility-conditions.md)). The shipped kinds are in [Targeting](targeting.md#condition-kinds).
+`matches()` answers the condition. A kind's unit test hands it a `RenderContext` built with its constructor ([Rendering services](#rendering-services)). The plugin provides the negation by negating it, so kinds never implement it. It's asked only when the render context holds every context key the kind `needs`: without one, the condition never matches, negated or not ([Targeting](targeting.md#condition-kinds)). Kinds work in visibility conditions on blocks and in page scopes, never on entries ([ADR 0010](../adr/0010-entries-have-an-audience-not-visibility-conditions.md)). The shipped kinds are in [Targeting](targeting.md#condition-kinds).
 
 ## Bindable properties
 
@@ -607,7 +607,43 @@ interface HostPageUrlGeneratorInterface
 
 `PlacementData` is a serializable value object, so a decorator can cache it: the placement's UUID, the snippet's UUID, the slot identifier, the page scope's conditions and the position. `EntryUrlMatch` has the entry's UUID and content type code, and `redirectTo`: the current path when `$path` is an old slug, otherwise `null`.
 
-`RenderContext` (`Setono\SyliusCMSPlugin\Rendering\RenderContext`) carries the channel, the locale code, the currency code, the customer (or `null`), the customer group value (a group code, `@guest` or `@no_group`), the current time, the host-page context (`get(string $key): ?object`) and its preview mode: `null`, `builder` or `share` ([Rendering](rendering.md#preview-mode-and-share-links)). Preview mode's Shown to and Date set the customer group value and the time here, and nowhere else.
+`RenderContext` carries what every extension point reads about the shopper and the page. The plugin builds it for each page, and a project's tests build one with its constructor for the source, condition kind, bindable property or link target they test:
+
+```php
+namespace Setono\SyliusCMSPlugin\Rendering;
+
+final readonly class RenderContext
+{
+    public const PREVIEW_MODE_BUILDER = 'builder';
+    public const PREVIEW_MODE_SHARE = 'share';
+
+    /**
+     * @param string $customerGroup a customer group code, "@guest" or "@no_group"
+     * @param array<string, object> $hostPageContext context key => object
+     * @param 'builder'|'share'|null $previewMode
+     * @param int<1, max> $page
+     */
+    public function __construct(
+        public ChannelInterface $channel,
+        public string $localeCode,
+        public string $currencyCode,
+        public ?CustomerInterface $customer,
+        public string $customerGroup,
+        public \DateTimeImmutable $now,
+        array $hostPageContext = [],
+        public ?string $previewMode = null,
+        public int $page = 1,
+    );
+
+    /** The host-page context object for this key, or null on pages that don't have one. */
+    public function get(string $key): ?object;
+
+    /** @return array<string, object> context key => object */
+    public function getHostPageContext(): array;
+}
+```
+
+It holds the channel, the locale code, the currency code, the customer (or `null`), the customer group value, the current time, the host-page context, the preview mode (`null` for shoppers, [Rendering](rendering.md#preview-mode-and-share-links)) and `page`: the page of the entry's [paginated Entries block](collections.md#pagination) that shows, and 1 everywhere else. Preview mode's Shown to and Date set the customer group value and the time here, and nowhere else. A parameter added to the constructor later is only ever optional, and may come before the optional ones above, so pass `hostPageContext`, `previewMode` and `page` by name. Its other public methods are internal.
 
 ## Translation state
 

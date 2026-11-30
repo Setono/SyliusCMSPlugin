@@ -10,6 +10,10 @@ use Sylius\Component\Core\Model\CustomerInterface;
 /**
  * Everything the read pipeline may read about the shopper and the page. Nothing in the pipeline reads
  * the session, the request or the "sylius" Twig global. See "One read pipeline" in docs/spec/rendering.md
+ *
+ * Its constructor and every read member are promised, so a project's tests build one for what they hand it to, such as
+ * a source or a condition kind. A parameter added to the constructor later is only ever optional, and may come before
+ * the optional ones it has, so they're passed by name. See "Rendering services" in docs/spec/extending.md
  */
 final readonly class RenderContext
 {
@@ -60,6 +64,8 @@ final readonly class RenderContext
      * the preview's Shown to and Date
      *
      * @param self::PREVIEW_MODE_*|null $previewMode
+     *
+     * @internal
      */
     public function withPreviewMode(?string $previewMode): self
     {
@@ -70,6 +76,8 @@ final readonly class RenderContext
      * The same context on another page, such as the page of a snippet preview's sample object, on its page 1
      *
      * @param array<string, object> $hostPageContext
+     *
+     * @internal
      */
     public function withHostPageContext(array $hostPageContext): self
     {
@@ -81,6 +89,8 @@ final readonly class RenderContext
      * docs/spec/collections.md
      *
      * @param int<1, max> $page
+     *
+     * @internal
      */
     public function withPage(int $page): self
     {
