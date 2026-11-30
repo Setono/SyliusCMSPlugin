@@ -295,9 +295,6 @@ abstract class Entry implements EntryInterface
         $this->audienceGroups->removeElement($group);
     }
 
-    /**
-     * @internal
-     */
     public function getBlockTree(): StoredTree
     {
         return (new StoredTreeSerializer())->fromJson($this->blockTree);
