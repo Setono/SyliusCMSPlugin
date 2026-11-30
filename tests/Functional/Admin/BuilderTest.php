@@ -97,7 +97,7 @@ final class BuilderTest extends WebTestCase
     }
 
     /**
-     * The test application lists the script of its opening hours field control under setono_sylius_cms.builder.scripts.
+     * The test application lists the scripts of its opening hours and fact field controls under setono_sylius_cms.builder.scripts.
      * Scripts load as ES modules, before the app, so their custom elements are defined when it renders their fields
      *
      * @test
@@ -112,7 +112,7 @@ final class BuilderTest extends WebTestCase
 
         self::assertResponseIsSuccessful();
         self::assertSame(
-            ['/cms/opening-hours.js', '/bundles/setonosyliuscmsplugin/builder/builder.js'],
+            ['/cms/opening-hours.js', '/cms/fact.js', '/bundles/setonosyliuscmsplugin/builder/builder.js'],
             $crawler->filter('script[type="module"]')->each(static fn (Crawler $script): ?string => $script->attr('src')),
         );
     }

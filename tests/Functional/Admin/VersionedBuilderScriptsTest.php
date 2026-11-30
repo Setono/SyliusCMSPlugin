@@ -36,7 +36,7 @@ final class VersionedBuilderScriptsTest extends WebTestCase
 
         self::assertResponseIsSuccessful();
         self::assertSame(
-            ['/cms/opening-hours.3f2a1b9c.js', '/bundles/setonosyliuscmsplugin/builder/builder.js'],
+            ['/cms/opening-hours.3f2a1b9c.js', '/cms/fact.8d41c07e.js', '/bundles/setonosyliuscmsplugin/builder/builder.js'],
             $crawler->filter('script[type="module"]')->each(static fn (Crawler $script): ?string => $script->attr('src')),
         );
     }

@@ -1,5 +1,7 @@
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
+import type { BindablePropertyDefinition } from '../src/bindings';
+import { BindingsProvider } from '../src/bindingsContext';
 import type { FieldControlBuilder } from '../src/form/CustomElementControl';
 import { FieldRow } from '../src/form/FieldRow';
 import { createTranslator, TranslatorProvider } from '../src/i18n';
@@ -142,7 +144,7 @@ describe('a field of a project’s own field type', () => {
         expect(element.value).toEqual({ monday: '9-17' });
         expect(element.field).toEqual(openingHours);
         expect(element.locale).toBe('de_DE');
-        expect(element.builder).toEqual({ search: expect.any(Function), pickMedia: expect.any(Function), trans: expect.any(Function) });
+        expect(element.builder).toEqual({ search: expect.any(Function), pickMedia: expect.any(Function), trans: expect.any(Function), bindableProperties: expect.any(Function) });
     });
 
     it('should set null as the value of a field with none', () => {
@@ -282,5 +284,78 @@ describe('the builder a field control gets', () => {
 
         expect(control().builder?.trans('app.opening_hours.closed', { '%day%': 'Sunday' })).toBe('Closed on Sunday');
         expect(control().builder?.trans('app.opening_hours.unknown')).toBe('app.opening_hours.unknown');
+    });
+});
+
+/** A project field type that holds a binding inside its value: a fact's label, and its value or a binding in its place. */
+const fact: FieldSchema = {
+    ...schema('test-opening-hours'),
+    'x-cms-type': 'app_fact',
+    'x-cms-label': 'Opening hours',
+    'x-cms-bindable': ['text', 'number'],
+    'x-cms-binds-inside': true,
+};
+
+const bindable: BindablePropertyDefinition[] = [
+    { binding: 'product.name', label: 'Product name', type: 'text', needs: ['product'], fields: [] },
+    {
+        binding: 'product.attribute',
+        label: 'Product attribute',
+        type: 'text',
+        needs: ['product'],
+        fields: [{ name: 'attribute', schema: { type: 'string', 'x-cms-type': 'choice', 'x-cms-label': 'Attribute', 'x-cms-help': null, 'x-cms-required': true, 'x-cms-translatable': false } }],
+    },
+    { binding: 'product.url', label: 'Product URL', type: 'url', needs: ['product'], fields: [] },
+    { binding: 'taxon.name', label: 'Taxon name', type: 'text', needs: ['taxon'], fields: [] },
+    { binding: 'customer.first_name', label: 'Customer first name', type: 'text', needs: [], fields: [] },
+];
+
+const translator = createTranslator(strings);
+
+function bindableRow(fieldSchema: FieldSchema, provided: readonly string[]) {
+    return (
+        <TranslatorProvider value={translator}>
+            <BindingsProvider value={{ properties: bindable, provided }}>
+                <FieldRow id="field" schema={fieldSchema} value={undefined} locale="en_US" onChange={vi.fn()} />
+            </BindingsProvider>
+        </TranslatorProvider>
+    );
+}
+
+describe('the bindable properties a field control gets', () => {
+    it('should list those a value of the field can show here: of its binding types, whose context is provided, and without parameters', () => {
+        render(bindableRow(fact, ['product']));
+
+        expect(control().builder?.bindableProperties()).toEqual([
+            { binding: 'product.name', label: 'Product name', type: 'text' },
+            { binding: 'customer.first_name', label: 'Customer first name', type: 'text' },
+        ]);
+    });
+
+    it('should list only those of the binding types asked for that the field accepts', () => {
+        render(bindableRow({ ...fact, 'x-cms-bindable': ['text', 'url'] }, ['product']));
+
+        expect(control().builder?.bindableProperties(['url'])).toEqual([{ binding: 'product.url', label: 'Product URL', type: 'url' }]);
+        expect(control().builder?.bindableProperties(['number'])).toEqual([]);
+    });
+
+    it("should list none for a field that can't be bound", () => {
+        render(bindableRow(openingHours, ['product']));
+
+        expect(control().builder?.bindableProperties()).toEqual([]);
+    });
+
+    it("should set the builder again when what's offered changes, such as when a snippet declares another context", () => {
+        // The builder app keeps the provided context keys as one list until they change
+        const none: string[] = [];
+        const { rerender } = render(bindableRow(fact, none));
+        expect(control().builder?.bindableProperties()).toEqual([{ binding: 'customer.first_name', label: 'Customer first name', type: 'text' }]);
+
+        rerender(bindableRow(fact, none));
+        expect(control().sets.builder).toBe(1);
+
+        rerender(bindableRow(fact, ['taxon']));
+        expect(control().sets.builder).toBe(2);
+        expect(control().builder?.bindableProperties().map(({ binding }) => binding)).toEqual(['taxon.name', 'customer.first_name']);
     });
 });
