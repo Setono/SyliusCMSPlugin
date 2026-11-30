@@ -82,7 +82,7 @@ Every shipped source can be disabled with `setono_sylius_cms.disabled.sources`. 
 - **In this category** lists the entries of the collection whose category type is the host-page entry's content type, that are in that category. It's offered only where a category is the host-page context, which makes category archives work ([Collections](collections.md#categories)).
 - **Related** lists entries of the host-page entry's content type that share at least one category with it, leaving that entry out. It's offered only on entries of a collection with categories. "Newest first" is the content type's order when that order is a date descending, such as Blog post's `publishedAt`, and `createdAt` descending otherwise.
 - **Category filters** join the indexed (entry, field, UUID) reference table, so they page in SQL on MySQL and PostgreSQL ([Collections](collections.md#categories)).
-- **Each content type declares its order** in `#[ContentType(order: …)]` ([Extending](extending.md#content-types)). Hand-picked always keeps the editor's own order.
+- **Each content type declares its order** in `#[ContentType(order: …)]` ([Extending](extending.md#content-types)). Hand-picked always keeps the editor's own order. A project's entry source applies the declared order to the visible entries query through `EntryOrderInterface`, which ends it in the ID ([Extending](extending.md#sources)).
 
 ## Bestsellers
 
