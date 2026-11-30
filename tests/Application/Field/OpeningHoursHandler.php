@@ -4,10 +4,12 @@ declare(strict_types=1);
 
 namespace Setono\SyliusCMSPlugin\Tests\Application\Field;
 
+use Setono\SyliusCMSPlugin\Field\EmptinessCheckingFieldHandlerInterface;
 use Setono\SyliusCMSPlugin\Field\Field;
-use Setono\SyliusCMSPlugin\Field\FieldHandlerInterface;
+use Setono\SyliusCMSPlugin\Field\FitCheckingFieldHandlerInterface;
 use Setono\SyliusCMSPlugin\Field\HydrationContext;
 use Setono\SyliusCMSPlugin\Field\Reference;
+use Setono\SyliusCMSPlugin\Field\SanitizingFieldHandlerInterface;
 use Setono\SyliusCMSPlugin\Model\MediaItemInterface;
 use Setono\SyliusCMSPlugin\Tests\Application\Value\OpeningHours as OpeningHoursValue;
 use Symfony\Component\Uid\Uuid;
@@ -17,9 +19,11 @@ use Symfony\Contracts\Translation\TranslatorInterface;
 /**
  * Handles the test application's opening hours fields. The stored value is {"days": {"monday": {"opens": "09:00",
  * "closes": "17:00"}, …}, "photo": "<media item UUID>"}, where a day that isn't there is closed. The photo is a reference
- * to a media item, which loads before rendering and is indexed, like any other
+ * to a media item, which loads before rendering and is indexed, like any other. It takes part in the plugin's checks as
+ * a project's field type can: a week without hours or a photo holds nothing, so a required field refuses it, a value of
+ * another shape doesn't fit, so the admin flags it, and a closed day isn't saved
  */
-final readonly class OpeningHoursHandler implements FieldHandlerInterface
+final readonly class OpeningHoursHandler implements EmptinessCheckingFieldHandlerInterface, FitCheckingFieldHandlerInterface, SanitizingFieldHandlerInterface
 {
     public const DAYS = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'];
 
@@ -82,6 +86,50 @@ final readonly class OpeningHoursHandler implements FieldHandlerInterface
         $mediaItem = null === $photo ? null : $context->references->get(self::MEDIA_ITEM, strtolower($photo));
 
         return new OpeningHoursValue($days, $mediaItem instanceof MediaItemInterface ? $mediaItem : null);
+    }
+
+    /**
+     * A week without hours or a photo, {"days": {}}, holds nothing
+     */
+    public function isEmpty(Field $field, mixed $value): bool
+    {
+        return ['days' => []] === $value;
+    }
+
+    /**
+     * An object with days and a photo fits, such as {"days": {…}, "photo": "…"}, even one with a day whose hours aren't
+     * times, which renders without that day and which publish refuses. Days that aren't an object, or a key it doesn't
+     * have, don't fit
+     *
+     * @phpstan-assert-if-true array{days?: array<array-key, mixed>, photo?: string} $value
+     */
+    public function fits(Field $field, mixed $value): bool
+    {
+        return is_array($value) &&
+            [] === array_diff(array_keys($value), ['days', 'photo']) &&
+            is_array($value['days'] ?? []) &&
+            is_string($value['photo'] ?? '');
+    }
+
+    /**
+     * Saves a value without the days that have no hours, which are closed anyway, and with the photo's UUID in
+     * lowercase, as the plugin keeps UUIDs. A value that doesn't fit is saved as it is, as invalid content saves
+     */
+    public function sanitize(Field $field, mixed $value): mixed
+    {
+        if (!$this->fits($field, $value)) {
+            return $value;
+        }
+
+        if (isset($value['days'])) {
+            $value['days'] = array_filter($value['days'], static fn (mixed $hours): bool => null !== $hours && ['opens' => '', 'closes' => ''] !== $hours);
+        }
+
+        if (isset($value['photo'])) {
+            $value['photo'] = strtolower($value['photo']);
+        }
+
+        return $value;
     }
 
     public function references(Field $field, mixed $value): iterable

@@ -10,7 +10,7 @@ The developer-facing API: attributes, field types, interfaces, events, Twig func
 Everything a developer adds is a PHP class registered by attribute: block types, layouts, content types, sources, condition kinds, bindable properties, link targets, context resolvers and upgraders. Where one of these has settings that editors fill in, each setting is a typed property with a [field attribute](#field-types). Symfony Validator constraints sit on the same properties.
 
 - **Discovery.** Classes with these attributes are registered through Symfony autoconfiguration, so in an app they only need to be under a resource the app's `services.yaml` loads. A bundle registers them as services. Block types and layouts are registered as metadata, not as shared services, because they're hydrated per use.
-- **Services.** Sources, condition kinds, bindable properties, link targets, context resolvers, upgraders and field type handlers are services and can take constructor dependencies.
+- **Services.** Sources, condition kinds, bindable properties, link targets, context resolvers, upgraders, field type handlers and [problem kinds](#problem-kinds) are services and can take constructor dependencies.
 - **Parameters.** A source, condition kind or bindable property with parameters names a parameters class in its attribute (`params:`). That class's typed properties carry field attributes, and the plugin passes a hydrated instance to the service's method. Without `params:`, the method gets an instance of `Setono\SyliusCMSPlugin\Attribute\NoParams`.
 - **Codes are unique per kind.** Two block types with the same code fail the container build, and so on for every kind. Codes match `^[a-z][a-z0-9_]*$` and never change once content uses them. Projects should prefix theirs, such as `app_hero`.
 - **Labels** are translation keys, translated in the admin user's locale.
@@ -329,6 +329,38 @@ The schema's `x-cms-*` keywords. The plugin adds most of them around what the ha
 
 Everything else in the schema, the JSON Schema for one value, is the handler's.
 
+**Optional interfaces.** A handler can implement more interfaces, each extending `FieldHandlerInterface`, so its field type takes part in more of the plugin's checks. Each gets one value: a translatable field's value in one locale.
+
+```php
+namespace Setono\SyliusCMSPlugin\Field;
+
+interface EmptinessCheckingFieldHandlerInterface extends FieldHandlerInterface
+{
+    /** Whether a value that's there holds nothing, such as an empty rich text document. It's never given null, '' or []. */
+    public function isEmpty(Field $field, mixed $value): bool;
+}
+
+interface FitCheckingFieldHandlerInterface extends FieldHandlerInterface
+{
+    /** Whether a stored value that isn't missing fits the field type. */
+    public function fits(Field $field, mixed $value): bool;
+}
+
+interface SanitizingFieldHandlerInterface extends FieldHandlerInterface
+{
+    /** What's saved in the value's place. */
+    public function sanitize(Field $field, mixed $value): mixed;
+}
+```
+
+| Interface | The plugin calls it | Without it |
+| --- | --- | --- |
+| `EmptinessCheckingFieldHandlerInterface` | to tell whether a value is missing, without hydrating it. A value it calls empty counts as missing, as `null`, `''` and `[]` do: it isn't hydrated, a translatable field falls back past it, a required field refuses it on publish, and its locale counts as untranslated. Rich text calls a document of empty paragraphs empty, and a Link a link without a ref. | only `null`, `''` and `[]` are missing |
+| `FitCheckingFieldHandlerInterface` | to tell whether a stored value fits its field type. One that doesn't counts as missing ([Content model](content-model.md#fields)): a translatable field falls back past it, its locale counts as untranslated, and the admin flags it as an error, which `setono:cms:lint` reports. A value that renders but that publish refuses, such as a number outside its field's range, fits. The handler's own `validate()` still refuses one that doesn't fit, with its message, and `hydrate()` makes `null` of it. | a value fits when its JSON type is the one the schema's `type` names |
+| `SanitizingFieldHandlerInterface` | before the builder's autosave saves a value: one a change sets, those of an added block and the blocks inside it, the layout's, the entry's own fields', a condition's parameters' and a bound field's fallback. Rich text drops what its schema doesn't have. A draft saves even when it's invalid, so it gives back a value it can't clean up as it is, for publish to refuse. An import saves values as the export has them. | values are saved as the builder sends them |
+
+A field type's links go through their [link targets](#link-targets), which have optional interfaces of their own.
+
 ### Field controls
 
 A project's own field type comes with a [field control](../../GLOSSARY.md#content-structure): a custom element, loaded from a script listed under `setono_sylius_cms.builder.scripts`. Each script is resolved through Symfony's `asset()`, so a project whose build versions its files, with a JSON manifest, lists the asset path, such as `build/app/cms/controls.js`, and the builder loads the built file. A block type built only from shipped field types needs no JS.
@@ -472,6 +504,32 @@ interface LinkTargetInterface
 
 `#[AsLinkTarget(code, label, translatableRef = false)]`. A target with `translatableRef: true`, such as `url`, stores its `ref` per locale ([Content model](content-model.md#links)). Either way, the plugin picks the current locale's ref, with the fallback chain, so `resolve()` always gets one string. `ResolvedLink` has `target` and `ref` (the reference it resolved, so a later API can give a headless frontend both), `url` and `name`. An empty label shows `name`, the target's current name in the shopper's locale. Any target can add an anchor.
 
+A target can implement two more interfaces, so its links take part in more of the plugin's checks:
+
+```php
+namespace Setono\SyliusCMSPlugin\Link;
+
+interface RefCheckingLinkTargetInterface extends LinkTargetInterface
+{
+    /** Why publish refuses the ref, as a translation key in the validators domain, or null when it takes it. */
+    public function refError(string $ref): ?string;
+}
+
+interface ReferencingLinkTargetInterface extends LinkTargetInterface
+{
+    /** What the ref refers to, or null when it can't refer to anything, such as a UUID that isn't one. */
+    public function reference(string $ref): ?Reference;
+
+    /** Where a link to the record leads, or null when it leads nowhere for the shopper, such as an entry without a URL. */
+    public function link(object $record, string $ref, RenderContext $context): ?ResolvedLink;
+}
+```
+
+- **`refError()`** is called on publish for each ref of a link to the target, in a Link field and in rich text, one locale's at a time for a target with `translatableRef: true`. A ref it gives a key for is refused with that message, as `url` refuses a `javascript:` URL. Without it, any ref is taken. A ref whose record is gone isn't refused: it's a broken reference, which the admin flags ([Content model](content-model.md#references)).
+- **`reference()`** says which record a ref refers to: a `Reference` of the type `entry`, `product`, `taxon` or `media_item`, whose `dependency` is `false`, as a link isn't an export's dependency. The Link and rich text handlers' `references()` list it, so it loads with the tree's other references before rendering, with one query per type ([Rendering](rendering.md#rendering-a-block-tree)), and the admin flags a link to a record that was deleted as a broken reference. `link()` then builds the link from the record loaded for the shopper. It isn't called when none loaded, because the record was deleted or the shopper may not see it, and the link doesn't render. The plugin doesn't call `resolve()` for these links: it serves a caller that has only the ref.
+
+The `entry`, `product`, `taxon` and `media` targets implement `ReferencingLinkTargetInterface`, and `url` implements `RefCheckingLinkTargetInterface`.
+
 Shipped targets:
 
 The `entry`, `product` and `taxon` targets lead to relative paths, such as `/en_US/products/red-t-shirt`, as Sylius's templates link with `path()`. Only an entry's canonical and hreflang links are absolute URLs ([URLs and SEO](urls-and-seo.md#head-tags)).
@@ -518,6 +576,94 @@ interface UpgraderInterface
 - For a content type, it's the [entry format](content-model.md#entry-format) without `tree`.
 
 The plugin sets the new version after the upgrader returns. Upgraders run whenever stored data is read: rows, drafts, revisions, presets and export files.
+
+## Problem kinds
+
+A problem kind is one kind of the errors and warnings the admin flags ([Admin](admin.md#problems)), such as a block of a type the code no longer has. A project adds its own, such as a Products block that hand-picks a disabled product, as a service implementing `ProblemKindInterface`. Autoconfiguration registers it, and its problems show and count as the shipped kinds' do: on the entry's overview page, by the lists' problem marker and their Needs attention filter, in the Overview's Needs attention and in the Content badge.
+
+```php
+namespace Setono\SyliusCMSPlugin\Problem;
+
+interface ProblemKindInterface
+{
+    /** @return iterable<Problem> The problems of this kind in the entry. */
+    public function findIn(EntryInterface $entry): iterable;
+}
+```
+
+`findIn()` gets the entry as it's checked, with its block tree upgraded: in the admin, its working copy, and in `setono:cms:lint` its published content and its draft, one at a time. It reads the blocks through `EntryInterface::getBlockTree()`, a `Setono\SyliusCMSPlugin\Tree\StoredTree` as it's [stored](content-model.md#stored-block-tree-format): its `layout` is a `StoredLayout` (`code`, `version`, `fields`, `translated`) or `null`, its `blocks` a list of `StoredBlock`s (`key`, `type`, `version`, `style`, `fields`, `translated`, `conditions`, `children`), and `allBlocks()` lists every block at any depth. Values aren't hydrated: a hand-picked Products field holds product codes, and a translatable field a map from locale code to value. `findIn()` runs whenever the entry is counted, so it reads only what it needs, and writes nothing. A kind that throws while an entry is counted is logged at `error`, and the entry keeps the counts it had, so a save never fails on it.
+
+`Problem` is a value object, whose constructor takes its properties in this order:
+
+| Property | Type | |
+| --- | --- | --- |
+| `kind` | `string` | The kind's code, which marks the problem on the overview page and groups it in Needs attention. A project prefixes its own, such as `app_disabled_product`. |
+| `severity` | `Severity` | `Severity::Error`, something broken, or `Severity::Warning`, something to look at. The admin lists errors first. |
+| `entry` | `EntryInterface` | The entry it's on, the one `findIn()` got. |
+| `message` | `TranslatableInterface` | What's wrong, such as a `TranslatableMessage`, translated where it's shown. |
+| `fix` | `?Fix` | Where it's fixed, or `null` when there's no one place. Optional. |
+| `block`, `field`, `locale` | `?string` | The key of the block it's in, the field, and the locale of the value, or `null`. Optional. |
+
+`Fix` is a link to an admin page: a `label` (a translation key), a `route` and its `parameters`, which may hold `_fragment`, so a kind needs no router. `Fix::inBuilder(EntryInterface $entry, ?string $block = null, ?string $locale = null)` opens the builder at the block, in the locale, and `Fix::inPublishing($entry)` and `Fix::inPlacements($entry)` the Publishing and Placements sections of the entry's overview page. Needs attention names a kind's group by the translation of `setono_sylius_cms.problem_kind.<code>`, or else by its code.
+
+**Counts.** The overview page finds an entry's problems as they are now. The lists and the Content badge read counts of errors and warnings stored with each entry, so no admin page goes through every entry. A write of the entry counts its problems again: of its rows, translations, channels, audience, draft or scheduled publish, or of a snippet's placements. A deploy that adds or removes a kind, or changes a kind's class, has every entry counted again on the next admin page. A kind that reads more than the entry, such as products, declares what it reads, so a write of it counts again the entries that may refer to it:
+
+```php
+interface ReferenceProblemKindInterface extends ProblemKindInterface
+{
+    /** @return list<class-string> The Doctrine entities it reads, such as ProductInterface::class. */
+    public static function getReferencedClasses(): array;
+
+    /** @return array<class-string, string|non-empty-list<string>> By referenced class: the fields entries refer to its records by, and the other fields its problems depend on. */
+    public static function getReferenceFields(): array;
+
+    /**
+     * @param non-empty-list<object> $referenced What a flush inserted, updated or deleted of the referenced classes.
+     * @param list<string> $formerValues What the fields getReferenceFields() names held before the flush changed them.
+     *
+     * @return iterable<EntryInterface> The entries whose problems of this kind the flush may have changed.
+     */
+    public function findEntriesReferencing(array $referenced, array $formerValues = []): iterable;
+}
+```
+
+- The static methods are read while the container builds, so a flush that writes none of the classes builds no kind.
+- A class with fields counts again only when a flush deletes a record of it or changes one of the fields, such as a product's `code` and `enabled`, so any other write, such as a product import's, runs no query. A class without fields counts again on every insert, update and delete of it, as the shipped kind about deleted customer groups does, since content may name a group's code before the group is added again.
+- `findEntriesReferencing()` runs once the flush is done, in the same request. More entries than those that changed is fine, as they're only counted again. `$formerValues` finds those that still name a record's former code. `Setono\SyliusCMSPlugin\Repository\EntryRepositoryInterface::findReferencing(list<string> $ids): list<EntryInterface>` gives the entries that may refer to records by these codes or UUIDs, in their rows' block tree, their draft, or a field of their content type's own.
+- A kind that keeps what it read for the request, such as the store's customer groups, forgets it in `findEntriesReferencing()`.
+
+A kind whose problems come with time, with nothing written, such as a scheduled publish that becomes overdue, implements `TimeDependentProblemKindInterface`. Its problems aren't stored: the lists and the Content badge find the entries that have any with its condition, as of now, and count one problem for each. The overview page and `setono:cms:lint` call its `findIn()`, as any kind's.
+
+```php
+interface TimeDependentProblemKindInterface extends ProblemKindInterface
+{
+    /** How bad its problems are. */
+    public function getSeverity(): Severity;
+
+    /** A DQL condition that holds for an entry, aliased $entry, with a problem of this kind at $now. Its parameters and aliases start with "cms_problem_" and a name of the kind's own. */
+    public function getCondition(QueryBuilder $queryBuilder, string $entry, \DateTimeImmutable $now): string;
+}
+```
+
+**Presets.** A kind of problem a preset can have implements `PresetProblemKindInterface`, which autoconfiguration registers too. Every kind is asked about every preset editors are offered, code presets and editor presets alike, once a request. Needs attention lists the problems, and the Content badge counts them.
+
+```php
+interface PresetProblemKindInterface
+{
+    /** @return iterable<PresetProblem> */
+    public function findIn(Preset $preset): iterable;
+}
+```
+
+`PresetProblem`'s constructor takes `kind`, `severity`, `preset`, `message` and an optional `fix`: `Fix::onPresetsScreen($preset)` for an editor preset, or `null` for a code preset, which is fixed in code. Of `Setono\SyliusCMSPlugin\Preset\Preset`, a kind reads `blocks` (its top-level `StoredBlock`s), `id()` (an editor preset's UUID, or a code preset's code) and `isFromCode()`.
+
+**`setono:cms:lint`** reports a kind's problems too when its service is also tagged `setono_sylius_cms.problem_kind` with `lint: true`, as the shipped kinds about stored content are:
+
+```yaml
+services:
+    App\CMS\Problem\DisabledHandPickedProduct:
+        tags: [{ name: setono_sylius_cms.problem_kind, lint: true }]
+```
 
 ## Images
 
@@ -827,7 +973,7 @@ A project caps a stock slot by setting `slots.<id>.cap`, moves a shipped content
 | `setono:cms:preset:validate [<path>]...` | Validates code preset files, by default in every registered directory. Exits non-zero on any error. |
 | `setono:cms:bestsellers:compute [--channel=CODE]` | Recomputes bestseller scores, for every channel by default. Run it from cron. |
 | `setono:cms:upgrade [--dry-run]` | Runs the upgraders over all stored data and writes it back: rows, drafts, revisions and editor presets. |
-| `setono:cms:lint` | Reports stored values that don't fit their field type, blocks of unknown types and broken references. Exits non-zero on any. |
+| `setono:cms:lint` | Reports stored values that don't fit their field type, blocks of unknown types and broken references, and the problems of a project's [problem kinds](#problem-kinds) tagged for it. Exits non-zero on any. |
 | `setono:cms:revisions:prune` | Deletes revisions beyond `revisions.keep` per entry. |
 
 ## Fixture
