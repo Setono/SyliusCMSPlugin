@@ -12,13 +12,13 @@ use Setono\SyliusCMSPlugin\Model\EntryInterface;
  * inserts, updates or deletes one of the referenced classes has the entries that reference it counted again, in the
  * same request, or only a flush that deletes one or changes the field entries refer to it by, for a class it names
  * one for. It's optional: a kind that reads only the entry needs nothing more than ProblemKindInterface.
- * See "Problems" in docs/spec/admin.md
+ * See "Problem kinds" in docs/spec/extending.md and "Problems" in docs/spec/admin.md
  */
 interface ReferenceProblemKindInterface extends ProblemKindInterface
 {
     /**
-     * The classes or interfaces of what it reads, such as Sylius's CustomerGroupInterface. RegisterProblemKindsPass
-     * reads them while the container builds, so checking a flush needs no kind
+     * The classes or interfaces of what it reads, such as Sylius's CustomerGroupInterface: Doctrine entities. They're
+     * read while the container builds, so checking a flush builds no kind
      *
      * @return list<class-string>
      */
@@ -30,8 +30,8 @@ interface ReferenceProblemKindInterface extends ProblemKindInterface
      * entry can only start or stop referring to such a record when it's deleted or one of those fields changes, so only
      * a flush that does either counts the entries again: not inserting one, nor changing anything else, so writing
      * products runs no query. A referenced class it leaves out counts on every insert, update and delete, as a customer
-     * group does, since an entry may name a group's code before the group is added again. RegisterProblemKindsPass
-     * reads them while the container builds
+     * group does, since an entry may name a group's code before the group is added again. They're read while the
+     * container builds
      *
      * @return array<class-string, string|non-empty-list<string>>
      */

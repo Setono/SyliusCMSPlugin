@@ -24,7 +24,9 @@ final readonly class BlockView
         public object $block,
         public ?string $styleClass,
         public array $children,
+        /** @internal */
         public array $bound = [],
+        /** @internal */
         public ?string $entry = null,
     ) {
     }

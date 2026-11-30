@@ -6,6 +6,7 @@ namespace Setono\SyliusCMSPlugin\Tests\Functional;
 
 use Doctrine\ORM\EntityManagerInterface;
 use Setono\SyliusCMSPlugin\Query\NotVisibleReason;
+use Setono\SyliusCMSPlugin\Query\NotVisibleReasonsInterface;
 use Setono\SyliusCMSPlugin\Query\VisibleEntriesQueryInterface;
 use Setono\SyliusCMSPlugin\Rendering\RenderContext;
 use Setono\SyliusCMSPlugin\Tests\Application\Entity\StoreLocation;
@@ -107,7 +108,9 @@ final class DisabledContentTypeTest extends WebTestCase
         $context = new RenderContext($channel, 'en_US', 'USD', null, '@guest', new \DateTimeImmutable());
 
         self::assertSame([], $query->createQueryBuilder('store_location', $context)->getQuery()->getResult());
-        self::assertSame([$storeLocation->getUuid() => NotVisibleReason::Disabled], $query->whyNotVisible('store_location', [$storeLocation->getUuid()], $context));
+        /** @var NotVisibleReasonsInterface $reasons */
+        $reasons = self::getContainer()->get(NotVisibleReasonsInterface::class);
+        self::assertSame([$storeLocation->getUuid() => NotVisibleReason::Disabled], $reasons->whyNotVisible('store_location', [$storeLocation->getUuid()], $context));
     }
 
     /**

@@ -10,11 +10,14 @@ use Symfony\Component\HttpKernel\Event\ResponseEvent;
 /**
  * Tells the page it's in preview mode, builder or share, and keeps preview and share link responses, and the token in
  * their URL, out of caches, search engines and Referer headers. See "Preview mode and share links" in docs/spec/rendering.md
+ *
+ * @internal
  */
 final readonly class PreviewModeListener
 {
     /**
-     * The main request's attribute that holds the preview mode: builder, share, or unset for shoppers. A public contract
+     * The main request's attribute that holds the preview mode: builder, share, or unset for shoppers. The spec promises
+     * the name, so themes and plugins read it by the string, not by this constant
      */
     public const REQUEST_ATTRIBUTE = '_cms_preview_mode';
 

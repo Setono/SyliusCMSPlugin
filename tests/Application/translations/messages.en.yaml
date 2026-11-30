@@ -6,6 +6,7 @@ app:
             gallery: Gallery
             key_fact: Key fact
             media_orientation: Media orientation
+            opening_times: Opening times
             product_note: Product note
             store_hours: Store hours
         condition_kind:
@@ -63,7 +64,11 @@ app:
             closes: Closes
             photo: Photo
         link_target:
+            product_reviews: Product reviews
             store: Store
+            whatsapp: WhatsApp
+        problem:
+            disabled_product: The Products block hand-picks "%product%", which is disabled, so it leaves it out.
         source:
             store_locations: Store locations
         slot:
@@ -76,3 +81,6 @@ setono_sylius_cms:
     content_type_plural:
         announcement: Announcements
         store_location: Store locations
+    # The name Needs attention groups the problems of the test application's own problem kind under, by its code
+    problem_kind:
+        app_disabled_product: Disabled hand-picked products

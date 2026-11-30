@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Setono\SyliusCMSPlugin\Event;
+namespace Setono\SyliusCMSPlugin\Publishing;
 
 use Symfony\Component\Messenger\Envelope;
 use Symfony\Component\Messenger\MessageBusInterface;
@@ -14,6 +14,8 @@ use Symfony\Contracts\Service\ResetInterface;
  * AfterCommitDispatcher for messages: on its own it sends at once, and an import holds what's sent while it runs, and
  * releases it once its transaction commits, or forgets it when it rolls back. See "What an import does" in
  * docs/spec/transfer.md
+ *
+ * @internal
  */
 final class AfterCommitMessageBus implements MessageBusInterface, ResetInterface
 {

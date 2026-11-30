@@ -6,7 +6,6 @@ namespace Setono\SyliusCMSPlugin\Tests\Functional\Shop;
 
 use Doctrine\Persistence\ObjectManager;
 use Setono\SyliusCMSPlugin\Model\PageInterface;
-use Setono\SyliusCMSPlugin\Preview\PreviewModeListener;
 use Setono\SyliusCMSPlugin\Publishing\WorkingCopyManagerInterface;
 use Setono\SyliusCMSPlugin\Targeting\Audience;
 use Setono\SyliusCMSPlugin\Targeting\DateWindow;
@@ -47,7 +46,7 @@ final class ShareLinkTest extends WebTestCase
         self::assertFalse($response->headers->hasCacheControlDirective('max-age'));
         self::assertResponseHeaderSame('X-Robots-Tag', 'noindex');
         self::assertResponseHeaderSame('Referrer-Policy', 'no-referrer');
-        self::assertSame('share', $client->getRequest()->attributes->get(PreviewModeListener::REQUEST_ATTRIBUTE));
+        self::assertSame('share', $client->getRequest()->attributes->get('_cms_preview_mode'));
     }
 
     /**
@@ -121,7 +120,7 @@ final class ShareLinkTest extends WebTestCase
         self::assertResponseStatusCodeSame(404);
         self::assertFalse($client->getResponse()->headers->has('X-Robots-Tag'));
         self::assertFalse($client->getResponse()->headers->hasCacheControlDirective('no-store'));
-        self::assertFalse($client->getRequest()->attributes->has(PreviewModeListener::REQUEST_ATTRIBUTE));
+        self::assertFalse($client->getRequest()->attributes->has('_cms_preview_mode'));
     }
 
     /**

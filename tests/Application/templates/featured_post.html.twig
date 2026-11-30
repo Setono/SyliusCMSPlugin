@@ -1,0 +1,10 @@
+{# A project's own shop template, as a theme has, which the plugin doesn't render. ThemeTemplateKernel's page renders it #}
+{% extends '@SyliusShop/layout.html.twig' %}
+
+{% block content %}
+    <article class="app-featured-post">
+        <h1 class="app-featured-post__title">{{ cms_field(post, 'title') }}</h1>
+        <p class="app-featured-post__excerpt">{{ cms_field(post, 'excerpt') }}</p>
+        <time class="app-featured-post__date">{{ cms_value(post, 'publishedAt')|date('Y-m-d') }}</time>
+    </article>
+{% endblock %}

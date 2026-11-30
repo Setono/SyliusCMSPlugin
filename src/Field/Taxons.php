@@ -15,11 +15,17 @@ use Sylius\Component\Core\Model\TaxonInterface;
 #[FieldType(code: 'taxons')]
 final class Taxons extends ListField
 {
+    /**
+     * @internal
+     */
     public function itemType(): string
     {
         return ReferenceType::TAXON;
     }
 
+    /**
+     * @internal
+     */
     public function itemClass(): string
     {
         return TaxonInterface::class;

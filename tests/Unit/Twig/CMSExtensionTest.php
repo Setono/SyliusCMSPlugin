@@ -179,6 +179,7 @@ final class CMSExtensionTest extends IntegrationTestCase
                 new FieldMarker($blockTypes),
                 new EntryFieldValues($contentTypes, new ContentTypeFields(new FieldReader()), $fieldHandlers, $fallbackValues, new ReferenceLoader(new ServiceLocator([]))),
                 new PreviewContext($this->requestStack, self::signer(), $this->shareLinks(...)),
+                new RenderContexts($this->shopRenderContext()),
             ),
             CardRuntime::class => fn (): CardRuntime => new CardRuntime($contentTypes, new CardDisplays($contentTypes), new RenderContexts($this->shopRenderContext())),
             HeadTagsRuntime::class => static fn (): HeadTagsRuntime => new HeadTagsRuntime(

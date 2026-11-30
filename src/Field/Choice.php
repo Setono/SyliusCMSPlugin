@@ -35,6 +35,8 @@ final class Choice extends Field
      * The values of the fixed choices
      *
      * @return list<string>
+     *
+     * @internal
      */
     public function values(): array
     {

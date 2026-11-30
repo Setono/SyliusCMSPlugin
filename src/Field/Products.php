@@ -15,11 +15,17 @@ use Sylius\Component\Core\Model\ProductInterface;
 #[FieldType(code: 'products')]
 final class Products extends ListField
 {
+    /**
+     * @internal
+     */
     public function itemType(): string
     {
         return ReferenceType::PRODUCT;
     }
 
+    /**
+     * @internal
+     */
     public function itemClass(): string
     {
         return ProductInterface::class;

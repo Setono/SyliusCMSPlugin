@@ -6,7 +6,7 @@ namespace Setono\SyliusCMSPlugin\Query;
 
 /**
  * Why an entry isn't visible: the first rule of "When an entry shows" (docs/spec/content-model.md) it fails, in their
- * order. VisibleEntriesQueryInterface::whyNotVisible() answers it from the rules the visible queries filter on
+ * order. NotVisibleReasonsInterface::whyNotVisible() answers it from the rules the visible queries filter on
  */
 enum NotVisibleReason: string
 {

@@ -21,6 +21,9 @@ use Setono\SyliusCMSPlugin\Context\TaxonContextResolver;
 use Setono\SyliusCMSPlugin\Controller\Admin\BuilderAction;
 use Setono\SyliusCMSPlugin\DependencyInjection\Compiler\RegisterContentTypesPass;
 use Setono\SyliusCMSPlugin\DependencyInjection\SetonoSyliusCMSExtension;
+use Setono\SyliusCMSPlugin\Factory\EntryAudienceGroupFactoryInterface;
+use Setono\SyliusCMSPlugin\Factory\EntryChannelFactoryInterface;
+use Setono\SyliusCMSPlugin\Factory\HomepageFactoryInterface;
 use Setono\SyliusCMSPlugin\Factory\PlacementFactory;
 use Setono\SyliusCMSPlugin\Factory\PlacementFactoryInterface;
 use Setono\SyliusCMSPlugin\Field\ChoicesProviderInterface;
@@ -58,6 +61,7 @@ use Setono\SyliusCMSPlugin\Registry\SourceRegistry;
 use Setono\SyliusCMSPlugin\Rendering\SlotRendererInterface;
 use Setono\SyliusCMSPlugin\Repository\DraftRepository;
 use Setono\SyliusCMSPlugin\Repository\DraftRepositoryInterface;
+use Setono\SyliusCMSPlugin\Repository\EditorPresetRepositoryInterface;
 use Setono\SyliusCMSPlugin\Repository\EntryRepository;
 use Setono\SyliusCMSPlugin\Repository\EntryRepositoryInterface;
 use Setono\SyliusCMSPlugin\Repository\PlacementRepository;
@@ -1041,6 +1045,22 @@ final class SetonoSyliusCMSExtensionTest extends AbstractExtensionTestCase
         $this->assertContainerBuilderHasAlias(PlacementRepositoryInterface::class, 'setono_sylius_cms.repository.placement');
         $this->assertContainerBuilderHasService('setono_sylius_cms.factory.placement', PlacementFactory::class);
         $this->assertContainerBuilderHasAlias(PlacementFactoryInterface::class, 'setono_sylius_cms.factory.placement');
+    }
+
+    /**
+     * Every repository and factory interface of a shipped resource aliases its Sylius service, so a project injects it
+     * by the interface, and an overridden resource's repository or factory takes its place
+     *
+     * @test
+     */
+    public function it_aliases_the_editor_preset_repository_and_the_entry_channel_audience_group_and_homepage_factories_by_their_interfaces(): void
+    {
+        $this->load();
+
+        $this->assertContainerBuilderHasAlias(EditorPresetRepositoryInterface::class, 'setono_sylius_cms.repository.editor_preset');
+        $this->assertContainerBuilderHasAlias(EntryChannelFactoryInterface::class, 'setono_sylius_cms.factory.entry_channel');
+        $this->assertContainerBuilderHasAlias(EntryAudienceGroupFactoryInterface::class, 'setono_sylius_cms.factory.entry_audience_group');
+        $this->assertContainerBuilderHasAlias(HomepageFactoryInterface::class, 'setono_sylius_cms.factory.homepage');
     }
 
     /**

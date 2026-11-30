@@ -1,0 +1,8 @@
+--TEST--
+cms_value() in a template without the render context, such as a theme's, reads an entry field in the shop's channel and locale, through its fallback chain, as cms_card() renders with the shop's render context there
+--TEMPLATE--
+{{ cms_value(entry, "title") }}|{{ cms_value(other, "title") }}
+--DATA--
+return ['entry' => $this->page(['en_US' => 'About us', 'da_DK' => 'Om os']), 'other' => $this->page(['en_US' => 'Contact'])]
+--EXPECT--
+Om os|Contact

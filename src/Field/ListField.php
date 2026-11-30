@@ -42,6 +42,8 @@ abstract class ListField extends Field
 
     /**
      * The type of reference its items are, such as product, which is also the kind the builder searches them by
+     *
+     * @internal
      */
     abstract public function itemType(): string;
 
@@ -49,11 +51,15 @@ abstract class ListField extends Field
      * What it lists, such as ProductInterface::class: a source fills it when the source's "of" is this
      *
      * @return class-string
+     *
+     * @internal
      */
     abstract public function itemClass(): string;
 
     /**
      * Whether a hand-picked item of it shows: one of what it lists
+     *
+     * @internal
      */
     public function accepts(mixed $item): bool
     {
@@ -65,6 +71,8 @@ abstract class ListField extends Field
     /**
      * Whether editors may fill it with the source: one that lists what it lists and isn't disabled, and that its sources
      * option allows
+     *
+     * @internal
      */
     public function offers(SourceMetadata $source): bool
     {
@@ -77,6 +85,8 @@ abstract class ListField extends Field
 
     /**
      * Whether its sources option allows the source, whatever the source lists and whether it's disabled
+     *
+     * @internal
      */
     public function allows(string $sourceCode): bool
     {

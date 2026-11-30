@@ -40,6 +40,8 @@ use Setono\SyliusCMSPlugin\Registry\BlockTypeRegistry;
 use Setono\SyliusCMSPlugin\Registry\ContentTypeRegistry;
 use Setono\SyliusCMSPlugin\Registry\FieldReader;
 use Setono\SyliusCMSPlugin\Registry\LayoutRegistry;
+use Setono\SyliusCMSPlugin\Tests\Application\Block\StoreHours;
+use Setono\SyliusCMSPlugin\Tests\Application\Field\OpeningHoursHandler;
 use Setono\SyliusCMSPlugin\Tests\Support\Conditions;
 use Setono\SyliusCMSPlugin\Tests\Support\Links;
 use Setono\SyliusCMSPlugin\Tests\Unit\Builder\ChangeSet\Fixture\Banner;
@@ -916,7 +918,7 @@ final class ChangeSetApplierTest extends TestCase
     {
         return new ChangeSetApplier(
             new BlockTypeRegistry(
-                ['heading' => Heading::class, 'rich_text' => RichText::class, 'shared_note' => SharedNote::class, 'group' => Group::class],
+                ['heading' => Heading::class, 'rich_text' => RichText::class, 'shared_note' => SharedNote::class, 'group' => Group::class, 'app_store_hours' => StoreHours::class],
                 new FieldReader(),
                 styles: ['group' => ['brand' => ['label' => 'app.cms.block_style.brand', 'class' => 'app-group--brand']]],
             ),
@@ -926,6 +928,7 @@ final class ChangeSetApplierTest extends TestCase
                 ChoiceHandler::class => static fn (): ChoiceHandler => new ChoiceHandler(new IdentityTranslator()),
                 RichTextHandler::class => Links::richTextHandler(...),
                 DateTimeHandler::class => static fn (): DateTimeHandler => new DateTimeHandler(),
+                OpeningHoursHandler::class => static fn (): OpeningHoursHandler => new OpeningHoursHandler(new IdentityTranslator()),
             ])),
             new ContentTypeRegistry([
                 'page' => ['model' => Page::class, 'translation' => PageTranslation::class, 'resource' => 'setono_sylius_cms.page'],
@@ -954,6 +957,34 @@ final class ChangeSetApplierTest extends TestCase
 
         self::assertSame(['content' => ['en_US' => self::CLEAN]], $tree->blocks[0]->fields);
         self::assertSame(['body' => self::CLEAN, 'caption' => '<b>Kept as typed</b>'], $tree->blocks[1]->fields);
+    }
+
+    /**
+     * A project's field type cleans up a value before it's saved, through SanitizingFieldHandlerInterface: the test
+     * application's opening hours leave out a day that has no hours, and keep the photo's UUID in lowercase. See
+     * "Adding a field type" in docs/spec/extending.md
+     *
+     * @test
+     */
+    public function it_saves_a_value_of_a_project_field_type_as_its_handler_cleans_it_up(): void
+    {
+        $tree = new StoredTree(null, [new StoredBlock(self::A, 'app_store_hours', 1), new StoredBlock(self::B, 'app_store_hours', 1)]);
+
+        $tree = $this->apply(
+            $tree,
+            new SetValue(self::A, 'hours', null, ['photo' => strtoupper(self::C), 'days' => [
+                'saturday' => ['opens' => '10:00', 'closes' => '14:00'],
+                'tuesday' => ['opens' => '', 'closes' => ''],
+                'monday' => ['opens' => '09:00', 'closes' => '17:00'],
+            ]]),
+            new SetValue(self::B, 'hours', null, ['days' => 'monday']),
+        );
+
+        self::assertSame(['hours' => ['photo' => self::C, 'days' => [
+            'saturday' => ['opens' => '10:00', 'closes' => '14:00'],
+            'monday' => ['opens' => '09:00', 'closes' => '17:00'],
+        ]]], $tree->blocks[0]->fields);
+        self::assertSame(['hours' => ['days' => 'monday']], $tree->blocks[1]->fields, 'A value that doesn\'t fit saves as it is');
     }
 
     /**

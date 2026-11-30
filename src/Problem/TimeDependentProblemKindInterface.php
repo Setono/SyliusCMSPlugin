@@ -11,7 +11,8 @@ use Doctrine\ORM\QueryBuilder;
  * its time has passed. Its problems can't be counted when an entry is written, so the lists' problem marker, their
  * Needs attention filter and the Content badge find them with its query condition, as of now, and count one for each
  * entry that has any. The overview page and setono:cms:lint find them with findIn(), as any kind's. It's optional:
- * a kind that doesn't implement it is counted when an entry is written. See "Problems" in docs/spec/admin.md
+ * a kind that doesn't implement it is counted when an entry is written. See "Problem kinds" in docs/spec/extending.md
+ * and "Problems" in docs/spec/admin.md
  */
 interface TimeDependentProblemKindInterface extends ProblemKindInterface
 {

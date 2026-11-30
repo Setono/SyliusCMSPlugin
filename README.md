@@ -301,6 +301,7 @@ works:
 - [Bindable properties](docs/guides/bindable-properties.md)
 - [Link targets](docs/guides/link-targets.md)
 - [Field types and their field controls](docs/guides/field-types.md)
+- [Problem kinds](docs/guides/problem-kinds.md)
 - [Styling](docs/guides/styling.md)
 - [Overriding templates](docs/guides/overriding-templates.md)
 - [Switching off what ships](docs/guides/switching-off.md)

@@ -47,14 +47,14 @@ final class ValidatePresetsCommand extends Command
 
     protected function configure(): void
     {
-        $this->addArgument('paths', InputArgument::IS_ARRAY, 'Preset files, or directories of them, to validate instead of every registered one');
+        $this->addArgument('path', InputArgument::IS_ARRAY, 'Preset files, or directories of them, to validate instead of every registered one');
     }
 
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
         $io = new SymfonyStyle($input, $output);
         /** @var list<string> $paths */
-        $paths = $input->getArgument('paths');
+        $paths = $input->getArgument('path');
 
         $invalid = 0;
         $files = [] === $paths ? array_map(static fn (string $path): ?string => null, array_flip($this->files)) : $this->filesAt($paths);
