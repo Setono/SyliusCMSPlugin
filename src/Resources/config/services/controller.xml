@@ -580,7 +580,7 @@
         <!-- The Transfer screen and its Download, which read the export form's query the same way -->
         <service id="Setono\SyliusCMSPlugin\Controller\Admin\ExportRequest" class="Setono\SyliusCMSPlugin\Controller\Admin\ExportRequest">
             <argument type="service" id="Setono\SyliusCMSPlugin\Repository\EntryRepositoryInterface"/>
-            <argument type="service" id="setono_sylius_cms.repository.editor_preset"/>
+            <argument type="service" id="Setono\SyliusCMSPlugin\Repository\EditorPresetRepositoryInterface"/>
             <argument type="service" id="Setono\SyliusCMSPlugin\Repository\MediaFolderRepositoryInterface"/>
         </service>
 

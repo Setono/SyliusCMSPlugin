@@ -4,8 +4,8 @@
     <services>
         <!-- Everything that changes an entry's channels or audience goes through it -->
         <service id="Setono\SyliusCMSPlugin\Targeting\ChannelsAndAudienceModifier" class="Setono\SyliusCMSPlugin\Targeting\ChannelsAndAudienceModifier">
-            <argument type="service" id="setono_sylius_cms.factory.entry_channel"/>
-            <argument type="service" id="setono_sylius_cms.factory.entry_audience_group"/>
+            <argument type="service" id="Setono\SyliusCMSPlugin\Factory\EntryChannelFactoryInterface"/>
+            <argument type="service" id="Setono\SyliusCMSPlugin\Factory\EntryAudienceGroupFactoryInterface"/>
         </service>
         <service id="Setono\SyliusCMSPlugin\Targeting\ChannelsAndAudienceModifierInterface" alias="Setono\SyliusCMSPlugin\Targeting\ChannelsAndAudienceModifier"/>
 
