@@ -11,6 +11,8 @@ use Sylius\Resource\Model\ResourceInterface;
  * such as one of a blog post's categories. Listings and sources filter on it with one indexed join, so a category filter
  * pages in SQL on MySQL and PostgreSQL. It mirrors published content only, and publishing writes it. See "Categories" in
  * docs/spec/collections.md and ADR 0019
+ *
+ * The plugin alone writes it, so the methods that change it are @internal. See "Resources" in docs/spec/extending.md
  */
 interface EntryReferenceInterface extends ResourceInterface
 {
@@ -18,6 +20,9 @@ interface EntryReferenceInterface extends ResourceInterface
 
     public function getEntry(): EntryInterface;
 
+    /**
+     * @internal
+     */
     public function setEntry(EntryInterface $entry): void;
 
     /**
@@ -25,6 +30,9 @@ interface EntryReferenceInterface extends ResourceInterface
      */
     public function getField(): string;
 
+    /**
+     * @internal
+     */
     public function setField(string $field): void;
 
     /**
@@ -33,5 +41,8 @@ interface EntryReferenceInterface extends ResourceInterface
      */
     public function getUuid(): string;
 
+    /**
+     * @internal
+     */
     public function setUuid(string $uuid): void;
 }

@@ -28,16 +28,25 @@ class Draft implements DraftInterface
         return $this->entry;
     }
 
+    /**
+     * @internal
+     */
     public function setEntry(EntryInterface $entry): void
     {
         $this->entry = $entry;
     }
 
+    /**
+     * @internal
+     */
     public function getContent(): string
     {
         return $this->content;
     }
 
+    /**
+     * @internal
+     */
     public function setContent(string $content): void
     {
         $this->content = $content;

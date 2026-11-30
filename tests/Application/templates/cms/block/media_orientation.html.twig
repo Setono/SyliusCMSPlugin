@@ -1,0 +1,4 @@
+{# The template of the Media orientation test block type (tests/Functional/Fixture/MediaOrientation.php), which calls a
+   method only the project's own media item model has #}
+{% set image = cms_value(block, 'image') %}
+<p class="app-media-orientation">{{ image is null ? 'No image' : image.orientation }}</p>

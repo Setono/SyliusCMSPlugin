@@ -9,11 +9,12 @@ The developer-facing API: attributes, field types, interfaces, events, Twig func
 
 Everything a developer adds is a PHP class registered by attribute: block types, layouts, content types, sources, condition kinds, bindable properties, link targets, context resolvers and upgraders. Where one of these has settings that editors fill in, each setting is a typed property with a [field attribute](#field-types). Symfony Validator constraints sit on the same properties.
 
-- **Discovery.** Classes with these attributes are registered through Symfony autoconfiguration, so in an app they only need to be under a resource the app's `services.yaml` loads. A bundle registers them as services. Block types and layouts are registered as metadata, not as shared services, because they're hydrated per use.
+- **Discovery.** Classes with these attributes are registered through Symfony autoconfiguration, so in an app they only need to be under a resource the app's `services.yaml` loads. A bundle registers them as autoconfigured services too (`autoconfigure: true`), since the service tags autoconfiguration gives them, such as `setono_sylius_cms.block_type`, are internal. Block types and layouts are registered as metadata, not as shared services, because they're hydrated per use.
 - **Services.** Sources, condition kinds, bindable properties, link targets, context resolvers, upgraders and field type handlers are services and can take constructor dependencies.
 - **Parameters.** A source, condition kind or bindable property with parameters names a parameters class in its attribute (`params:`). That class's typed properties carry field attributes, and the plugin passes a hydrated instance to the service's method. Without `params:`, the method gets an instance of `Setono\SyliusCMSPlugin\Attribute\NoParams`.
 - **Codes are unique per kind.** Two block types with the same code fail the container build, and so on for every kind. Codes match `^[a-z][a-z0-9_]*$` and never change once content uses them. Projects should prefix theirs, such as `app_hero`.
 - **Labels** are translation keys, translated in the admin user's locale.
+- **Options are passed by name**, as the examples in this chapter pass them, such as `#[BlockType(code: 'app_hero', label: …)]` and `#[Text(label: …, maxLength: 80)]`. The order of the options of a class-level attribute or a field attribute isn't part of the contract, so a release can add one anywhere among them, as Symfony does with its constraints' options. Only `Allow`, `Style` and `Card` take arguments by position, in the order this chapter gives their signatures.
 
 Class-level attributes live in `Setono\SyliusCMSPlugin\Attribute`, field attributes in `Setono\SyliusCMSPlugin\Field`, and the interfaces below in the namespaces their headings name.
 
@@ -65,6 +66,8 @@ final class Hero
 - `Style(string $code, string $label, string $class)`: the code is stored in the block's `style`, and `$class` is added to the block's root element.
 
 A block type class has a public, typed property for each field, with a default value. The plugin creates it without calling a constructor with arguments, so it takes none.
+
+**The shipped block types** are classes in `Setono\SyliusCMSPlugin\Block`, which a project's block type names in `Allow()` and `parents`, and an upgrader in `#[AsUpgrader(of:)]`: `Accordion`, `AccordionItem`, `Banner`, `Button`, `Carousel`, `Column`, `Columns`, `Downloads`, `EmbedCode`, `Entries`, `FirstMatch`, `Group`, `Heading`, `Image`, `Link`, `LinkList`, `Products`, `RichText`, `Snippet`, `Spacer`, `Taxons` and `Video`. Each is the block type whose code is its name in snake case, such as `link_list` for `LinkList`, with the fields [Blocks](blocks.md#block-types) lists. Their class names are promised. Anything else on them, such as a constant, is internal.
 
 ### Block templates
 
@@ -120,6 +123,8 @@ final class Landing
 
 Layout fields are the class's typed properties, stored in the tree's `layout.fields` ([Layouts and presets](layouts-and-presets.md)).
 
+**The shipped layouts** are `Setono\SyliusCMSPlugin\Layout\Page\Standard`, `Layout\BlogPost\Article` and `Layout\BlogCategory\Standard`, each in a namespace named after its content type's model and named after its code. Like the shipped block types, their class names are promised, for `#[AsUpgrader(of:)]`, and anything else on them is internal.
+
 ### Layout templates
 
 A layout template extends `@SetonoSyliusCMSPlugin/layout/base.html.twig`. That template extends `@SyliusShop/layout.html.twig`, fills its `title` block with `cms_meta_title(entry)` and its `metatags` block with `cms_head_tags(entry)` ([URLs and SEO](urls-and-seo.md#head-tags), [Twig](#twig)), and renders the block `cms_content` inside `content`. A layout that overrides those blocks calls both. A layout template gets:
@@ -171,7 +176,7 @@ class StoreLocation extends Entry
 | `prefix` | `string\|null` | `null` | The URL prefix. `null` means the content type has no URL of its own, and `''` means its URLs sit at the root. Projects change it in config. |
 | `blocks` | `list<Allow>\|null` | `null` | What the top level of its tree may hold. `null` means it has no block tree. |
 | `cards` | `list<Card>` | `[]` | `Card(string $display, string $template)`. The displays are `grid`, `carousel`, `accordion`, or a project's own. |
-| `order` | `array<string, 'ASC'\|'DESC'>\|'position'` | `['createdAt' => 'DESC']` | The order sources list its entries in. `'position'` lets editors drag entries into order in the admin list. |
+| `order` | `array<string, 'ASC'\|'DESC'>\|'position'` | `['createdAt' => 'DESC']` | The order sources list its entries in. `'position'`, also written `ContentType::ORDER_BY_POSITION`, lets editors drag entries into order in the admin list. |
 | `categoryType` | `class-string\|null` | `null` | The category content type of its collection. The content type must then have one `Entries` field with `contentType` set to it and `indexed: true`. |
 | `descriptionField` | `string\|null` | `null` | The property the meta description falls back to. |
 
@@ -191,7 +196,7 @@ class StoreLocation extends Entry
   A translation subclass extends `Setono\SyliusCMSPlugin\Model\EntryTranslation`. A content type without one uses `EntryTranslation` itself.
 - **Fields.** Mapped properties with a field attribute. Shared fields sit on the entry subclass, and translatable fields on its translation subclass. The property holds the value as Doctrine maps it, such as a UUID string for a `Media` field. `cms_value()` hydrates it.
 - **Columns.** The plugin prefixes every column of a subclass, and of its translation subclass, with the content type's code and `_`, such as `blog_post_published_at`. It builds both discriminator maps from the registered content types.
-- **Extending a shipped content type.** Subclass its model, and its translation model if needed, and override them in the plugin's `resources` config, the way Sylius plugins let projects replace their models. The subclass keeps the shipped `#[ContentType]`: the plugin reads the attribute from the nearest class in the hierarchy that has one.
+- **Extending a shipped content type.** Subclass its model, and its translation model if needed, and override them in the plugin's `resources` config, the way Sylius plugins let projects replace their models ([Resources](#resources)). The subclass keeps the shipped `#[ContentType]`: the plugin reads the attribute from the nearest class in the hierarchy that has one.
 
   ```yaml
   setono_sylius_cms:
@@ -216,7 +221,90 @@ class StoreLocation extends Entry
 | `faq_item` | `FaqItem` | `FaqItemTranslation` | `setono_sylius_cms.faq_item` |
 | `faq_category` | `FaqCategory` | `EntryTranslation` | `setono_sylius_cms.faq_category` |
 
-Each model has an interface beside it, such as `PageInterface`. `page` and `snippet` can't be disabled.
+Each model has an interface beside it, such as `PageInterface`, whose `CONTENT_TYPE` constant holds its code, such as `PageInterface::CONTENT_TYPE` for `page`. `page` and `snippet` can't be disabled.
+
+## Resources
+
+The plugin's Doctrine models are Sylius resources, declared in its own config under `setono_sylius_cms.resources.<name>` and registered as `setono_sylius_cms.<name>`, as Sylius plugins declare theirs. Each resource's name and model interface are promised, and a project overrides its model there, as with any Sylius resource:
+
+```yaml
+setono_sylius_cms:
+    resources:
+        media_item:
+            classes:
+                model: App\Entity\CMS\MediaItem
+```
+
+- **The project's model** extends the shipped model, which implements the interface. The shipped models are Doctrine mapped superclasses, so the project maps its class as an entity on the shipped model's table, as Sylius has projects map an overridden model, and can add columns of its own. A content type's model is the exception: it's a subclass in `entry`'s single table ([Content types](#content-types)). Wherever the plugin creates, loads or relates a row, it goes through the resource's model, factory and repository, so the admin, the builder and the storefront get the project's class.
+- **The interface is the contract.** A project reads and changes a row through its interface's methods: the shipped model's properties are internal. Methods marked `@internal` are the plugin's bookkeeping, such as what an import keeps and what publishing records, and only its services call them.
+- **Repositories and factories** are set by the `repository` and `factory` keys every Sylius resource has, but the shipped repository and factory classes, and their interfaces, are internal, so a project that replaces one follows their changes. `entry` and the content types also have Sylius's `ResourceController`, for the admin's entry lists.
+- **Rows the plugin alone writes**, such as drafts, revisions and the usage index, promise their reads only: every method that changes them is `@internal`.
+
+The models are in `Setono\SyliusCMSPlugin\Model`, each named as its interface without `Interface`. Apart from the content types, which share `entry`'s table, each is mapped to the table `setono_sylius_cms__<name>`, and a translation to `setono_sylius_cms__<name>_translation`:
+
+| Name | Model interface | Holds |
+| --- | --- | --- |
+| `entry` | `EntryInterface` | The root of every content type, in one table ([ADR 0001](../adr/0001-block-trees-as-json-and-entries-as-single-table-inheritance.md)). Its model isn't overridden: a project extends a content type's model instead ([Content types](#content-types)). See [Entries](#entries). |
+| `page`, `snippet`, `blog_post`, `blog_category`, `faq_item`, `faq_category` | See [Shipped content types](#shipped-content-types). | |
+| `entry_channel` | `EntryChannelInterface` | One of an entry's channels, by code. |
+| `entry_audience_group` | `EntryAudienceGroupInterface` | One of the groups of an entry's audience, by customer group value. |
+| `homepage` | `HomepageInterface` | One channel a page is the homepage of ([URLs and SEO](urls-and-seo.md#homepage)). |
+| `placement` | `PlacementInterface` | A snippet's placement in a slot ([Slots](slots.md#placements)). |
+| `media_item` | `MediaItemInterface`, with the translation `MediaItemTranslationInterface` | A media item, with its alt text per locale. See [Media items](#media-items). |
+| `media_folder` | `MediaFolderInterface` | A folder of the media library. |
+| `editor_preset` | `EditorPresetInterface` | An editor preset ([Layouts and presets](layouts-and-presets.md#editor-presets)). |
+| `draft` | `DraftInterface` | An entry's draft ([Publishing](publishing.md#drafts)). Written by the plugin alone. |
+| `saved_change_set` | `SavedChangeSetInterface` | One save of an entry's working copy. Written by the plugin alone. |
+| `entry_presence` | `EntryPresenceInterface` | An admin user who has an entry open in the builder. Written by the plugin alone. |
+| `revision` | `RevisionInterface` | An entry's published content at one publish ([Publishing](publishing.md#revisions)). Written by the plugin alone. |
+| `scheduled_publish` | `ScheduledPublishInterface` | An entry's scheduled publish ([Publishing](publishing.md#scheduled-publishes)). Written by the plugin alone. |
+| `share_link` | `ShareLinkInterface` | A share link ([Publishing](publishing.md#share-links)). Its `getSample()` gives a `Setono\SyliusCMSPlugin\Preview\SampleObject`, with the context key `key` and the object's reference `ref`, or `null`. Written by the plugin alone. |
+| `old_slug` | `OldSlugInterface` | A slug an entry had in a locale ([URLs and SEO](urls-and-seo.md#old-slugs)). Written by the plugin alone. |
+| `entry_reference` | `EntryReferenceInterface` | A row of the (entry, field, UUID) reference table ([Collections](collections.md#categories)). Written by the plugin alone. |
+| `media_usage` | `MediaUsageInterface` | A row of the media usage index ([Media](media.md#usage-index)). Written by the plugin alone. |
+| `bestseller_score` | `BestsellerScoreInterface` | A product's bestseller score in a channel ([Sources](sources.md#bestsellers)). Written by the plugin alone. |
+| `import` | `ImportInterface` | An import started in the admin ([Transfer](transfer.md#who-runs-it)). Its `getState()` gives a `Setono\SyliusCMSPlugin\Transfer\Import\ImportState` case: `Checking`, `Checked`, `Importing`, `Finished`, `Abandoned` or `Failed`. Written by the plugin alone. |
+
+### Entries
+
+`EntryInterface` extends Sylius's `ResourceInterface` and `TranslatableInterface`. Its promised methods:
+
+| Methods | Meaning |
+| --- | --- |
+| `getId(): ?int`, `getUuid(): string` | The UUID is its identity everywhere ([ADR 0002](../adr/0002-references-by-code-and-uuid.md)). |
+| `getCreatedAt()`, `getChangedAt()`, `getLastPublishedAt(): ?DateTimeImmutable`, `isPublished(): bool` | In UTC. `changedAt` is when its published content or an on-save setting last changed. |
+| `getLastEditedAt()`, `getLastEditedBy(): ?string` | When it was last saved, and the admin user's name, or `null`, as the admin shows "Last edited". |
+| `isEnabled()`, `setEnabled(bool)` | On-save settings ([Publishing](publishing.md#what-takes-effect-on-save)). |
+| `getDateWindow(): DateWindow`, `setDateWindow(DateWindow)` | |
+| `getChannelCodes(): list<string>`, `getChannels()`, `hasChannel()`, `addChannel()`, `removeChannel()` | Its channels, as codes or as its `entry_channel` rows. |
+| `getAudience(): Audience`, `setAudienceMode(AudienceMode)`, `getAudienceGroups()`, `hasAudienceGroup()`, `addAudienceGroup()`, `removeAudienceGroup()` | Its audience ([Targeting](targeting.md#an-entrys-audience)), and the `entry_audience_group` rows of the groups its mode applies to. |
+| `getPosition(): ?int`, `setPosition(?int)` | Its place among its content type's entries, for one ordered by position. |
+| `isNoindex(): bool`, `setNoindex(bool)` | "Hide from search engines" ([URLs and SEO](urls-and-seo.md#seo-fields)). |
+| `getTitle()`, `setTitle()`, `getSlug()`, `setSlug()` | In the current locale. |
+
+`getTranslation()` gives an `EntryTranslationInterface`, with `getTitle()`, `getSlug()`, `getMetaTitle()`, `getMetaDescription()` and `isShown()` (the translation isn't held back) and their setters. A content type's interface adds its own fields' methods, such as `BlogPostInterface::getPublishedAt()`.
+
+`Setono\SyliusCMSPlugin\Targeting\DateWindow` has `from` and `until` (`?DateTimeImmutable`, in UTC, to the second: "Show from" inclusive and "Show until" exclusive), its constructor `new DateWindow(?DateTimeImmutable $from = null, ?DateTimeImmutable $until = null)`, which throws an `InvalidArgumentException` when `until` doesn't come after `from`, and `contains(DateTimeImmutable $at): bool`. `Audience`, in the same namespace, has `mode`, an `AudienceMode` case (`Everyone`, `Only` or `Except`), `groups` (sorted customer group values: codes, `@guest` and `@no_group`), its constructor `new Audience(AudienceMode $mode, iterable $groups = [])`, and `allows(string $customerGroup): bool`.
+
+The bookkeeping methods are internal: `setUuid()` and `setCreatedAt()`, which an import uses, `setChangedAt()`, `setLastEdited()`, `publish()`, which only records a publish, as a project publishes through `EntryPublisherInterface` ([Writing content](#writing-content)), the block tree as it's stored (`getBlockTree()`, `setBlockTree()`, `getBlockTreeJson()`) and the translation state (`EntryTranslationInterface::getTranslated()` and `setTranslated()`). A project reads a translation's state through [`TranslationStateInterface`](#translation-state).
+
+### Media items
+
+`MediaItemInterface` extends Sylius's `ResourceInterface` and `TranslatableInterface`. Its promised methods:
+
+| Methods | Meaning |
+| --- | --- |
+| `getId(): ?int`, `getUuid(): string` | Content refers to it by UUID. |
+| `getKind(): MediaKind` | `Setono\SyliusCMSPlugin\Media\MediaKind`: `Image`, `Video` or `Document`. |
+| `getName()`, `setName(string)`, `getFolder()`, `setFolder(?MediaFolderInterface)` | Its name in the library, and its folder, or `null` for Unsorted. |
+| `getOriginalFilename()`, `getPath()`, `getMimeType()`, `getSize(): int`, `getWidth(): ?int`, `getHeight(): ?int`, `getChecksum()` | Read from its current file: the uploaded name, its path in the plugin's storage, its MIME type, its size in bytes, its dimensions in pixels and its SHA-256. |
+| `getCredit()`, `setCredit(?string)` | |
+| `getAltText(string $localeCode): ?string`, `setAltText(string $localeCode, ?string $altText)`, `getAltTexts(): array<string, string>` | The alt text in exactly that locale, with no fallback, and every alt text by locale. |
+| `getFocalPoint(): FocalPoint`, `setFocalPoint(FocalPoint)` | See [Images](#images). |
+| `getPoster()`, `setPoster(?MediaItemInterface)` | A video's poster, an image media item. |
+| `getCreatedAt()`, `getChangedAt()` | In UTC. `changedAt` is when its metadata, focal point or file was last saved. |
+
+Its translations are `MediaItemTranslationInterface`, with `getAltText()` and `setAltText()`. The bookkeeping methods are internal: `setUuid()`, which an import uses, the setters of what's read from its file (`setKind()`, `setOriginalFilename()`, `setPath()`, `setMimeType()`, `setSize()`, `setDimensions()` and `setChecksum()`), which uploading, through `MediaUploaderInterface` ([Writing content](#writing-content)), and [replacing a file](media.md#replacing-a-file) set, and `setChangedAt()`.
 
 ## Field types
 
@@ -256,7 +344,7 @@ Every field attribute extends `Setono\SyliusCMSPlugin\Field\Field`, which has th
 | `Code` | `code` | no | | `?string` | |
 
 - **List fields.** `sources: true` offers every source of the right kind, a list offers only those codes, and `false` allows only hand-picking. `limit` is the default number of items shown when a source fills the list. A source's own parameter fields are always hand-picked.
-- **Dynamic choices.** A `Choice` field whose choices come from the store, such as the association types of the Associations source, names a service implementing `Setono\SyliusCMSPlugin\Field\ChoicesProviderInterface`, whose `getChoices(string $localeCode): array` returns value to label. It's used instead of `choices`. A value the provider no longer gives doesn't fit the field, so publish refuses it, even the code of a channel, locale or customer group the store no longer has. Only a condition, a block's visibility condition or a placement's page scope, keeps one of those, and the admin flags it ([Targeting](targeting.md#deleted-records-in-conditions)).
+- **Dynamic choices.** A `Choice` field whose choices come from the store, such as the association types of the Associations source, names a service implementing `Setono\SyliusCMSPlugin\Field\ChoicesProviderInterface`, whose `getChoices(string $localeCode): array` returns value to label. It's used instead of `choices`. A value the provider no longer gives doesn't fit the field, so publish refuses it, even the code of a channel, locale or customer group the store no longer has. Only a condition, a block's visibility condition or a placement's page scope, keeps one of those, and the admin flags it ([Targeting](targeting.md#deleted-records-in-conditions)). The shipped providers' class names are promised, so a project's field can name one, all in `Setono\SyliusCMSPlugin`: `Targeting\ChannelChoicesProvider`, `Targeting\LocaleChoicesProvider` and `Targeting\CustomerGroupChoicesProvider` (the store's channels, locales and customer groups, the ones a condition keeps once deleted), `Source\Product\ProductAssociationTypeChoicesProvider` (association types), `Binding\Product\ProductAttributeChoicesProvider` (product attributes), `Source\Entry\CollectionChoicesProvider` (the collections, by their entries' content type code) and `Collection\CardDisplayChoicesProvider` (the card displays). Their constructors are internal.
 - **`ItemList`** (`Setono\SyliusCMSPlugin\Value\ItemList`) is iterable and countable over the items that show, resolved lazily on first read. `adapter()` returns the Pagerfanta adapter, and `pager(int $page)` returns a `Pagerfanta` for the paginated Entries block.
 - **`contentType`** on `Entry` and `Entries` names a content type by its model, or by a class or interface its model extends, so it still names a shipped content type whose model a project overrides, such as `BlogCategory::class`. The builder's picker searches only that content type's entries, and a picked entry of another content type isn't shown.
 - **`Entries(indexed: true)`** writes the field's UUIDs to the (entry, field, UUID) reference table on publish ([Collections](collections.md#categories)). Only a content type's own shared field is indexed: `indexed: true` on a block type's, a layout's or a translatable field, or among a source's parameters, fails the container build, since the table holds a UUID by its entry and field.
@@ -830,6 +918,17 @@ Events are classes in `Setono\SyliusCMSPlugin\Event`, dispatched synchronously o
 
 Every event that changes shopper output implements `StorefrontChangedInterface`, whose `getAffectedUuids(): ?array` lists the UUIDs it touches, so cache invalidation can listen once. `null` means the change can't be narrowed to records, as with `BestsellersComputed`. An empty list means it touched none, such as an import that changed nothing. Nothing in v2.0 listens to them for caching ([ADR 0021](../adr/0021-storefront-output-renders-on-every-request-in-v2-0.md)).
 
+## Messenger messages
+
+The plugin sends four messages on Sylius's event bus, routed to Sylius's `main` transport, so the shop needs a running worker. Their class names are promised, so a project routes one to another transport in its own `framework.messenger.routing`, which replaces the plugin's route for it. Their constructors and properties are internal.
+
+| Message | Sent |
+| --- | --- |
+| `Setono\SyliusCMSPlugin\Publishing\ScheduledPublishDue` | Delayed until a scheduled publish's time, to run it ([Publishing](publishing.md#scheduled-publishes)). |
+| `Setono\SyliusCMSPlugin\Media\DeleteReplacedFile` | Delayed by `media.grace_period` after a media item's file is replaced, to delete the old file and its variants ([Media](media.md#replacing-a-file)). |
+| `Setono\SyliusCMSPlugin\Transfer\Import\RunImport` | When an import's zip is uploaded in the admin, to run its dry run, and when an admin user confirms it, to import it ([Transfer](transfer.md#who-runs-it)). |
+| `Setono\SyliusCMSPlugin\Transfer\Import\AbandonImport` | Delayed after an import's zip is uploaded, to abandon the import if no one confirmed it by then. |
+
 ## Twig
 
 | Function | Returns | Does |
@@ -852,11 +951,70 @@ Every event that changes shopper output implements `StorefrontChangedInterface`,
 
 **Templates** are overridden the Symfony way, under `templates/bundles/SetonoSyliusCMSPlugin/`, or in a Sylius theme. There's no template suggestion chain. The shipped templates are at:
 
-- `@SetonoSyliusCMSPlugin/block/<block type code>.html.twig`
+- `@SetonoSyliusCMSPlugin/block/<block type code>.html.twig`, and `@SetonoSyliusCMSPlugin/block/_pagination.html.twig`, which prints a paginated Entries block's links
 - `@SetonoSyliusCMSPlugin/layout/base.html.twig` and `@SetonoSyliusCMSPlugin/layout/<content type code>/<layout code>.html.twig`
 - `@SetonoSyliusCMSPlugin/card/<content type code>/<display>.html.twig`
 
-A card template gets `entry` and `display`.
+A card template gets `entry` and `display`. The other shipped templates, such as the admin's, the preview's and the parts the block templates include, are internal: a project that overrides one follows its changes.
+
+## Admin
+
+The admin is built from Sylius's grids, template events and menus, which a project customizes the Sylius way: in its own `sylius_grid` and `sylius_ui` config, and in menu listeners. The names below are promised.
+
+**Grids.** The entry lists ([Admin](admin.md#entry-lists)) are grids of the `entry` resource. Their fields are positioned 10 apart, so a project's own column can go between two.
+
+| Grid | Lists | Fields (position) | Filters |
+| --- | --- | --- | --- |
+| `setono_sylius_cms_admin_entry` | A content type's entries | `title` (10), `status` (30), `translations` (40), `lastEdited` (50), `problems` (60) | `search`, `status`, `channel`, `translation` |
+| `setono_sylius_cms_admin_entry_all` | All entries | Those of `setono_sylius_cms_admin_entry`, which it extends, and `type` (20) | Those of `setono_sylius_cms_admin_entry` |
+| `setono_sylius_cms_admin_entry_collection` | A collection with categories: its entries and its categories | Those of `setono_sylius_cms_admin_entry`, which it extends, and `type` (20) | Those of `setono_sylius_cms_admin_entry` |
+
+Each has the main action `create`, which opens the create dialog, and the item action `delete`. The `status`, `channel` and `translation` filters are of the filter types `setono_sylius_cms_entry_status`, `setono_sylius_cms_entry_channel` and `setono_sylius_cms_entry_translation`.
+
+**Template events.** Each block is listed with its priority:
+
+| Event | Blocks | What they are |
+| --- | --- | --- |
+| `setono_sylius_cms.admin.entry.show.header_actions` | `open_in_builder` (20), `share_draft` (10) | The buttons of the entry overview page's header ([Admin](admin.md#entry-overview-page)). |
+| `setono_sylius_cms.admin.entry.show.sections` | `publishing` (100), `problems` (90), `placements` (80), `where_it_shows` (70), `revisions` (60), `share_links` (50), `urls` (40), `used_in` (30), `translations` (20) | The entry overview page's sections. |
+| `setono_sylius_cms.admin.overview.panels` | `needs_attention` (40), `coming_up` (30), `translations` (20), `drafts_in_progress` (10) | The Overview's panels ([Admin](admin.md#overview)). |
+| `sylius.admin.layout.stylesheets` | `setono_sylius_cms_menu` (5) | The stylesheet of the Content item's badge, on Sylius's own event. |
+
+A block of the entry overview page gets `entry`, the entry, and `row`, its row in the lists, which `cms_admin_*` functions take. An Overview panel gets nothing, and reads what it shows through `cms_admin_*` functions. A block that has nothing to show renders nothing.
+
+**Slot blocks.** On Sylius 1.14, each slot tied to a template event adds the block `setono_sylius_cms.slot.<identifier>` to it, at the slot's priority ([Slots](slots.md#slots)), such as `setono_sylius_cms.slot.product.after_price`. A project switches a stock slot off by disabling that block in its `sylius_ui` config (`enabled: false`), since `disabled` has no key for slots.
+
+**Menus.** The plugin adds the item `setono_sylius_cms` to Sylius's admin menu (`sylius.menu.admin.main`), with the child `content`, which opens the hub. The hub's side menu is built with Sylius's `MenuBuilderEvent`, dispatched as `setono_sylius_cms.menu.admin.hub`, so a project adds its own items in a listener, as it extends Sylius's admin menu. Its items are `overview`, `entries` (with `all`, `page`, `snippet` and one per collection, named by its entries' content type code, such as `blog_post`) and `library` (with `media`, `presets` and `transfer`).
+
+**Twig functions.** The admin's templates read what they show through `cms_admin_*` functions, which a project's own blocks on these events can call too. Each function's name, arguments and return type are promised. The members of the admin's own view objects they return, the classes in `Setono\SyliusCMSPlugin\Admin` and those of `Registry\ContentTypeMetadata`, `Collection\CollectionMetadata`, `Problem\Problem` and `Tree\SnippetUse`, are internal: a project hands them on to the functions that take them, or to its own copy of a shipped template.
+
+| Function | Returns |
+| --- | --- |
+| `cms_admin_entry_row(entry)` | `Admin\EntryRow`: the entry's row in the lists. |
+| `cms_admin_translation_chips(row)` | `list<Admin\TranslationChip>`: a row's translations, as the lists show them. |
+| `cms_admin_where_it_shows(row)` | `Admin\WhereItShowsGrid`: where the entry shows, per channel and locale. |
+| `cms_admin_entry_urls(entry)` | `list<Admin\EntryUrl>` |
+| `cms_admin_channel_homepages(entry)` | `list<Admin\ChannelHomepage>` |
+| `cms_admin_entry_problems(entry)` | `list<Problem\Problem>`: its problems ([Admin](admin.md#problems)). |
+| `cms_admin_entry_revisions(entry)` | `list<RevisionInterface>`, newest first. |
+| `cms_admin_entry_share_links(entry)` | `list<Admin\EntryShareLink>`, newest first. |
+| `cms_admin_share_link_targets(entry)` | `list<Admin\ShareLinkTarget>`: what a new share link can show. |
+| `cms_admin_entry_placements(entry)` | `?Admin\EntryPlacementsSection`: a snippet's placements, or `null` for an entry that isn't a snippet. |
+| `cms_admin_entry_used_in(entry)` | `list<Tree\SnippetUse>\|null`: the entries whose trees show the snippet, or `null` for an entry that isn't a snippet. |
+| `cms_admin_page_scope_editor(localeCode)` | `array<string, mixed>`: the page scope editor's config, for its script. |
+| `cms_admin_content_type(code)` | `Registry\ContentTypeMetadata` |
+| `cms_admin_content_types()` | `list<Registry\ContentTypeMetadata>`: every content type that isn't switched off. |
+| `cms_admin_content_type_plural(contentType)` | `string`: the plural that names its list, such as "Posts", given a `ContentTypeMetadata`. |
+| `cms_admin_collection(contentType)` | `?Collection\CollectionMetadata`: the collection with categories whose entries or categories are of the content type, by code, or `null`. |
+| `cms_admin_collection_name(collection)` | `string`: the collection's name, such as "Blog". |
+| `cms_admin_customer_group_names()` | `array<string, string>`: the store's customer groups' names, by code. |
+| `cms_admin_needs_attention()` | `Admin\NeedsAttentionGroups`: the Overview's Needs attention. |
+| `cms_admin_missing_alt_text()` | `int`: how many images miss alt text in one or more of the store's locales. |
+| `cms_admin_preset_problems()` | `list<Admin\ProblemGroup>`: the presets' problems, by kind. |
+| `cms_admin_coming_up()` | `list<Admin\ComingUpEvent>`: the Overview's Coming up. |
+| `cms_admin_translation_completeness()` | `list<Admin\ChannelCompleteness>`: the Overview's Translations. |
+| `cms_admin_drafts_in_progress()` | `list<EntryInterface>`: the entries with unpublished changes and those never published, the last edited first. |
+| `cms_admin_time_zone()` | `string`: the time zone the admin shows and takes times in, such as `Europe/Copenhagen`. |
 
 ## Routes
 
@@ -895,7 +1053,7 @@ The `_locale` requirement is the one `sylius_shop` uses. The admin prefix is Syl
 | `setono_sylius_cms_admin_preset_index` | GET | `/{admin}/cms/presets` | [Admin](admin.md#presets) |
 | `setono_sylius_cms_admin_transfer` | GET | `/{admin}/cms/transfer` | [Admin](admin.md#transfer) |
 
-`{uuid}` matches a UUID, and `{contentType}` a content type code. The builder's JSON endpoints, under `/{admin}/cms/api`, are internal: their paths, names and bodies can change in any release ([Builder](builder.md#json-endpoints)). The homepage keeps Sylius's `sylius_shop_homepage` route ([URLs and SEO](urls-and-seo.md#homepage)).
+`{uuid}` matches a UUID, and `{contentType}` a content type code. Routes not in this table are internal, such as the admin's form actions and the snippet preview's page: their paths and names can change in any release. So are the builder's JSON endpoints, under `/{admin}/cms/api`, and their bodies ([Builder](builder.md#json-endpoints)). The homepage keeps Sylius's `sylius_shop_homepage` route ([URLs and SEO](urls-and-seo.md#homepage)).
 
 ## Configuration
 
@@ -968,7 +1126,7 @@ setono_sylius_cms:
     bestsellers:
         window: 'P30D'       # ISO 8601 duration the default calculator counts completed orders over
 
-    resources:               # the shipped Sylius resources, registered as setono_sylius_cms.<name>
+    resources:               # the shipped Sylius resources, registered as setono_sylius_cms.<name> (Resources)
         page:
             options: ~
             classes:
@@ -985,7 +1143,10 @@ setono_sylius_cms:
                     controller: Sylius\Bundle\ResourceBundle\Controller\ResourceController
                     repository: ~
                     factory: Sylius\Resource\Factory\Factory
-        # The other shipped content types are added here as they're built, in the same shape
+        # The other content types, snippet, blog_post, blog_category, faq_item and faq_category, in the same shape.
+        # media_item in the same shape without a controller. entry and every other resource in Resources without a
+        # translation, and only entry with a controller. Their repositories and factories default to the plugin's own,
+        # which are internal
 ```
 
 A project caps a stock slot by setting `slots.<id>.cap`, moves a shipped content type's URLs with `content_types.<code>.prefix`, and changes its default layout with `content_types.<code>.default_layout`. A disabled layout is hidden from editors, and its entries render with the default layout, as for a [removed layout](layouts-and-presets.md#a-removed-layout). The default layout can't be disabled.

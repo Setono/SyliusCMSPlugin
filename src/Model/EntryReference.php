@@ -27,6 +27,9 @@ class EntryReference implements EntryReferenceInterface
         return $this->entry;
     }
 
+    /**
+     * @internal
+     */
     public function setEntry(EntryInterface $entry): void
     {
         $this->entry = $entry;
@@ -37,6 +40,9 @@ class EntryReference implements EntryReferenceInterface
         return $this->field;
     }
 
+    /**
+     * @internal
+     */
     public function setField(string $field): void
     {
         $this->field = $field;
@@ -47,6 +53,9 @@ class EntryReference implements EntryReferenceInterface
         return $this->uuid;
     }
 
+    /**
+     * @internal
+     */
     public function setUuid(string $uuid): void
     {
         $this->uuid = strtolower($uuid);

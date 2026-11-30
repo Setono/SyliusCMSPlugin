@@ -12,6 +12,8 @@ use Sylius\Resource\Model\ResourceInterface;
  * admin account. Its random token alone decides what's shown, and Shown to and Date are fixed when it's created, and for
  * a snippet the placement whose host page shows it and the sample object.
  * Revoking it deletes it. See "Share links" in docs/spec/publishing.md
+ *
+ * The plugin alone writes it, so the methods that change it are @internal. See "Resources" in docs/spec/extending.md
  */
 interface ShareLinkInterface extends ResourceInterface
 {
@@ -19,6 +21,9 @@ interface ShareLinkInterface extends ResourceInterface
 
     public function getEntry(): EntryInterface;
 
+    /**
+     * @internal
+     */
     public function setEntry(EntryInterface $entry): void;
 
     /**
@@ -26,14 +31,23 @@ interface ShareLinkInterface extends ResourceInterface
      */
     public function getToken(): string;
 
+    /**
+     * @internal
+     */
     public function setToken(string $token): void;
 
     public function getChannelCode(): string;
 
+    /**
+     * @internal
+     */
     public function setChannelCode(string $channelCode): void;
 
     public function getLocaleCode(): string;
 
+    /**
+     * @internal
+     */
     public function setLocaleCode(string $localeCode): void;
 
     /**
@@ -41,6 +55,9 @@ interface ShareLinkInterface extends ResourceInterface
      */
     public function getShownTo(): string;
 
+    /**
+     * @internal
+     */
     public function setShownTo(string $shownTo): void;
 
     /**
@@ -48,6 +65,9 @@ interface ShareLinkInterface extends ResourceInterface
      */
     public function getDate(): ?\DateTimeImmutable;
 
+    /**
+     * @internal
+     */
     public function setDate(?\DateTimeImmutable $date): void;
 
     /**
@@ -55,6 +75,9 @@ interface ShareLinkInterface extends ResourceInterface
      */
     public function getCreatedAt(): \DateTimeImmutable;
 
+    /**
+     * @internal
+     */
     public function setCreatedAt(\DateTimeImmutable $createdAt): void;
 
     /**
@@ -62,6 +85,9 @@ interface ShareLinkInterface extends ResourceInterface
      */
     public function getCreatedBy(): ?string;
 
+    /**
+     * @internal
+     */
     public function setCreatedBy(?string $createdBy): void;
 
     /**
@@ -70,6 +96,9 @@ interface ShareLinkInterface extends ResourceInterface
      */
     public function getPlacement(): ?PlacementInterface;
 
+    /**
+     * @internal
+     */
     public function setPlacement(?PlacementInterface $placement): void;
 
     /**
@@ -77,5 +106,8 @@ interface ShareLinkInterface extends ResourceInterface
      */
     public function getSample(): ?SampleObject;
 
+    /**
+     * @internal
+     */
     public function setSample(?SampleObject $sample): void;
 }

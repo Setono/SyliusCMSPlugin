@@ -45,6 +45,9 @@ class EntryPresence implements EntryPresenceInterface
         return $this->seenAt;
     }
 
+    /**
+     * @internal
+     */
     public function see(string $name, \DateTimeImmutable $seenAt): void
     {
         $this->name = $name;

@@ -11,6 +11,9 @@ use Sylius\Resource\Model\ResourceInterface;
  * has after it, which the builder then carries, so the server can tell what colleagues saved since the builder last
  * loaded and merge onto it. See "Saving" in docs/spec/publishing.md. Old ones are deleted as later saves
  * come in
+ *
+ * The plugin alone writes it, so the methods that change it are @internal, and so is its change set as it's stored.
+ * See "Resources" in docs/spec/extending.md
  */
 interface SavedChangeSetInterface extends ResourceInterface
 {
@@ -25,6 +28,8 @@ interface SavedChangeSetInterface extends ResourceInterface
 
     /**
      * The change set as canonical JSON
+     *
+     * @internal
      */
     public function getChanges(): string;
 

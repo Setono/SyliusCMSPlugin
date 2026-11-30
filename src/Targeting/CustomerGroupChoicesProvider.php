@@ -14,6 +14,9 @@ use Symfony\Contracts\Translation\TranslatorInterface;
  * What a customer group condition picks from: guests and customers signed in without a group, then the store's
  * customer groups, by code, with their names. The groups are read once per request.
  * See "Reserved customer group values" in docs/spec/content-model.md
+ *
+ * Its class name is promised, so a project's Choice field can name it in choicesProvider. Its constructor is internal.
+ * See "Dynamic choices" in docs/spec/extending.md
  */
 final class CustomerGroupChoicesProvider implements RecordChoicesProviderInterface, ResetInterface
 {
@@ -21,6 +24,8 @@ final class CustomerGroupChoicesProvider implements RecordChoicesProviderInterfa
     private ?array $groups = null;
 
     /**
+     * @internal
+     *
      * @param RepositoryInterface<CustomerGroupInterface> $customerGroupRepository
      */
     public function __construct(

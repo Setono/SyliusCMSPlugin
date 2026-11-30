@@ -15,6 +15,10 @@ use Sylius\Resource\Model\TranslatableInterface;
 /**
  * A single piece of content of one content type. See "Entries" in docs/spec/content-model.md
  *
+ * Its methods marked @internal are the plugin's bookkeeping, which only its services call: the UUID and the time it was
+ * created that an import keeps, when it last changed, was edited and was published, and the block tree as it's stored.
+ * See "Entries" under "Resources" in docs/spec/extending.md
+ *
  * @method EntryTranslationInterface getTranslation(?string $locale = null)
  * @method Collection<string, EntryTranslationInterface> getTranslations() indexed by locale
  */
@@ -29,6 +33,8 @@ interface EntryInterface extends ResourceInterface, TranslatableInterface
 
     /**
      * For an entry an import creates, which keeps the UUID it has in the export (docs/spec/transfer.md)
+     *
+     * @internal
      */
     public function setUuid(string $uuid): void;
 
@@ -39,6 +45,8 @@ interface EntryInterface extends ResourceInterface, TranslatableInterface
 
     /**
      * For an entry an import creates, which keeps the time it was created in the export (docs/spec/transfer.md)
+     *
+     * @internal
      */
     public function setCreatedAt(\DateTimeImmutable $createdAt): void;
 
@@ -49,6 +57,8 @@ interface EntryInterface extends ResourceInterface, TranslatableInterface
 
     /**
      * Saving an on-save setting bumps it, as publishing does
+     *
+     * @internal
      */
     public function setChangedAt(\DateTimeImmutable $changedAt): void;
 
@@ -64,6 +74,9 @@ interface EntryInterface extends ResourceInterface, TranslatableInterface
      */
     public function getLastEditedBy(): ?string;
 
+    /**
+     * @internal
+     */
     public function setLastEdited(\DateTimeImmutable $at, ?string $by): void;
 
     /**
@@ -136,19 +149,28 @@ interface EntryInterface extends ResourceInterface, TranslatableInterface
     /**
      * Marks the entry published at $at. Until drafts arrive, saves write straight to the rows,
      * so publishing only records that the rows are now live
+     *
+     * @internal
      */
     public function publish(\DateTimeImmutable $at): void;
 
     /**
      * One block tree for all translations, as it's stored, without upgrading it. Read the rows' tree through
      * StoredDataUpgraderInterface::readBlockTree(), or the working copy's through WorkingCopyProviderInterface
+     *
+     * @internal
      */
     public function getBlockTree(): StoredTree;
 
+    /**
+     * @internal
+     */
     public function setBlockTree(StoredTree $tree): void;
 
     /**
      * The block tree as it's stored: canonical JSON
+     *
+     * @internal
      */
     public function getBlockTreeJson(): string;
 

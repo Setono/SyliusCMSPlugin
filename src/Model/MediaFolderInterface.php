@@ -18,6 +18,8 @@ interface MediaFolderInterface extends ResourceInterface
 
     /**
      * For a folder an import creates, which keeps the UUID it has in the export (docs/spec/transfer.md)
+     *
+     * @internal
      */
     public function setUuid(string $uuid): void;
 
