@@ -13,6 +13,8 @@
             <argument type="service" id="Setono\SyliusCMSPlugin\Registry\ContentTypeRegistryInterface"/>
         </service>
         <service id="Setono\SyliusCMSPlugin\Query\VisibleEntriesQueryInterface" alias="Setono\SyliusCMSPlugin\Query\VisibleEntriesQuery"/>
+        <!-- Why entries aren't visible, for the profiler panel. A project decorating or replacing the visible entries query doesn't implement it -->
+        <service id="Setono\SyliusCMSPlugin\Query\NotVisibleReasonsInterface" alias="Setono\SyliusCMSPlugin\Query\VisibleEntriesQuery"/>
 
         <service id="Setono\SyliusCMSPlugin\Query\VisibleProductsQuery" class="Setono\SyliusCMSPlugin\Query\VisibleProductsQuery">
             <argument type="service" id="doctrine"/>

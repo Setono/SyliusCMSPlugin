@@ -406,6 +406,8 @@ interface VisibleTaxonsQueryInterface
 }
 ```
 
+Each is aliased by its interface, and `createQueryBuilder()` is all a project implements to decorate or replace one, such as to leave out entries of its own choosing. The shop then reads visibility through the project's query: entries at their URLs and as homepages, snippets in slots, links and the shipped sources. The profiler panel's reasons why a snippet isn't visible come from the plugin's own rules ([Rendering](rendering.md#profiler-panel)).
+
 ## Condition kinds
 
 ```php
