@@ -15,6 +15,9 @@ use Setono\SyliusCMSPlugin\Rendering\RenderContext;
 use Setono\SyliusCMSPlugin\Value\RichText;
 use Twig\Extension\RuntimeExtensionInterface;
 
+/**
+ * @internal
+ */
 final readonly class CMSRuntime implements RuntimeExtensionInterface
 {
     /**

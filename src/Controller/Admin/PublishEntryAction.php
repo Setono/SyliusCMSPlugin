@@ -15,6 +15,8 @@ use Symfony\Component\HttpFoundation\Request;
  * The overview page's Publish, which publishes now, as the builder's Publish does. A publish that validation refuses
  * says how many errors need fixing, and one that a BeforeEntryPublish listener vetoes says the listener's message.
  * See "Entry overview page" in docs/spec/admin.md
+ *
+ * @internal
  */
 final readonly class PublishEntryAction
 {

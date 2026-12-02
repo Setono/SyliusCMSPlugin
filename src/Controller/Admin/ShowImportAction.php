@@ -17,6 +17,8 @@ use Twig\Environment;
  * the overwrite checkbox, the option to publish everything imported, Import and Cancel. Once it's finished, it shows the
  * result: the imported entries, linked to review and publish them, or why it refused. See "Transfer" in
  * docs/spec/admin.md
+ *
+ * @internal
  */
 final readonly class ShowImportAction
 {

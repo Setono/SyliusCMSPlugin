@@ -27,6 +27,8 @@ use Symfony\Contracts\Translation\TranslatorInterface;
  * history that nobody edits, so they're left out: one restored brings its content into the draft, which is checked.
  * Editor presets aren't linted: the Presets screen and the Presets tab flag their invalid blocks, and Needs attention
  * lists their problems. See "Console commands" in docs/spec/extending.md
+ *
+ * @internal
  */
 #[AsCommand(name: 'setono:cms:lint', description: 'Reports stored CMS values that don\'t fit their field type, blocks of unknown types and broken references')]
 final class LintCommand extends Command

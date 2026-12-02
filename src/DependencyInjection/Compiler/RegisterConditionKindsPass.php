@@ -21,6 +21,8 @@ use Symfony\Component\DependencyInjection\Reference;
  * ConditionKindInterface, that reads the time without implementing TimeDependentConditionKindInterface, or that needs
  * a context key the config doesn't declare.
  * See "Condition kinds" in docs/spec/extending.md
+ *
+ * @internal
  */
 final class RegisterConditionKindsPass implements CompilerPassInterface
 {

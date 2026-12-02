@@ -6,6 +6,8 @@ namespace Setono\SyliusCMSPlugin\Builder\ChangeSet;
 
 /**
  * The editor and a colleague both changed the same field in the same locale
+ *
+ * @internal
  */
 final readonly class ValueClash implements Clash
 {

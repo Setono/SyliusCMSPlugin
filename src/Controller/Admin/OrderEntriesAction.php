@@ -19,6 +19,8 @@ use Symfony\Component\Security\Csrf\CsrfTokenManagerInterface;
  * What the list of a content type ordered by position posts when editors drag its entries into a new order: their
  * UUIDs, as `entries`, in their new order, and the list's CSRF token. It takes effect at once, and answers with no
  * content, or with why it refused. admin/entry-order.js posts it. See "Entry lists" in docs/spec/admin.md
+ *
+ * @internal
  */
 final readonly class OrderEntriesAction
 {

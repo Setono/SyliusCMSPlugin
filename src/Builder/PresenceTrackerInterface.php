@@ -10,6 +10,8 @@ use Symfony\Component\Security\Core\User\UserInterface;
 /**
  * Who has an entry open in the builder. The builder says so every few seconds, and someone it stops hearing from is
  * dropped. See "Saving" in docs/spec/publishing.md and "Top bar" in docs/spec/builder.md
+ *
+ * @internal
  */
 interface PresenceTrackerInterface
 {

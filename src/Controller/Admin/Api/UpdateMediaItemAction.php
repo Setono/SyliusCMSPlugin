@@ -18,6 +18,8 @@ use Symfony\Component\HttpFoundation\Request;
  * Unsorted, which is Move), `credit`, `altTexts` (the locales that change, an empty or null alt text removing one),
  * `focalPoint` (`{x, y}` from 0 to 1) and `poster` (an image media item's UUID, or null). Answers with the media item.
  * See "Metadata" and "Changes take effect on save" in docs/spec/media.md
+ *
+ * @internal
  */
 final readonly class UpdateMediaItemAction
 {

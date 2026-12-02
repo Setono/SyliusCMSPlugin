@@ -11,6 +11,8 @@ use Setono\SyliusCMSPlugin\Model\ScheduledPublishInterface;
  * The entry states the admin and the builder show. See "Entry states" in docs/spec/publishing.md. An entry's state is
  * the state of its draft, of(), and, when it has a scheduled publish, the state of that, ofScheduledPublish(). The admin's
  * status labels of these states have their value as their code
+ *
+ * @internal
  */
 enum EntryStatus: string
 {

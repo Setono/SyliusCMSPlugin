@@ -30,6 +30,8 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
  * its homepage. A snippet's token also carries one of its placements, `placement`, or none, and a sample object, by its
  * ref in `sample`, or the one the preview starts with when that's null or the shopper can't see it, and its URL is the
  * host page's, or a plain shop page's. See "Preview mode" and "Snippet preview" in docs/spec/builder.md
+ *
+ * @internal
  */
 final readonly class PreviewTokenAction
 {

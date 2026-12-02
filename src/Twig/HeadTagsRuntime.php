@@ -21,6 +21,8 @@ use Twig\Extension\RuntimeExtensionInterface;
  * metatags blocks: cms_meta_title(entry) gives the title, as text, and cms_head_tags(entry) prints the rest, as HTML, so
  * a layout that calls it gets a tag added later without a change. Page 2 onwards of the entry's paginated Entries block
  * has a canonical URL of its own, with ?page=N, and no hreflang links. See "Head tags" in docs/spec/urls-and-seo.md
+ *
+ * @internal
  */
 final readonly class HeadTagsRuntime implements RuntimeExtensionInterface
 {

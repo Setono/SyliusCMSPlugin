@@ -9,6 +9,8 @@ use Setono\SyliusCMSPlugin\Tree\StoredTreeSerializer;
 
 /**
  * Picks a block's block style, or takes it away
+ *
+ * @internal
  */
 final readonly class SetStyle implements Change
 {

@@ -11,6 +11,8 @@ use Setono\SyliusCMSPlugin\Model\EntryTranslation;
 /**
  * Builds both discriminator maps from the registered content types, so projects never edit the plugin's mapping (ADR 0001).
  * Subclasses copy their root's map when Doctrine loads them, so it's enough to add to the roots'
+ *
+ * @internal
  */
 final readonly class DiscriminatorMapListener
 {

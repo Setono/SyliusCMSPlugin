@@ -23,6 +23,8 @@ use Symfony\Component\Console\Style\SymfonyStyle;
  * Exports the picked entries, editor presets and media items, with the snippets and media items they use, to <dir>,
  * which must be empty or missing, or with --zip to <dir>.zip, which must not exist. Options combine, and at least one
  * is required. See "Commands" in docs/spec/transfer.md and "Console commands" in docs/spec/extending.md
+ *
+ * @internal
  */
 #[AsCommand(name: 'setono:cms:export', description: 'Exports entries, editor presets and media items, with what they use, to a folder or a zip')]
 final class ExportCommand extends Command

@@ -42,6 +42,8 @@ use Symfony\Contracts\Translation\TranslatorInterface;
  * condition kind needs and what each content type provides, the effective upload limit with the MIME types
  * of each kind of media item, and the UI strings, translated in the current locale, which in the admin is the admin user's locale. The
  * shape is internal to the builder
+ *
+ * @internal
  */
 final readonly class RegistryExporter
 {

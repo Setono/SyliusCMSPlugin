@@ -20,6 +20,8 @@ use Symfony\Component\Console\Style\SymfonyStyle;
  * export it. The directory is made when it isn't there, and a file of the same name is overwritten, so a preset is
  * exported again after it's changed. See "Code presets" in docs/spec/layouts-and-presets.md and "Console commands" in
  * docs/spec/extending.md
+ *
+ * @internal
  */
 #[AsCommand(name: 'setono:cms:preset:export', description: 'Writes an editor preset, by UUID or name, to a code preset file')]
 final class ExportPresetCommand extends Command

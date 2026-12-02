@@ -25,6 +25,8 @@ use Symfony\Contracts\Translation\TranslatorInterface;
  * with the notice. The builder inserts the blocks it answers with, and saves them as any edit, so this changes nothing
  * and needs no CSRF token. See "What inserting copies" in docs/spec/layouts-and-presets.md and "JSON endpoints" in
  * docs/spec/builder.md
+ *
+ * @internal
  */
 final readonly class InsertPresetAction
 {

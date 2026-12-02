@@ -15,6 +15,8 @@ use Symfony\Component\OptionsResolver\OptionsResolver;
  * The form of the entry lists' channel filter (the grid filter type setono_sylius_cms_entry_channel): the store's
  * channels by name, whose values are their codes. See "Entry lists" in docs/spec/admin.md
  *
+ * @internal
+ *
  * @extends AbstractType<string|null>
  */
 final class EntryChannelFilterType extends AbstractType

@@ -13,6 +13,8 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
  * A document's or video's permanent URL: a temporary redirect to its current file, because a replace changes the
  * target. Only the UUID is looked up, so any filename answers. An unknown UUID, and an image, which has no permanent
  * URL, answer 404. See "Permanent URLs" in docs/spec/media.md
+ *
+ * @internal
  */
 final readonly class PermanentUrlAction
 {

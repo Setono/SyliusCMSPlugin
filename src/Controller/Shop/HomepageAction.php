@@ -15,6 +15,8 @@ use Symfony\Component\HttpFoundation\Response;
  * /{locale}/ renders that page in its layout, as an entry renders at its own URL, without the URL lookup. Otherwise
  * Sylius's own homepage renders, so the homepage never answers 404. See "Rendering the homepage" in
  * docs/spec/urls-and-seo.md
+ *
+ * @internal
  */
 final readonly class HomepageAction
 {

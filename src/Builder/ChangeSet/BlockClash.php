@@ -7,6 +7,8 @@ namespace Setono\SyliusCMSPlugin\Builder\ChangeSet;
 /**
  * A clash over a whole block: the editor changed a block a colleague deleted, or deleted a block a colleague changed
  * something in
+ *
+ * @internal
  */
 final readonly class BlockClash implements Clash
 {

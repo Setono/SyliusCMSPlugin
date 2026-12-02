@@ -6,6 +6,8 @@ namespace Setono\SyliusCMSPlugin\Builder\ChangeSet;
 
 /**
  * What merging a save onto colleagues' saves gives: the changes to apply, and the clashes the editor resolves
+ *
+ * @internal
  */
 final readonly class Merge
 {

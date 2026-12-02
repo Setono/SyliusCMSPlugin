@@ -18,6 +18,8 @@ use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 
 /**
  * Renders an entry at its own URL. See "Rendering an entry at its own URL" in docs/spec/rendering.md
+ *
+ * @internal
  */
 final readonly class ShowEntryAction
 {

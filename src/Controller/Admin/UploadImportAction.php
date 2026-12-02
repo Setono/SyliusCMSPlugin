@@ -19,6 +19,8 @@ use Symfony\Component\HttpFoundation\Request;
  * in full, goes back to the screen with why. The screen's import-upload.js sends the form with fetch and asks for JSON,
  * `{url}`, the page to go to, so the Upload button shows it's uploading; without it the form posts and is redirected.
  * See "Transfer" in docs/spec/admin.md
+ *
+ * @internal
  */
 final readonly class UploadImportAction
 {

@@ -7,6 +7,9 @@ namespace Setono\SyliusCMSPlugin\Builder\ChangeSet;
 use Setono\SyliusCMSPlugin\Json\ListedObject;
 use Setono\SyliusCMSPlugin\Tree\StoredTreeSerializer;
 
+/**
+ * @internal
+ */
 final readonly class SetValue implements Change
 {
     public const OP = 'set_value';

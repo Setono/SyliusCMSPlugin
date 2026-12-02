@@ -45,6 +45,8 @@ use Twig\Environment;
  * and so does a slug whose URL a route or another entry's published URL has, as saving refuses one, with the error on
  * the slug. See "Create dialog" in docs/spec/admin.md, "Starting points" in docs/spec/layouts-and-presets.md and
  * "Reserved URLs" in docs/spec/urls-and-seo.md
+ *
+ * @internal
  */
 final readonly class CreateEntryAction
 {

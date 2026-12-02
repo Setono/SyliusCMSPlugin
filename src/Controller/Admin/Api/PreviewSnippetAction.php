@@ -29,6 +29,8 @@ use Symfony\Component\HttpFoundation\Request;
  * placement), or null without one, and in `shownInstead` the titles of the snippets that shoppers like the preview's
  * Shown to see in the placement's capped slot, where it loses it, or null. It changes nothing, so it needs no CSRF
  * token. See "Snippet preview" in docs/spec/builder.md
+ *
+ * @internal
  */
 final readonly class PreviewSnippetAction
 {

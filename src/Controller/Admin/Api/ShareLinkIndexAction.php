@@ -11,6 +11,8 @@ use Symfony\Component\HttpFoundation\JsonResponse;
 
 /**
  * The entry's share links, newest first. See "Share links" in docs/spec/publishing.md
+ *
+ * @internal
  */
 final readonly class ShareLinkIndexAction
 {

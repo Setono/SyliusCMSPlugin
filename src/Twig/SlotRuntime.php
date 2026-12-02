@@ -9,6 +9,8 @@ use Twig\Extension\RuntimeExtensionInterface;
 
 /**
  * cms_slot(): renders a slot from a template. See "Rendering a slot" in docs/spec/slots.md
+ *
+ * @internal
  */
 final readonly class SlotRuntime implements RuntimeExtensionInterface
 {

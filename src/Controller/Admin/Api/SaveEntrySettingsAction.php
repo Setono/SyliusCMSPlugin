@@ -19,6 +19,8 @@ use Symfony\Component\HttpFoundation\Request;
  * Saves the on-save settings the body holds, outside the draft, and answers with all of them. A setting the body
  * leaves out keeps its value, so the builder sends only what the editor changed. Settings the saver refuses, such as
  * channels where another entry has the entry's URL, answer 400 with why
+ *
+ * @internal
  */
 final readonly class SaveEntrySettingsAction
 {

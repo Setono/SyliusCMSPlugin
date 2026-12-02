@@ -16,6 +16,8 @@ use Symfony\Component\HttpFoundation\Request;
  * it. The form posts the pick as `target`, "<channel code>|<locale code>", and for a snippet the UUID of the placement
  * whose host page shows it as `placement`, empty for a plain page, which shows it with the sample object a preview of
  * the placement starts with. See "Entry overview page" in docs/spec/admin.md
+ *
+ * @internal
  */
 final readonly class CreateShareLinkAction
 {

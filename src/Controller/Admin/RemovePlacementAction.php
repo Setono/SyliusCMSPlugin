@@ -12,6 +12,8 @@ use Symfony\Component\HttpFoundation\Request;
 /**
  * The overview page's Remove of one of the snippet's placements, which comes back to the overview page. It takes effect
  * at once (ADR 0005). See "Placements" in docs/spec/admin.md
+ *
+ * @internal
  */
 final readonly class RemovePlacementAction
 {

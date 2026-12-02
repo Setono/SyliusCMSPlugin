@@ -18,6 +18,8 @@ use Symfony\Component\DependencyInjection\Reference;
  * shipped ones give theirs a low one, so a project's replaces them. Two at the same priority fail the container build,
  * and so does a resolver of a key setono_sylius_cms.context_keys doesn't declare, or one that doesn't implement
  * ContextResolverInterface. See "Context keys and resolvers" in docs/spec/extending.md
+ *
+ * @internal
  */
 final class RegisterContextResolversPass implements CompilerPassInterface
 {

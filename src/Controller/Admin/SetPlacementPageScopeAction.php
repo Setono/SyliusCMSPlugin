@@ -17,6 +17,8 @@ use Symfony\Contracts\Translation\TranslatorInterface;
  * a JSON list in the stored condition format, and comes back to the overview page. A scope that can't be saved is
  * kept as it was, and the flash message says why. It takes effect at once (ADR 0005). See "Placements" in
  * docs/spec/admin.md and "Page scopes" in docs/spec/slots.md
+ *
+ * @internal
  */
 final readonly class SetPlacementPageScopeAction
 {

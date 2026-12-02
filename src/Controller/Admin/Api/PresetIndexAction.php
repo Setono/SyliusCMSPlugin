@@ -32,6 +32,8 @@ use Symfony\Contracts\Translation\TranslatorInterface;
  * Starting points are offered when an entry is created, not here: the answer only names the entry's content type's,
  * which saving the entry's whole tree can replace. See "Where a preset is offered" in
  * docs/spec/layouts-and-presets.md and "Block picker" in docs/spec/builder.md
+ *
+ * @internal
  */
 final readonly class PresetIndexAction
 {

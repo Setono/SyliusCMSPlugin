@@ -16,6 +16,8 @@ use Symfony\Contracts\Translation\TranslatorInterface;
 /**
  * The Presets screen's Edit of an editor preset: renames and recategorises it, and changes its description, at once.
  * See "Presets" in docs/spec/admin.md
+ *
+ * @internal
  */
 final readonly class UpdatePresetAction
 {

@@ -26,6 +26,8 @@ use Symfony\Contracts\Translation\TranslatorInterface;
  * starting point's content type and layout exist (PresetCheck), and exits non-zero on any error. A block of a disabled
  * type isn't an error, as the type exists. See "Code presets" in docs/spec/layouts-and-presets.md and "Console commands"
  * in docs/spec/extending.md
+ *
+ * @internal
  */
 #[AsCommand(name: 'setono:cms:preset:validate', description: 'Validates code preset files, by default in every registered directory')]
 final class ValidatePresetsCommand extends Command

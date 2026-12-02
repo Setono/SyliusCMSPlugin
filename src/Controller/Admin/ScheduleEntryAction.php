@@ -18,6 +18,8 @@ use Symfony\Component\HttpFoundation\Request;
  * builder's does. The form's "at" is a datetime-local input's value, such as 2026-11-27T09:00, in the admin's time
  * zone (AdminTimeZone), the one the builder converts its times from. See "Entry overview page" in
  * docs/spec/admin.md and "Scheduled publishes" in docs/spec/publishing.md
+ *
+ * @internal
  */
 final readonly class ScheduleEntryAction
 {

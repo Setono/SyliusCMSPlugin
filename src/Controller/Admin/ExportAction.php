@@ -20,6 +20,8 @@ use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
  * The Transfer screen's Download: the export of what the screen's form picks, as a zip holding the export's folder at
  * its root, named by when it was made. With nothing picked, it goes back to the screen. See "Transfer" in
  * docs/spec/admin.md
+ *
+ * @internal
  */
 final readonly class ExportAction
 {

@@ -13,6 +13,8 @@ use Symfony\Component\HttpFoundation\Response;
  * Downloads an editor preset as a code preset file, <code>.json, the code being its name in snake case, with media
  * fields left empty: the same file setono:cms:preset:export writes. It's how developers compose code presets. It
  * changes nothing, so it's a link. See "Code presets" in docs/spec/layouts-and-presets.md
+ *
+ * @internal
  */
 final readonly class ExportPresetAction
 {

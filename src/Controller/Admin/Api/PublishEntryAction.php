@@ -17,6 +17,8 @@ use Symfony\Contracts\Translation\TranslatorInterface;
 /**
  * Publishes now. A publish that validation refuses answers 422 with the errors, as entry_validate lists them, and one
  * that a BeforeEntryPublish listener vetoes answers 422 with the listener's message
+ *
+ * @internal
  */
 final readonly class PublishEntryAction
 {

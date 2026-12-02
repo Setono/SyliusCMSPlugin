@@ -10,6 +10,8 @@ use Setono\SyliusCMSPlugin\Tree\StoredTreeSerializer;
 /**
  * Switches a translation's "Show in <language>" on or off: off holds it back. See "Held-back translations" in
  * docs/spec/publishing.md
+ *
+ * @internal
  */
 final readonly class SetShown implements Change
 {

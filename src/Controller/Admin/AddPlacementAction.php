@@ -16,6 +16,8 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
  * The overview page's Add placement, which places the snippet in the slot picked, posted as `slot`, after the slot's
  * placements, and comes back to the overview page. It takes effect at once (ADR 0005). See "Placements" in
  * docs/spec/admin.md
+ *
+ * @internal
  */
 final readonly class AddPlacementAction
 {

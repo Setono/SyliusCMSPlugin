@@ -19,6 +19,8 @@ use Symfony\Contracts\Translation\TranslatorInterface;
  * by an entry's whole tree. A preset stays what it is: a block preset is replaced by blocks, and a starting point by the
  * tree of an entry of its content type. The entries the preset was inserted into, or created from, stay as they are.
  * See "Editor presets" in docs/spec/layouts-and-presets.md and "JSON endpoints" in docs/spec/builder.md
+ *
+ * @internal
  */
 final readonly class ReplacePresetAction
 {

@@ -16,6 +16,8 @@ use Symfony\Contracts\Translation\TranslatorInterface;
  * Replaces the media item's file with the one in `file`, which takes effect at once wherever it's used, and answers
  * with the media item. A refused file answers 400 with the message editors see. See "Replacing a file" in
  * docs/spec/media.md
+ *
+ * @internal
  */
 final readonly class ReplaceMediaFileAction
 {

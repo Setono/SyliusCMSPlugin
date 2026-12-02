@@ -23,6 +23,8 @@ use Symfony\Component\DependencyInjection\Reference;
  * binding fail the container build, and so does one that doesn't implement BindablePropertyInterface, has an invalid
  * code or type, a parameters class that doesn't exist, or reads a context key the config doesn't declare (the channel
  * and the customer are always there). See "Bindable properties" in docs/spec/extending.md
+ *
+ * @internal
  */
 final class RegisterBindablePropertiesPass implements CompilerPassInterface
 {

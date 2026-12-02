@@ -28,6 +28,8 @@ use Symfony\Component\Validator\Constraints\Regex;
  * from the title with Sylius's slug generator, as the dialog does while the editor types the title. See "Create
  * dialog" in docs/spec/admin.md
  *
+ * @internal
+ *
  * @extends AbstractType<array{title: string, slug?: string, layout?: string, startingPoint?: string|null, channels?: array<int, string>}>
  */
 final class CreateEntryType extends AbstractType

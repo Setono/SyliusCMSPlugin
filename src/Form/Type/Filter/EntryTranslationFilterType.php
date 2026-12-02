@@ -19,6 +19,8 @@ use Symfony\Component\Translation\TranslatableMessage;
  * complete in" each locale of the store's channels, named in the admin user's locale, whose values are the locale codes.
  * See "Overview" in docs/spec/admin.md
  *
+ * @internal
+ *
  * @extends AbstractType<string|null>
  */
 final class EntryTranslationFilterType extends AbstractType

@@ -14,6 +14,8 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
  * Deletes an editor preset, at once, from the builder's Presets tab. The entries it was inserted into stay as they are.
  * Answers 204, or 404 when there's no such editor preset. See "Editor presets" in docs/spec/layouts-and-presets.md and
  * "JSON endpoints" in docs/spec/builder.md
+ *
+ * @internal
  */
 final readonly class DeletePresetAction
 {

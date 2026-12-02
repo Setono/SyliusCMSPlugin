@@ -21,6 +21,8 @@ use Symfony\Component\DependencyInjection\Reference;
  * layout or content type they upgrade and the version they upgrade from. Each step has one upgrader, from a version
  * below the code's, and a block type, layout or content type at version n has one for each step from 1 to n - 1, or the
  * container build fails. See "Upgraders" in docs/spec/extending.md
+ *
+ * @internal
  */
 final class RegisterUpgradersPass implements CompilerPassInterface
 {

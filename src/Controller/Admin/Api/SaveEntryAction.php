@@ -29,6 +29,8 @@ use Symfony\Component\HttpFoundation\Response;
  * slug field. A change of a snippet's declared context that something is in the way of isn't saved either: `refused`
  * lists what's in the way, in the field context, and the answer carries the working copy, for the builder to pull in,
  * which takes the change back. While a scheduled publish locks the draft, it saves nothing and answers 423
+ *
+ * @internal
  */
 final readonly class SaveEntryAction
 {

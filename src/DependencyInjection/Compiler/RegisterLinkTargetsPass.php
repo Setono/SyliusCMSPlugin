@@ -21,6 +21,8 @@ use Symfony\Component\DependencyInjection\Reference;
  * first, which puts the shipped ones before a project's, and else in the order they're defined in. Two link targets
  * with the same code fail the container build, and so does a target that doesn't implement LinkTargetInterface.
  * See "Link targets" in docs/spec/extending.md
+ *
+ * @internal
  */
 final class RegisterLinkTargetsPass implements CompilerPassInterface
 {

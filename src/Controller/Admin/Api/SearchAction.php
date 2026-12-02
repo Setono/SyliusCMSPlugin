@@ -16,6 +16,8 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
  * what a field stores to refer to it, its name in the admin user's locale and its thumbnail. With `refs`, a
  * comma-separated list of what fields store, it answers those that exist instead. A kind without a search answers 404.
  * See "JSON endpoints" in docs/spec/builder.md
+ *
+ * @internal
  */
 final readonly class SearchAction
 {

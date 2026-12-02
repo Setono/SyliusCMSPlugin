@@ -13,6 +13,8 @@ use Symfony\Component\HttpFoundation\JsonResponse;
 /**
  * The entry's revisions, newest first, with who published each, when, and whether a scheduled publish did.
  * See "Revisions" in docs/spec/publishing.md
+ *
+ * @internal
  */
 final readonly class RevisionIndexAction
 {

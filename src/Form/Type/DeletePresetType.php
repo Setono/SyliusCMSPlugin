@@ -12,6 +12,8 @@ use Symfony\Component\OptionsResolver\OptionsResolver;
  * An editor preset's Delete button on the Presets screen: a form of no fields but its CSRF token, named after the
  * preset (PresetsScreenRequest::formName()). See "Presets" in docs/spec/admin.md
  *
+ * @internal
+ *
  * @extends AbstractType<null>
  */
 final class DeletePresetType extends AbstractType

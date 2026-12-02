@@ -11,6 +11,8 @@ use Setono\SyliusCMSPlugin\Registry\ContentTypeRegistryInterface;
 /**
  * A new entry of a content type ordered by position goes last among its entries, however it's created, until editors
  * drag it elsewhere in the admin list. An entry that comes with a position, such as an imported one, keeps it
+ *
+ * @internal
  */
 final readonly class EntryPositionListener
 {

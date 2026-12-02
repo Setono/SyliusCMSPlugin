@@ -14,6 +14,8 @@ use Twig\Extension\RuntimeExtensionInterface;
 
 /**
  * cms_link() and cms_url(). See "Twig" in docs/spec/extending.md
+ *
+ * @internal
  */
 final readonly class LinkRuntime implements RuntimeExtensionInterface
 {

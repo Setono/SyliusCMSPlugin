@@ -10,6 +10,8 @@ use Symfony\Component\Security\Core\Exception\AccessDeniedException;
 /**
  * The CMS admin lives under Sylius's admin path, so the admin firewall already guards it.
  * Its controllers check again, so a route imported under another prefix doesn't open them up
+ *
+ * @internal
  */
 final readonly class AdminAccessChecker
 {

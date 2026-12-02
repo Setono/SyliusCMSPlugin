@@ -10,6 +10,8 @@ use Setono\SyliusCMSPlugin\Tree\StoredTreeSerializer;
 /**
  * Replaces a block's visibility conditions, in the stored condition format. See "Visibility conditions" in
  * docs/spec/content-model.md
+ *
+ * @internal
  */
 final readonly class SetConditions implements Change
 {

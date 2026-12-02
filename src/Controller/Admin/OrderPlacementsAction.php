@@ -18,6 +18,8 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
  * in the slot, posted as `slot` and `placements` (their UUIDs in their new order), of every snippet, in that order, and
  * comes back to the overview page. It takes effect at once (ADR 0005). An order made before the slot's placements
  * changed, such as in another tab, is refused. See "Placements" in docs/spec/admin.md
+ *
+ * @internal
  */
 final readonly class OrderPlacementsAction
 {

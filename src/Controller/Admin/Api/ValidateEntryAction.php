@@ -11,6 +11,8 @@ use Symfony\Component\HttpFoundation\JsonResponse;
 /**
  * Validates the working copy as publish would, and answers with its errors by block key and field, and by entry field.
  * It changes nothing, so it needs no CSRF token
+ *
+ * @internal
  */
 final readonly class ValidateEntryAction
 {

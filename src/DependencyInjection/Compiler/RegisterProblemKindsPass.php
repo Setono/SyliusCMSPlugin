@@ -27,6 +27,8 @@ use Symfony\Component\DependencyInjection\Reference;
  * what the counts depend on, so a deploy that changes a kind's code counts every entry again.
  * Those of them about references go to the problem count listener, with the classes they reference and the fields
  * they refer to them by. A tag's `priority` orders them. See "Problems" in docs/spec/admin.md
+ *
+ * @internal
  */
 final class RegisterProblemKindsPass implements CompilerPassInterface
 {

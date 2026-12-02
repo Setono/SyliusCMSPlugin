@@ -22,6 +22,8 @@ use Twig\Environment;
  * host-page context: the page of a snippet with no placement, and of a placement in a slot whose real page the plugin
  * doesn't know, such as the checkout's sidebar, which then renders here. It answers only a preview of a snippet, and
  * 404 to anyone else. See "Snippet preview" in docs/spec/builder.md
+ *
+ * @internal
  */
 final readonly class SnippetPreviewAction
 {

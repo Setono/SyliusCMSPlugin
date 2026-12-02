@@ -18,6 +18,8 @@ use Twig\Environment;
  * (?tab=block_presets). Code presets are read-only and marked as coming from code. Editor presets are renamed,
  * recategorised and deleted here, and downloaded as code preset files. Their blocks are changed by saving over them in
  * the builder. See "Presets" in docs/spec/admin.md
+ *
+ * @internal
  */
 final readonly class PresetsAction
 {

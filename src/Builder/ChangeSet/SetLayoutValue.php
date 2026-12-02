@@ -10,6 +10,8 @@ use Setono\SyliusCMSPlugin\Tree\StoredTreeSerializer;
 /**
  * Sets a value of one of the layout's fields. It names the layout it was made in, so a value made in a layout a colleague
  * has switched away from since isn't set in the new one
+ *
+ * @internal
  */
 final readonly class SetLayoutValue implements Change
 {

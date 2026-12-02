@@ -16,6 +16,8 @@ use Setono\SyliusCMSPlugin\Model\EntryTranslation;
  * themselves. It prefixes the columns of the fields and the to-one join columns the model declares, and those of the
  * mapped superclasses between it and the root, such as a shipped model a project subclasses, but not the root's, which
  * every content type shares. See "Content types" in docs/spec/extending.md
+ *
+ * @internal
  */
 final readonly class ColumnPrefixListener
 {

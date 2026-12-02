@@ -26,6 +26,8 @@ use Symfony\Contracts\Translation\TranslatorInterface;
  * Imports an export folder or zip. It prints the plan, and the reasons when it refuses, and exits with the code the
  * result maps to (ImportResult::exitCode()), so a dry run works as a gate in CI and deploys. See "Commands" in
  * docs/spec/transfer.md and "Console commands" in docs/spec/extending.md
+ *
+ * @internal
  */
 #[AsCommand(name: 'setono:cms:import', description: 'Imports an export folder or zip: picked entries land in their drafts, all or nothing')]
 final class ImportCommand extends Command

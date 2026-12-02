@@ -13,6 +13,8 @@ use Symfony\Component\HttpFoundation\Request;
 /**
  * Discards the draft, so the entry goes back to its published content. It answers like entry_show,
  * so the builder loads the published content again. While a scheduled publish locks the draft, it answers 423
+ *
+ * @internal
  */
 final readonly class DiscardEntryAction
 {

@@ -21,6 +21,8 @@ use Twig\Extension\RuntimeExtensionInterface;
 /**
  * cms_video(): renders a video the way the Video block shows it, a video media item as a <video> of its current file
  * with a poster, or a YouTube or Vimeo URL as the provider's privacy-enhanced embed. See "Video" in docs/spec/blocks.md
+ *
+ * @internal
  */
 final readonly class VideoRuntime implements RuntimeExtensionInterface
 {

@@ -17,6 +17,8 @@ use Symfony\Component\HttpFoundation\JsonResponse;
  * in a locale as validation errors do (URLs other entries have drafted, and published URLs another route takes now),
  * and the URLs of the old slugs that redirect, by locale. It changes nothing, so it needs no CSRF token.
  * See "Right pane: the selection" in docs/spec/builder.md
+ *
+ * @internal
  */
 final readonly class EntryUrlsAction
 {
