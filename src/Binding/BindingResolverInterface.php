@@ -19,7 +19,8 @@ interface BindingResolverInterface
      * accept its type, the page doesn't have its context key's object (a guest has no customer), or the property gives
      * null or ''. Then the binding's fallback is the caller's to show
      *
-     * @param list<BindingType> $accepts the binding types the field accepts where the binding is
+     * @param list<BindingType> $accepts the binding types the field accepts where the binding is, among those its field type
+     *                                  declares, which the handler reads with $field->fieldType()->bindable
      */
     public function resolve(StoredBinding $binding, array $accepts, HydrationContext $context): string|int|float|null;
 }

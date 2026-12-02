@@ -403,6 +403,9 @@ abstract class Field
 {
     /** The handler's service id. Defaults to the attribute's class name plus "Handler". */
     public function handledBy(): string;
+
+    /** Its field type: the #[FieldType] of its class, or of the nearest parent class that carries one. */
+    public function fieldType(): FieldType;
 }
 
 interface FieldHandlerInterface
@@ -528,7 +531,7 @@ interface BindingValidatorInterface
 - **The handler resolves and checks them itself**, with the two services above, which it injects by their interfaces. Their implementations are internal.
   - In the handler's `hydrate()`, `BindingResolverInterface::resolve()` gives the bound property's value as a field accepting the binding types `$accepts` takes it, a number as its string where `text` is accepted. It's `null` when the value is empty: the code no longer has the property, `$accepts` doesn't hold its type, the page doesn't have its context key's object (a guest has no customer), or the property gives `null` or `''`. The handler shows the binding's fallback then.
   - In the handler's `validate()`, `BindingValidatorInterface::validate()` adds a violation for a property the code doesn't have, of a type `$accepts` doesn't hold, without a required parameter, or with a parameter its field type refuses. It doesn't check the fallback, which the handler checks as it checks the part of the value it stands in for.
-  - `$accepts` is the binding types that part of the value accepts, among those the field type declares: `url` for a Link's `ref`, and `text` and `number` for rich text's tokens.
+  - `$accepts` is the binding types that part of the value accepts, among those the field type declares: `url` for a Link's `ref`, and `text` and `number` for rich text's tokens. A handler reads those its field type declares from the field it's given, `$field->fieldType()->bindable`, and passes them on where any part of its value accepts all of them. Both services take the binding and those binding types as their first two arguments.
 
 `StoredBinding` (`Setono\SyliusCMSPlugin\Binding\StoredBinding`) is a binding as it's [stored](content-model.md#field-values), `{"$bind": …, "$params": {…}, "$fallback": …}`, as a `final readonly` value object:
 

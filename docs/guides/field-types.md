@@ -306,7 +306,8 @@ final class Fact extends Field
 }
 ```
 
-`bindable` lists the binding types any part of the value accepts. The handler gets one value at a time, a translatable
+`bindable` lists the binding types any part of the value accepts. The handler reads them from the field it's given,
+`$field->fieldType()->bindable`, so they're declared in one place. It gets one value at a time, a translatable
 field's value in one locale, such as `{"label": "Price", "value": "Ask us"}`. A bound value holds a binding in place of
 its `value`, whose fallback is what it would otherwise hold:
 `{"label": "Price", "value": {"$bind": "product.price", "$params": {}, "$fallback": "Ask us"}}`.
@@ -317,7 +318,6 @@ namespace App\CMS\Field;
 
 use App\CMS\Value\Fact as FactValue;
 use Setono\SyliusCMSPlugin\Binding\BindingResolverInterface;
-use Setono\SyliusCMSPlugin\Binding\BindingType;
 use Setono\SyliusCMSPlugin\Binding\BindingValidatorInterface;
 use Setono\SyliusCMSPlugin\Binding\StoredBinding;
 use Setono\SyliusCMSPlugin\Field\Field;
@@ -327,9 +327,6 @@ use Symfony\Component\Validator\Context\ExecutionContextInterface;
 
 final class FactHandler implements InnerBindingFieldHandlerInterface
 {
-    // What a fact's value accepts, as the field type declares it
-    private const ACCEPTS = [BindingType::Text, BindingType::Number];
-
     public function __construct(
         private readonly BindingResolverInterface $bindings,
         private readonly BindingValidatorInterface $bindingValidator,
@@ -356,7 +353,7 @@ final class FactHandler implements InnerBindingFieldHandlerInterface
 
         // The property's value, or the fallback when it's empty, such as on a page without a product
         $binding = StoredBinding::fromValue($value['value']);
-        $shown = null === $binding ? $value['value'] : $this->bindings->resolve($binding, self::ACCEPTS, $context) ?? $binding->fallback;
+        $shown = null === $binding ? $value['value'] : $this->bindings->resolve($binding, $field->fieldType()->bindable, $context) ?? $binding->fallback;
 
         return null === $shown ? null : new FactValue($value['label'], (string) $shown);
     }
@@ -387,7 +384,7 @@ final class FactHandler implements InnerBindingFieldHandlerInterface
 
         $binding = StoredBinding::fromValue($value['value']);
         if (null !== $binding) {
-            $this->bindingValidator->validate($binding, self::ACCEPTS, $context);
+            $this->bindingValidator->validate($binding, $field->fieldType()->bindable, $context);
         }
     }
 

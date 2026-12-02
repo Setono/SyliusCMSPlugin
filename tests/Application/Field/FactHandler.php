@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Setono\SyliusCMSPlugin\Tests\Application\Field;
 
 use Setono\SyliusCMSPlugin\Binding\BindingResolverInterface;
-use Setono\SyliusCMSPlugin\Binding\BindingType;
 use Setono\SyliusCMSPlugin\Binding\BindingValidatorInterface;
 use Setono\SyliusCMSPlugin\Binding\StoredBinding;
 use Setono\SyliusCMSPlugin\Field\Field;
@@ -19,15 +18,11 @@ use Symfony\Contracts\Translation\TranslatorInterface;
  * Handles the test application's fact fields. One locale's stored value is {"label": "Material", "value": "Cotton"}, or
  * with a binding as its value: {"label": "Price", "value": {"$bind": "product.price", "$params": {}, "$fallback": "Ask
  * us"}}, whose fallback is what the value would otherwise store. The handler resolves the binding when it hydrates the
- * value, checks it on publish, and gives it to the plugin in bindings(), for the context check and the admin's problems
+ * value, checks it on publish, and gives it to the plugin in bindings(), for the context check and the admin's problems.
+ * A fact's value accepts the binding types the Fact field type declares, which the field gives
  */
 final readonly class FactHandler implements InnerBindingFieldHandlerInterface
 {
-    /**
-     * The binding types a fact's value accepts, as the Fact field type declares them
-     */
-    private const ACCEPTS = [BindingType::Text, BindingType::Number];
-
     public function __construct(
         private BindingResolverInterface $bindings,
         private BindingValidatorInterface $bindingValidator,
@@ -64,7 +59,7 @@ final readonly class FactHandler implements InnerBindingFieldHandlerInterface
         }
 
         $binding = StoredBinding::fromValue($value['value']);
-        $shown = null === $binding ? $value['value'] : $this->bindings->resolve($binding, self::ACCEPTS, $context) ?? $binding->fallback;
+        $shown = null === $binding ? $value['value'] : $this->bindings->resolve($binding, $field->fieldType()->bindable, $context) ?? $binding->fallback;
 
         return is_string($shown) || is_int($shown) || is_float($shown) ? new FactValue($value['label'], (string) $shown) : null;
     }
@@ -95,7 +90,7 @@ final readonly class FactHandler implements InnerBindingFieldHandlerInterface
 
         $binding = StoredBinding::fromValue($value['value']);
         if (null !== $binding) {
-            $this->bindingValidator->validate($binding, self::ACCEPTS, $context);
+            $this->bindingValidator->validate($binding, $field->fieldType()->bindable, $context);
         }
     }
 

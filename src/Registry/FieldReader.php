@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Setono\SyliusCMSPlugin\Registry;
 
-use Setono\SyliusCMSPlugin\Attribute\FieldType;
 use Setono\SyliusCMSPlugin\Field\Field;
 
 /**
@@ -69,7 +68,7 @@ final class FieldReader
 
             foreach ($property->getAttributes(Field::class, \ReflectionAttribute::IS_INSTANCEOF) as $attribute) {
                 $field = $attribute->newInstance();
-                $type = self::fieldType($field);
+                $type = $field->fieldType();
 
                 $fields[$property->getName()] = new FieldMetadata(
                     $property->getName(),
@@ -82,16 +81,5 @@ final class FieldReader
         }
 
         return $fields;
-    }
-
-    private static function fieldType(Field $field): FieldType
-    {
-        for ($class = new \ReflectionClass($field); false !== $class; $class = $class->getParentClass()) {
-            foreach ($class->getAttributes(FieldType::class) as $attribute) {
-                return $attribute->newInstance();
-            }
-        }
-
-        throw new \LogicException(sprintf('The field attribute %s must carry #[FieldType]', $field::class));
     }
 }

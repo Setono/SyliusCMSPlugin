@@ -19,7 +19,8 @@ interface BindingValidatorInterface
      * the field would otherwise store, which the caller checks as it checks such a value. Whether the entry provides the
      * context the property needs, the plugin checks itself, for every binding the handler's bindings() gives
      *
-     * @param list<BindingType> $accepts the binding types the field accepts where the binding is
+     * @param list<BindingType> $accepts the binding types the field accepts where the binding is, among those its field type
+     *                                  declares, which the handler reads with $field->fieldType()->bindable
      */
     public function validate(StoredBinding $binding, array $accepts, ExecutionContextInterface $context): void;
 }
