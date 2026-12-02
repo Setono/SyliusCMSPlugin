@@ -10,6 +10,8 @@ use Sylius\Resource\Translation\Provider\TranslationLocaleProviderInterface;
  * Falls back from a locale through the locales configured for it under setono_sylius_cms.fallback_locales, in order,
  * and then to the store's fallback locale, Sylius's locale parameter that product translations fall back to.
  * See "Fallback chain" in docs/spec/localization.md
+ *
+ * @internal
  */
 final readonly class FallbackChain implements FallbackChainInterface
 {

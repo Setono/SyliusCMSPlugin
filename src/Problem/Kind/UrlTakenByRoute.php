@@ -21,6 +21,8 @@ use Symfony\Component\Translation\TranslatableMessage;
  * drafted: the URLs setono:cms:check-routes reports at deploy, in the channels and locales the entry shows in. Each is
  * named once per locale, and fixed in the builder, by changing the slug and publishing. See "Routes added later" in
  * docs/spec/urls-and-seo.md and "Problems" in docs/spec/admin.md
+ *
+ * @internal
  */
 final readonly class UrlTakenByRoute implements ProblemKindInterface
 {

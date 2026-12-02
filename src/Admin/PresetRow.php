@@ -8,6 +8,8 @@ use Setono\SyliusCMSPlugin\Preset\Preset;
 
 /**
  * A preset as the Presets screen lists it, its texts in the admin user's locale. See "Presets" in docs/spec/admin.md
+ *
+ * @internal
  */
 final readonly class PresetRow
 {

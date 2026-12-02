@@ -30,6 +30,8 @@ use Symfony\Component\Translation\TranslatableMessage;
  * it no longer has with what's inside it, aren't read. A channel, locale or any record BrokenReference reads deleted,
  * or given another code or UUID, has the entries that may name it counted again. See "Deleted records in conditions"
  * in docs/spec/targeting.md and "Problems" in docs/spec/admin.md
+ *
+ * @internal
  */
 final readonly class BrokenConditionReference implements ReferenceProblemKindInterface
 {

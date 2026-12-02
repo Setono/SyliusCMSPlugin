@@ -14,6 +14,8 @@ use Sylius\Component\Grid\View\GridViewInterface;
  * Listens to the entry resource's index (setono_sylius_cms.entry.index), which the entry lists' grids render through,
  * once the grid has its page of entries. It loads the rows of the page at once, for the grid's field templates.
  * It checks the admin user again, as every CMS admin page does, so a route imported under another prefix doesn't open the lists up
+ *
+ * @internal
  */
 final readonly class EntryIndexListener
 {

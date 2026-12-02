@@ -6,6 +6,8 @@ namespace Setono\SyliusCMSPlugin\Upgrade;
 
 /**
  * What an upgrader upgrades: a block type, a layout or a content type
+ *
+ * @internal
  */
 enum Kind: string
 {

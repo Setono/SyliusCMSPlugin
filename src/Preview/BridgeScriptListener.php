@@ -10,6 +10,8 @@ use Twig\Environment;
 /**
  * Injects the bridge script at the end of a page in the builder's preview, which shoppers, share links and the read-only
  * preview of a revision never get. It works on any shop page, whatever its theme. See "The bridge" in docs/spec/builder.md
+ *
+ * @internal
  */
 final readonly class BridgeScriptListener
 {

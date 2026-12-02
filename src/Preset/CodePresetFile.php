@@ -6,6 +6,8 @@ namespace Setono\SyliusCMSPlugin\Preset;
 
 /**
  * A code preset file: its code, which names it as <code>.json, and what's in it
+ *
+ * @internal
  */
 final readonly class CodePresetFile
 {

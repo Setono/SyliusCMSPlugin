@@ -8,6 +8,8 @@ use Setono\SyliusCMSPlugin\Model\ShareLinkInterface;
 
 /**
  * The URL of a share link, which shows its entry's draft in the shop. See "Share links" in docs/spec/publishing.md
+ *
+ * @internal
  */
 interface ShareLinkUrlGeneratorInterface
 {

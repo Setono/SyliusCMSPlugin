@@ -6,6 +6,8 @@ namespace Setono\SyliusCMSPlugin\Upgrade;
 
 /**
  * What PresetRewriter rewrote of an editor preset
+ *
+ * @internal
  */
 final readonly class PresetRewrite
 {

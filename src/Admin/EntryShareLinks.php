@@ -22,6 +22,8 @@ use Sylius\Component\Core\Model\ChannelInterface as CoreChannelInterface;
  * The share links of an entry, which the Share links section of its overview page lists through
  * cms_admin_entry_share_links(), and the channels and locales its Share draft offers to share the draft in, through
  * cms_admin_share_link_targets(). See "Entry overview page" in docs/spec/admin.md
+ *
+ * @internal
  */
 final readonly class EntryShareLinks
 {

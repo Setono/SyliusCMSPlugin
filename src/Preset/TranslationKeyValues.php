@@ -12,6 +12,8 @@ use Setono\SyliusCMSPlugin\RichText\RichTextSchema;
  * Turns the translation keys in a code preset's field values into locale maps: what inserting does with them, and what
  * setono:cms:preset:validate checks the values as. A rich text field's translation is HTML. See "Field values" in
  * docs/spec/content-model.md
+ *
+ * @internal
  */
 final readonly class TranslationKeyValues
 {

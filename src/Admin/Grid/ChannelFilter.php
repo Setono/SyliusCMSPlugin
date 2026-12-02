@@ -13,6 +13,8 @@ use Sylius\Component\Grid\Filtering\FilterInterface;
 /**
  * The grid filter type "setono_sylius_cms_entry_channel": the entry lists' channel filter, by channel code. An entry
  * is in a channel when it has a channel row with its code, which a subquery finds, so an entry is listed once
+ *
+ * @internal
  */
 final class ChannelFilter implements FilterInterface
 {

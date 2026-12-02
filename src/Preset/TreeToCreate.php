@@ -10,6 +10,8 @@ use Symfony\Component\Translation\TranslatableMessage;
 /**
  * A new entry's block tree, built from a starting point, with what editors are told about it: the blocks of removed or
  * disabled types that were left out, or why it's refused. See "Starting points" in docs/spec/layouts-and-presets.md
+ *
+ * @internal
  */
 final readonly class TreeToCreate
 {

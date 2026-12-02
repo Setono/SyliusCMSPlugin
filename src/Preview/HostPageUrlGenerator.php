@@ -22,6 +22,8 @@ use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
  * that provides the sample object's key, and for a layout's slot only when the entry's layout renders it. A slot that
  * provides nothing shows on the homepage when it's on every page of the shop's layout, such as shop.footer, or on
  * Sylius's homepage, such as store_homepage, unless the channel's homepage is a CMS page, which replaces Sylius's
+ *
+ * @internal
  */
 final readonly class HostPageUrlGenerator implements HostPageUrlGeneratorInterface
 {

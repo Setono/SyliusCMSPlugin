@@ -17,6 +17,8 @@ use Symfony\Contracts\Translation\TranslatorInterface;
  * as the content type's default is the dialog's default. What's wrong with a starting point is said, and one with
  * blocks of types the code no longer has can't be picked. See "Starting points" in docs/spec/layouts-and-presets.md and
  * "Create dialog" in docs/spec/admin.md
+ *
+ * @internal
  */
 final readonly class StartingPointChoices
 {

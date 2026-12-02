@@ -6,6 +6,8 @@ namespace Setono\SyliusCMSPlugin\Admin;
 
 /**
  * A row of the overview page's Where it shows grid: one of the store's channels, with a cell per locale it has
+ *
+ * @internal
  */
 final readonly class WhereItShowsChannel
 {

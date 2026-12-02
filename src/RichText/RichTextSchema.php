@@ -16,6 +16,8 @@ use Tiptap\Nodes;
 /**
  * The one rich text schema, shared by the builder's editor and the shop, built from ueberdosis/tiptap-php's extensions.
  * See "Rich text" in docs/spec/content-model.md
+ *
+ * @internal
  */
 final readonly class RichTextSchema
 {

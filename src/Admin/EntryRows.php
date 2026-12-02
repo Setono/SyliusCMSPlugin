@@ -24,6 +24,8 @@ use Symfony\Contracts\Service\ResetInterface;
  * The rows of the admin's entry lists. A list loads the rows of its page of entries at once, with the page's drafts in
  * one query, their scheduled publishes in another and their problem counts in a third, and the field templates of its grid then get each entry's row through cms_admin_entry_row(). A draft's
  * title and slug are read from its JSON, so lists show the working copy (ADR 0009)
+ *
+ * @internal
  */
 final class EntryRows implements ResetInterface
 {

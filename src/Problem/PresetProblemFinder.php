@@ -12,6 +12,8 @@ use Symfony\Contracts\Service\ResetInterface;
  * Asks every preset problem kind about every preset, once per request. Code presets change only with a deploy, and
  * they're read from their files at most once per request, so nothing is stored: the Content badge finds them on every
  * admin page. See "Problems" in docs/spec/admin.md
+ *
+ * @internal
  */
 final class PresetProblemFinder implements PresetProblemFinderInterface, ResetInterface
 {

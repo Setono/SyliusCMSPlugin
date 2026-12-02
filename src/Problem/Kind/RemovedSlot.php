@@ -19,6 +19,8 @@ use Symfony\Component\Translation\TranslatableMessage;
  * nothing. It's fixed by removing it in the Placements section of the snippet's overview page. A project may remove a
  * slot on purpose, so setono:cms:lint doesn't report it. See "Mismatches" in docs/spec/slots.md and "Problems" in
  * docs/spec/admin.md
+ *
+ * @internal
  */
 final readonly class RemovedSlot implements ProblemKindInterface
 {

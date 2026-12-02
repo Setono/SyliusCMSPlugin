@@ -10,6 +10,8 @@ use Setono\SyliusCMSPlugin\Registry\SlotMetadata;
 /**
  * One of a snippet's placements as the Placements section of its overview page lists it, or one of a slot's as its
  * Order… dialog lists it
+ *
+ * @internal
  */
 final readonly class EntryPlacement
 {

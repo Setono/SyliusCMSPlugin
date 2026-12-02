@@ -16,6 +16,8 @@ use Symfony\Contracts\Translation\TranslatorInterface;
  * What the Presets screen lists, in the order the presets are provided: code presets first, then editor presets, the
  * one saved first first. Each preset's texts are translated into the admin user's locale, and what's wrong with its
  * blocks flags it. See "Presets" in docs/spec/admin.md
+ *
+ * @internal
  */
 final readonly class PresetRows
 {

@@ -9,6 +9,8 @@ namespace Setono\SyliusCMSPlugin\Preset;
  * presets, saved in the builder. Each kind is a provider tagged setono_sylius_cms.preset_provider, and
  * CompositePresetProvider, which this interface is an alias of, asks them all. See "Presets" in
  * docs/spec/layouts-and-presets.md
+ *
+ * @internal
  */
 interface PresetProviderInterface
 {

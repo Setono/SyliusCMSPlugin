@@ -19,6 +19,8 @@ use Symfony\Contracts\Translation\TranslatorInterface;
 /**
  * Messages name a URL as the shop shows it, /{locale}/{prefix}/{slug}, and channels by name. A URL another route takes
  * is named once per locale, by the first channel it's taken in
+ *
+ * @internal
  */
 final readonly class EntryUrlValidator implements EntryUrlValidatorInterface
 {

@@ -12,6 +12,8 @@ use Symfony\Contracts\Service\ResetInterface;
  * those setono_sylius_cms.disabled.presets switches off. Each file is read when it's first needed, once per request. A
  * file that isn't in the preset file format is left out and logged: setono:cms:preset:validate reports it in CI. See
  * "Code presets" in docs/spec/layouts-and-presets.md
+ *
+ * @internal
  */
 final class CodePresetProvider implements PresetProviderInterface, ResetInterface
 {

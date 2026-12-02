@@ -21,6 +21,8 @@ use Symfony\Component\Translation\TranslatableMessage;
  * category, which its default starting point puts there and editors can remove. Any Entries block, wherever it is in the
  * tree and however it's filled, counts, as an editor may list the entries another way. It's fixed in the builder.
  * See "Listings" in docs/spec/collections.md and "Problems" in docs/spec/admin.md
+ *
+ * @internal
  */
 final readonly class CategoryArchiveWithoutEntries implements ProblemKindInterface
 {

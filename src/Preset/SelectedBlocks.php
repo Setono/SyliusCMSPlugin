@@ -11,6 +11,8 @@ use Symfony\Component\Translation\TranslatableMessage;
  * The blocks ★ saves as a preset: the selected block, or a ⌘-click selection. A selection under different parents
  * becomes the preset's top-level blocks in tree order, whatever order they were selected in, and a selected block inside
  * another selected block counts once, as part of its parent. See "Editor presets" in docs/spec/layouts-and-presets.md
+ *
+ * @internal
  */
 final class SelectedBlocks
 {

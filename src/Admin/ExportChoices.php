@@ -23,6 +23,8 @@ use Symfony\Contracts\Translation\TranslatorInterface;
  * What the Transfer screen's export offers to pick, and how it names what's picked and what comes along: entries,
  * found by their title or slug, editor presets, and media folders under their parents. See "Transfer" in
  * docs/spec/admin.md
+ *
+ * @internal
  */
 final readonly class ExportChoices
 {

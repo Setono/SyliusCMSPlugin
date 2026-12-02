@@ -24,6 +24,8 @@ use Symfony\Component\Translation\TranslatableMessage;
  * fixed in the builder at the block. Only snippets can show each other, so only snippets are flagged, and a snippet
  * written has the snippets that show it, directly or through others, counted again. See "Rendering a block tree" in
  * docs/spec/rendering.md and "Problems" in docs/spec/admin.md
+ *
+ * @internal
  */
 final readonly class SnippetInsideItself implements ReferenceProblemKindInterface
 {

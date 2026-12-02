@@ -22,6 +22,8 @@ use Sylius\Component\Core\Model\ChannelInterface;
  * Availability for its translations, its enabled switch, whether it's published and its date window, and then the route
  * check. The audience depends on the shopper, so it isn't a reason: the section shows it below the grid.
  * See "Entry overview page" in docs/spec/admin.md and "When an entry shows" in docs/spec/content-model.md
+ *
+ * @internal
  */
 final readonly class WhereItShows
 {

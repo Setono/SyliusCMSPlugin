@@ -14,6 +14,8 @@ use Sylius\Component\Channel\Repository\ChannelRepositoryInterface;
  * The Overview's Translations: per channel and locale, how many of the channel's entries are complete in the locale,
  * counted in SQL from the locales stored with each entry. See "Overview" in docs/spec/admin.md and "Completeness and
  * outdated flags" in docs/spec/localization.md
+ *
+ * @internal
  */
 final readonly class TranslationCompleteness
 {

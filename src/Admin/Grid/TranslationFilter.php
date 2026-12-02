@@ -14,6 +14,8 @@ use Sylius\Component\Grid\Filtering\FilterInterface;
  * The grid filter type "setono_sylius_cms_entry_translation": the entry lists' translation filter, by locale code,
  * which keeps the entries that aren't complete in the locale, as the Overview's Translations links to them. It reads
  * the locales stored with each entry, in SQL
+ *
+ * @internal
  */
 final readonly class TranslationFilter implements FilterInterface
 {

@@ -21,6 +21,8 @@ use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
  * false, as in KnpMenuBundle's templates. Projects add their items in a listener of the event this dispatches, the
  * way Sylius's admin menu is extended.
  * See "Navigation" in docs/spec/admin.md
+ *
+ * @internal
  */
 final readonly class HubMenuBuilder
 {

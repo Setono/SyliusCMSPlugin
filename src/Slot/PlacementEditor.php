@@ -25,6 +25,8 @@ use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
  * the placements of, and dispatches PlacementsChanged once it commits. A move or a new order numbers the slot's
  * placements 0, 1, 2… in their new order, so placements at the same position, such as two added at once, get positions
  * of their own
+ *
+ * @internal
  */
 final readonly class PlacementEditor implements PlacementEditorInterface
 {

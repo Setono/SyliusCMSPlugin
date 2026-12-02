@@ -6,6 +6,8 @@ namespace Setono\SyliusCMSPlugin\Localization;
 
 /**
  * The locales a translatable field falls back through, in order, when it's empty in the current locale
+ *
+ * @internal
  */
 interface FallbackChainInterface
 {

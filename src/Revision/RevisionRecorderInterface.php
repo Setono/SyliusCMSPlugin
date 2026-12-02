@@ -9,6 +9,8 @@ use Setono\SyliusCMSPlugin\Model\EntryInterface;
 /**
  * Stores a revision of what a publish made the content shoppers see: step 7 of "Publishing now" in
  * docs/spec/publishing.md. Every publish stores one: manual, scheduled, or after an import
+ *
+ * @internal
  */
 interface RevisionRecorderInterface
 {

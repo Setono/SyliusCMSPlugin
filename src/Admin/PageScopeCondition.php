@@ -7,6 +7,8 @@ namespace Setono\SyliusCMSPlugin\Admin;
 /**
  * One condition of a placement's page scope as the Placements section of its snippet's overview page shows it, in the
  * admin user's locale, such as "Product in taxon", "is one of", ["Shoes", "Include the taxons below them"]
+ *
+ * @internal
  */
 final readonly class PageScopeCondition
 {

@@ -9,6 +9,8 @@ use Setono\SyliusCMSPlugin\Model\EntryInterface;
 /**
  * Where Shown to and Date start in the builder's preview of an entry, and what a share link of it fixes them at.
  * See "Shown to and Date" in docs/spec/targeting.md
+ *
+ * @internal
  */
 interface StartingValuesInterface
 {

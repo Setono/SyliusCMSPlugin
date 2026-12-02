@@ -21,6 +21,8 @@ use Setono\SyliusCMSPlugin\Repository\PlacementRepositoryInterface;
  * condition kinds its page scope may hold and who it wins for, the slots Add placement offers, and for each slot it's
  * in that the code declares, capped or not, every placement in the slot and the slot's warnings, for its Order…
  * dialog. See "Placements" in docs/spec/admin.md
+ *
+ * @internal
  */
 final readonly class EntryPlacements
 {

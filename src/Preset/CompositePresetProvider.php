@@ -7,6 +7,8 @@ namespace Setono\SyliusCMSPlugin\Preset;
 /**
  * Asks every preset provider, the services tagged setono_sylius_cms.preset_provider, in the order of their priority:
  * code presets first. See "Presets" in docs/spec/layouts-and-presets.md
+ *
+ * @internal
  */
 final readonly class CompositePresetProvider implements PresetProviderInterface
 {

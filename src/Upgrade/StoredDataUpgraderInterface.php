@@ -21,6 +21,8 @@ use Setono\SyliusCMSPlugin\Tree\StoredTree;
  *
  * Data is given and returned in the shape CanonicalJson::decode() gives. What isn't in the stored format, such as a
  * block without a version, is left as it is for StoredTreeSerializer and EntryDenormalizer to refuse
+ *
+ * @internal
  */
 interface StoredDataUpgraderInterface
 {

@@ -8,6 +8,8 @@ namespace Setono\SyliusCMSPlugin\Preset;
  * Saves editor presets: what ★ saves in the builder, "Replace <name>", a rename or a new category, and an import.
  * Saving takes effect at once: presets aren't entries, so they have no drafts or revisions, and saving one never changes
  * the entries it was inserted into. See "Editor presets" in docs/spec/layouts-and-presets.md
+ *
+ * @internal
  */
 interface EditorPresetSaverInterface
 {

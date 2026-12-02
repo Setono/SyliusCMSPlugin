@@ -24,6 +24,8 @@ use Symfony\Component\Translation\TranslatableMessage;
  * such placement, naming those channels, fixed in the Placements section of the snippet's overview page. A page made a
  * channel's homepage, or no longer one, has every snippet placed on Sylius's homepage counted again. setono:cms:lint
  * doesn't report it. See "Rendering the homepage" in docs/spec/urls-and-seo.md and "Problems" in docs/spec/admin.md
+ *
+ * @internal
  */
 final readonly class PlacementHiddenByHomepage implements ReferenceProblemKindInterface
 {

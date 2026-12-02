@@ -8,6 +8,8 @@ use Symfony\Component\Translation\TranslatableMessage;
 
 /**
  * A page scope that can't be saved for its placement, with what's wrong with it
+ *
+ * @internal
  */
 final class InvalidPageScopeException extends \InvalidArgumentException
 {

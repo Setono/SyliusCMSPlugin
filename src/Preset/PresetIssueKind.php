@@ -7,6 +7,8 @@ namespace Setono\SyliusCMSPlugin\Preset;
 /**
  * What's wrong with a preset's blocks. See "Code presets" and "Presets with invalid blocks" in
  * docs/spec/layouts-and-presets.md
+ *
+ * @internal
  */
 enum PresetIssueKind: string
 {

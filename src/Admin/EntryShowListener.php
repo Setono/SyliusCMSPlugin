@@ -14,6 +14,8 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
  * Listens to the entry resource's show (setono_sylius_cms.entry.show), which the entry overview page renders through.
  * It checks the admin user again, as every CMS admin page does, so a route imported under another prefix doesn't open
  * the overview page up. An entry of a content type switched off in setono_sylius_cms.disabled.content_types has none
+ *
+ * @internal
  */
 final readonly class EntryShowListener
 {

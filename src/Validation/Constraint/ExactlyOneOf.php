@@ -17,6 +17,8 @@ use Symfony\Component\Validator\Exception\ConstraintDefinitionException;
  *     final class Promo
  *
  * See "Validation" in docs/spec/publishing.md
+ *
+ * @internal
  */
 #[\Attribute(\Attribute::TARGET_CLASS | \Attribute::IS_REPEATABLE)]
 final class ExactlyOneOf extends Constraint

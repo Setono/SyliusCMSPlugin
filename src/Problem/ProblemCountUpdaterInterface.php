@@ -12,6 +12,8 @@ use Setono\SyliusCMSPlugin\Model\EntryInterface;
  * through every entry. ProblemCountListener has the entries a write touches counted in the same request. A project
  * whose own problem kind depends on something else that changes calls update() with the entries it changes.
  * See "Problems" in docs/spec/admin.md
+ *
+ * @internal
  */
 interface ProblemCountUpdaterInterface
 {

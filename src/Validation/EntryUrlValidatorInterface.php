@@ -10,6 +10,8 @@ use Setono\SyliusCMSPlugin\Model\EntryInterface;
  * The checks of an entry's URLs, for a content type with its own URL: its slugs, other routes and other entries' URLs.
  * Each problem points at the slug field in its locale. See "Slugs", "Unique per channel and locale" and "Reserved URLs"
  * in docs/spec/urls-and-seo.md
+ *
+ * @internal
  */
 interface EntryUrlValidatorInterface
 {

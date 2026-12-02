@@ -6,6 +6,8 @@ namespace Setono\SyliusCMSPlugin\Problem;
 
 /**
  * How many errors and warnings there are, of an entry, of the presets or of the whole store
+ *
+ * @internal
  */
 final readonly class ProblemCount
 {

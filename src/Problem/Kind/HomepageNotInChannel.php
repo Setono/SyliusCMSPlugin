@@ -21,6 +21,8 @@ use Symfony\Component\Translation\TranslatableMessage;
  * since. It's fixed in the builder's settings, by putting the page back in the channel or taking the channel out of
  * "Homepage of". Both are on-save settings, whose save counts the page again. setono:cms:lint doesn't report it.
  * See "Homepage" in docs/spec/urls-and-seo.md and "Problems" in docs/spec/admin.md
+ *
+ * @internal
  */
 final readonly class HomepageNotInChannel implements ProblemKindInterface
 {

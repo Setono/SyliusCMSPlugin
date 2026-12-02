@@ -25,6 +25,8 @@ use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
  * _cms_share query parameter. It's the URL of the entry's draft, which is what the link shows, so it follows the draft's
  * slug. A snippet's is the URL of the host page of its placement, the page of its sample object, or a plain page. The
  * router's context is put back afterwards. See "Share links" in docs/spec/publishing.md
+ *
+ * @internal
  */
 final readonly class ShareLinkUrlGenerator implements ShareLinkUrlGeneratorInterface
 {

@@ -11,6 +11,8 @@ use Symfony\Component\Validator\Constraint;
  * The URL of a YouTube or Vimeo video, which the Video block embeds: a watch page, a share link, an embed URL and the
  * like (Video\VideoEmbed). An empty value passes, so it goes with required when one is needed. See "Video" in
  * docs/spec/blocks.md
+ *
+ * @internal
  */
 #[\Attribute(\Attribute::TARGET_PROPERTY | \Attribute::IS_REPEATABLE)]
 final class VideoEmbedUrl extends Constraint

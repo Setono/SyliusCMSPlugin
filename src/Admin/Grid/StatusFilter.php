@@ -19,6 +19,8 @@ use Sylius\Component\Grid\Filtering\FilterInterface;
  * The grid filter type "setono_sylius_cms_entry_status": the entry lists' status filter, with the values of
  * EntryStatusFilter. It filters on the rows in SQL that MySQL and PostgreSQL both run. A status it doesn't know lets
  * every entry through, as Sylius's filters do with values they don't offer
+ *
+ * @internal
  */
 final readonly class StatusFilter implements FilterInterface
 {

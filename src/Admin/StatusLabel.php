@@ -11,6 +11,8 @@ namespace Setono\SyliusCMSPlugin\Admin;
  * is overdue or failed has `at`, a \DateTimeImmutable in UTC, and a failed one a `reason`. The admin renders each code
  * with its own template,
  * `@SetonoSyliusCMSPlugin/admin/status_label/<code>.html.twig`, which gets the label as `label`
+ *
+ * @internal
  */
 final readonly class StatusLabel
 {

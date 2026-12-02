@@ -15,6 +15,8 @@ use Setono\SyliusCMSPlugin\Tree\StoredTreeSerializer;
  * with four spaces and ending with a newline. A preset with a UUID is an editor preset, which has its changedAt and no
  * thumbnail; one without is a code preset, which always has a thumbnail and whose starting point says whether it's the
  * default. See "Preset file format" in docs/spec/layouts-and-presets.md
+ *
+ * @internal
  */
 final readonly class PresetSerializer
 {

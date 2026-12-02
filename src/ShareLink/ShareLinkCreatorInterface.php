@@ -10,6 +10,8 @@ use Setono\SyliusCMSPlugin\Model\ShareLinkInterface;
 /**
  * Makes share links, from the builder or from Share draft on the entry's overview page.
  * See "Share links" in docs/spec/publishing.md
+ *
+ * @internal
  */
 interface ShareLinkCreatorInterface
 {

@@ -24,6 +24,8 @@ use Symfony\Contracts\Service\ResetInterface;
  * that refer to the field's former value, so writing products and taxons otherwise runs no query. An update is read in
  * preUpdate, which has its change set. Each entry is counted once, and an entry the flush deletes isn't. Other writes,
  * such as the builder's presence, count nothing
+ *
+ * @internal
  */
 final class ProblemCountListener implements ResetInterface
 {

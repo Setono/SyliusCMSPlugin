@@ -24,6 +24,8 @@ use Symfony\Contracts\Service\ResetInterface;
  * the context keys and the bindable properties. A deploy that adds or removes any of them, switches one off, or changes
  * a kind's class changes it. The routes aren't in it: setono:cms:check-routes counts again the entries it checks. It's
  * read once a request
+ *
+ * @internal
  */
 final class ProblemCountFingerprint implements ProblemCountFingerprintInterface, ResetInterface
 {

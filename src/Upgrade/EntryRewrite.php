@@ -6,6 +6,8 @@ namespace Setono\SyliusCMSPlugin\Upgrade;
 
 /**
  * What EntryRewriter rewrote of an entry
+ *
+ * @internal
  */
 final readonly class EntryRewrite
 {

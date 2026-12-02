@@ -14,6 +14,8 @@ use Symfony\Contracts\Service\ResetInterface;
  * Reads the counts stored with the entries, and finds the problems of the time-dependent kinds as of now. Before the
  * first read of a request, it has the entries counted again whose counts were made with other code, such as before a
  * deploy that removed a block type, so what it reads is current without anyone running a command
+ *
+ * @internal
  */
 final class ProblemCountProvider implements ProblemCountProviderInterface, ResetInterface
 {

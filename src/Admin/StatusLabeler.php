@@ -11,6 +11,9 @@ use Setono\SyliusCMSPlugin\Model\EntryInterface;
 use Setono\SyliusCMSPlugin\Model\ScheduledPublishInterface;
 use Setono\SyliusCMSPlugin\Targeting\AudienceMode;
 
+/**
+ * @internal
+ */
 final readonly class StatusLabeler implements StatusLabelerInterface
 {
     public function __construct(

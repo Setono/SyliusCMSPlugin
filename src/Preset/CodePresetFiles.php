@@ -10,6 +10,8 @@ use Setono\SyliusCMSPlugin\Registry\Code;
  * Finds the code preset files in directories: every *.json file directly in one is a code preset, whose code is its
  * file name without .json. Codes are unique across every directory, so a duplicate is refused, and the container build
  * that registers setono_sylius_cms.presets.paths fails. See "Code presets" in docs/spec/layouts-and-presets.md
+ *
+ * @internal
  */
 final class CodePresetFiles
 {

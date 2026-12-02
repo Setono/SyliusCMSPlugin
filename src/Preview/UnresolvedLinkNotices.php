@@ -24,6 +24,8 @@ use Symfony\Contracts\Translation\TranslatorInterface;
  * notices by their data-cms-unresolved-link attribute and flags their blocks in the tree. Shoppers and share links get
  * none. See "Left pane: the block tree" in docs/spec/builder.md and "References to unavailable entries" in
  * docs/spec/localization.md
+ *
+ * @internal
  */
 final readonly class UnresolvedLinkNotices implements BlockRendererInterface
 {

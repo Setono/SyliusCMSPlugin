@@ -14,6 +14,8 @@ namespace Setono\SyliusCMSPlugin\Json;
  * - an array that is a list is a JSON array
  *
  * An empty map is written as {} only when it's a stdClass or an empty ListedObject, because an empty PHP array is a list
+ *
+ * @internal
  */
 final class CanonicalJson
 {

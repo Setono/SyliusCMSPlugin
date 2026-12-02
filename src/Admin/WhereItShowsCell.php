@@ -8,6 +8,8 @@ namespace Setono\SyliusCMSPlugin\Admin;
  * A cell of the overview page's Where it shows grid, one channel and locale: Live, or why shoppers don't see the entry
  * there. Only the first reason that applies is given, in the order the constants list them. See "Entry overview page"
  * in docs/spec/admin.md and "When an entry shows" in docs/spec/content-model.md
+ *
+ * @internal
  */
 final readonly class WhereItShowsCell
 {

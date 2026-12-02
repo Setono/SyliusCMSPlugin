@@ -18,6 +18,8 @@ use Symfony\Component\Translation\TranslatableMessage;
  * them out. What's inside such a block goes with it, so it isn't looked into. A code preset is fixed in code, and an
  * editor preset by saving over it. See "Presets with invalid blocks" in docs/spec/layouts-and-presets.md and "Problems"
  * in docs/spec/admin.md
+ *
+ * @internal
  */
 final readonly class PresetWithRemovedBlockTypes implements PresetProblemKindInterface
 {

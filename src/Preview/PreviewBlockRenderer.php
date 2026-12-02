@@ -24,6 +24,8 @@ use Setono\SyliusCMSPlugin\Rendering\RenderContext;
  * A Snippet block is marked, but the snippet's blocks it shows aren't: they're another entry's, edited there.
  *
  * The marker format is internal: only the bridge reads it (assets/builder/src/bridge/markers.ts)
+ *
+ * @internal
  */
 final readonly class PreviewBlockRenderer implements BlockRendererInterface
 {

@@ -7,6 +7,8 @@ namespace Setono\SyliusCMSPlugin\Validation;
 /**
  * One thing publish refuses, pointing at where it is: a block's field, a block itself, one of a block's visibility
  * conditions or its parameters, one of the layout's fields, an entry field, or the entry
+ *
+ * @internal
  */
 final readonly class ValidationError implements \JsonSerializable
 {

@@ -14,6 +14,8 @@ use Setono\SyliusCMSPlugin\Repository\ScheduledPublishRepositoryInterface;
  * the entries whose start or end changes what shoppers see (EntryRepositoryInterface::findStartingAfter()), in time
  * order. Each source gives its first ones in SQL, so the first ones of all of them are among those. An overdue
  * scheduled publish needs attention instead. See "Overview" in docs/spec/admin.md
+ *
+ * @internal
  */
 final readonly class ComingUp
 {

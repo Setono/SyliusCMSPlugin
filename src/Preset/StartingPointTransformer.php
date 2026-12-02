@@ -16,6 +16,8 @@ use Symfony\Component\Translation\TranslatableMessage;
  * the locales the entry doesn't have are dropped as from blocks. When the code no longer has that layout, or has
  * disabled it, the content type's default layout is used without the values. A block or a layout saved with a newer
  * version than the code's refuses it. See "Starting points" in docs/spec/layouts-and-presets.md
+ *
+ * @internal
  */
 final readonly class StartingPointTransformer
 {

@@ -11,6 +11,8 @@ use Symfony\Contracts\Translation\TranslatorInterface;
  * A translation key in a code preset file, {"$trans": …, "$domain": …}, in place of a text: the preset's name, category
  * or description, or a translatable text-like field's value. Inserting the preset resolves it for each of the entry's
  * locales. See "Field values" in docs/spec/content-model.md and "Preset file format" in docs/spec/layouts-and-presets.md
+ *
+ * @internal
  */
 final readonly class TranslationKey implements TranslatableInterface
 {

@@ -12,6 +12,8 @@ use Setono\SyliusCMSPlugin\Targeting\Audience;
  * audience, on the pages its page scope matches, where the placements before it leave it room. Decided as the shop
  * decides, without rendering, but without a page or a shopper: only a catch-all placement before it is sure to match.
  * See "Placements" in docs/spec/admin.md and "Capped slots" in docs/spec/targeting.md
+ *
+ * @internal
  */
 final readonly class WinsFor
 {
