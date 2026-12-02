@@ -65,7 +65,7 @@ final class RegisterProblemKindsPass implements CompilerPassInterface
         }
 
         if ($container->hasDefinition(ProblemCountFingerprint::class)) {
-            $container->getDefinition(ProblemCountFingerprint::class)->setArgument(0, self::codeOf($container, array_map(static fn (Reference $kind): string => $classes[(string) $kind], $stored)));
+            $container->getDefinition(ProblemCountFingerprint::class)->setArgument(0, self::fileHashesOf($container, array_map(static fn (Reference $kind): string => $classes[(string) $kind], $stored)));
         }
 
         if ($container->hasDefinition(ProblemCountProvider::class)) {
@@ -118,16 +118,16 @@ final class RegisterProblemKindsPass implements CompilerPassInterface
     }
 
     /**
-     * The kinds' classes, each with a hash of its file, which the container is built again for when it changes, as in
-     * development
+     * The kinds' classes, each with a hash of its file, which it registers as a resource of the container, so the
+     * container is built again when one changes, as in development
      *
      * @param list<class-string> $classes
      *
      * @return array<class-string, string>
      */
-    private static function codeOf(ContainerBuilder $container, array $classes): array
+    private static function fileHashesOf(ContainerBuilder $container, array $classes): array
     {
-        $code = [];
+        $hashes = [];
         foreach ($classes as $class) {
             $file = (new \ReflectionClass($class))->getFileName();
             $hash = is_string($file) ? hash_file('xxh128', $file) : false;
@@ -137,10 +137,10 @@ final class RegisterProblemKindsPass implements CompilerPassInterface
             }
 
             $container->addResource(new FileResource($file));
-            $code[$class] = $hash;
+            $hashes[$class] = $hash;
         }
 
-        return $code;
+        return $hashes;
     }
 
     /**
