@@ -20,11 +20,17 @@ use Sylius\Bundle\ResourceBundle\AbstractResourceBundle;
 use Sylius\Bundle\ResourceBundle\SyliusResourceBundle;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 
+/**
+ * The bundle, which an app registers in config/bundles.php. Its class name is promised, and its methods, which the kernel
+ * calls, are internal. See "The model" in docs/spec/extending.md
+ */
 final class SetonoSyliusCMSPlugin extends AbstractResourceBundle
 {
     use SyliusPluginTrait;
 
     /**
+     * @internal
+     *
      * @return list<string>
      */
     public function getSupportedDrivers(): array
@@ -34,6 +40,9 @@ final class SetonoSyliusCMSPlugin extends AbstractResourceBundle
         ];
     }
 
+    /**
+     * @internal
+     */
     public function build(ContainerBuilder $container): void
     {
         parent::build($container);

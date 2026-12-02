@@ -339,6 +339,9 @@ final class PromisedSurface
      * shipped model's properties are internal.
      */
     public const MEMBERS = [
+        // The model: the bundle class, which an app registers by name, its methods the kernel's
+        'SetonoSyliusCMSPlugin' => [],
+
         // Resources: the entry repository's one promised member
         'Repository\EntryRepositoryInterface' => ['findReferencing()'],
         'Factory\EntryChannelFactoryInterface' => ['createForEntry()'],

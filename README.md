@@ -319,7 +319,8 @@ custom properties, the request attribute `_cms_preview_mode` and the stored JSON
 
 Anything else may change in any release: a type or member Extending doesn't list, and anything marked `@internal`, such
 as the plugin's services and their implementations, its repositories and factories, and the members of the shipped
-models other than their interfaces' methods. Every type in `src/` that isn't promised is marked `@internal`, so your IDE
+models other than their interfaces' methods, their constructors and `createTranslation()`. Every type in `src/` that
+isn't promised is marked `@internal`, and so is every member Extending doesn't list of a type it promises, so your IDE
 and static analysis flag it when your code uses one.
 
 ## Caching

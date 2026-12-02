@@ -414,8 +414,8 @@ final class PromisedSurfaceTest extends AbstractExtensionTestCase
     }
 
     /**
-     * The public and protected members the type itself declares, or takes from a trait, by name, each with whether it's
-     * marked @internal
+     * The public and protected members the type itself declares, or takes from a trait of the plugin's, by name, each
+     * with whether it's marked @internal. A vendor trait's members, such as Sylius's SyliusPluginTrait's, are the vendor's
      *
      * @param \ReflectionClass<object> $class
      *
@@ -426,7 +426,7 @@ final class PromisedSurfaceTest extends AbstractExtensionTestCase
         $members = [];
         foreach ($class->getMethods() as $method) {
             // An enum's cases(), from() and tryFrom() are PHP's own
-            if (!$method->isPrivate() && !$method->isInternal() && $method->getDeclaringClass()->getName() === $class->getName()) {
+            if (!$method->isPrivate() && !$method->isInternal() && $method->getDeclaringClass()->getName() === $class->getName() && str_starts_with((string) $method->getFileName(), (string) realpath(self::SRC))) {
                 $members[$method->getName() . '()'] = self::isInternal($method);
             }
         }
