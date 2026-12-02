@@ -297,10 +297,9 @@ final class PromisedSurface
     ];
 
     /**
-     * The promised types whose class names alone are promised: their own public and protected members are all marked
-     *
-     * @internal. PromisedSurfaceTest checks them as types, as TYPES are, and as types with no promised member, as MEMBERS
-     * lists them
+     * The promised types whose class names alone are promised: each of their own public and protected members is marked
+     * as internal. PromisedSurfaceTest checks them as types, as TYPES are, and as types with no promised member, as
+     * MEMBERS lists them
      */
     public const CLASS_NAMES = [
         // The model: the bundle class, which an app registers in config/bundles.php, its methods the kernel's
