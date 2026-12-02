@@ -8,9 +8,8 @@ use Setono\SyliusCMSPlugin\Model\MediaItemInterface;
 
 /**
  * Saves a media item's metadata. Media items have no drafts, so it takes effect at once wherever the media item is used
- * (ADR 0013). See "Changes take effect on save" in docs/spec/media.md
- *
- * @internal
+ * (ADR 0013), with the bookkeeping the model's setters leave out. A project injects it by this interface. See "Changes
+ * take effect on save" in docs/spec/media.md and "Writing content" in docs/spec/extending.md
  */
 interface MediaItemSaverInterface
 {

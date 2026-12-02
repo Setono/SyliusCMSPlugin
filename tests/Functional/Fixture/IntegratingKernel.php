@@ -4,9 +4,13 @@ declare(strict_types=1);
 
 namespace Setono\SyliusCMSPlugin\Tests\Functional\Fixture;
 
+use Setono\SyliusCMSPlugin\Factory\EntryAudienceGroupFactoryInterface;
+use Setono\SyliusCMSPlugin\Factory\EntryChannelFactoryInterface;
 use Setono\SyliusCMSPlugin\Homepage\HomepageProviderInterface;
+use Setono\SyliusCMSPlugin\Media\MediaItemSaverInterface;
 use Setono\SyliusCMSPlugin\Media\MediaUploaderInterface;
 use Setono\SyliusCMSPlugin\Publishing\EntryPublisherInterface;
+use Setono\SyliusCMSPlugin\Publishing\EntrySettingsSaverInterface;
 use Setono\SyliusCMSPlugin\Query\EntryOrderInterface;
 use Setono\SyliusCMSPlugin\Query\VisibleEntriesQueryInterface;
 use Setono\SyliusCMSPlugin\Routing\EntryUrlGeneratorInterface;
@@ -40,6 +44,10 @@ final class IntegratingKernel extends FixtureKernel
                 new Reference(HomepageProviderInterface::class),
                 new Reference(EntryPublisherInterface::class),
                 new Reference(MediaUploaderInterface::class),
+                new Reference(EntrySettingsSaverInterface::class),
+                new Reference(MediaItemSaverInterface::class),
+                new Reference(EntryChannelFactoryInterface::class),
+                new Reference(EntryAudienceGroupFactoryInterface::class),
             ])
             ->setPublic(true)
         ;

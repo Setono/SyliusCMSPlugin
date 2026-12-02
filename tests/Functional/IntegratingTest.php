@@ -6,8 +6,16 @@ namespace Setono\SyliusCMSPlugin\Tests\Functional;
 
 use Doctrine\Persistence\ObjectManager;
 use Setono\SyliusCMSPlugin\Event\EntryPublished;
+use Setono\SyliusCMSPlugin\Event\EntrySettingsChanged;
+use Setono\SyliusCMSPlugin\Event\MediaItemSaved;
+use Setono\SyliusCMSPlugin\Media\InvalidMediaChangeException;
+use Setono\SyliusCMSPlugin\Media\MediaItemMetadata;
+use Setono\SyliusCMSPlugin\Model\EntryAudienceGroup;
+use Setono\SyliusCMSPlugin\Model\EntryChannel;
 use Setono\SyliusCMSPlugin\Model\EntryTranslationInterface;
 use Setono\SyliusCMSPlugin\Model\PageInterface;
+use Setono\SyliusCMSPlugin\Publishing\EntrySettings;
+use Setono\SyliusCMSPlugin\Publishing\InvalidEntrySettingsException;
 use Setono\SyliusCMSPlugin\Rendering\RenderContext;
 use Setono\SyliusCMSPlugin\Tests\Functional\Fixture\IntegratingKernel;
 use Setono\SyliusCMSPlugin\Tests\Functional\Fixture\ProjectIntegration;
@@ -127,6 +135,64 @@ final class IntegratingTest extends KernelTestCase
         self::assertSame($uploaded->mediaItem->getUuid(), $again->mediaItem->getUuid());
     }
 
+    /**
+     * @test
+     */
+    public function it_saves_an_entry_s_settings_as_the_admin_does_and_dispatches_entry_settings_changed(): void
+    {
+        $page = self::createPage('About us', 'about-us', published: true);
+        $page->setChangedAt(new \DateTimeImmutable('2020-01-01T00:00:00Z'));
+        self::manager()->flush();
+        $changed = self::dispatched(EntrySettingsChanged::class);
+
+        $settings = EntrySettings::of($page);
+        self::integration()->settingsSaver->save($page, new EntrySettings(enabled: false, dateWindow: $settings->dateWindow, channels: $settings->channels, audience: $settings->audience));
+
+        self::assertFalse($page->isEnabled());
+        self::assertGreaterThan(new \DateTimeImmutable('2020-01-01T00:00:00Z'), $page->getChangedAt());
+        self::assertEquals([new EntrySettingsChanged($page->getUuid(), [EntrySettingsChanged::ENABLED])], $changed->getArrayCopy());
+        self::assertNull(self::integration()->entryUrls->generate($page, self::context()));
+
+        $this->expectException(InvalidEntrySettingsException::class);
+        self::integration()->settingsSaver->save($page, new EntrySettings(enabled: true, dateWindow: $settings->dateWindow, channels: $settings->channels, audience: $settings->audience, position: 1));
+    }
+
+    /**
+     * @test
+     */
+    public function it_saves_a_media_item_s_metadata_as_the_library_does_and_dispatches_media_item_saved(): void
+    {
+        $mediaItem = self::integration()->uploader->upload(new \SplFileInfo($this->fileToUpload('red-square.png', self::png())), 'red-square.png', null)->mediaItem;
+        $mediaItem->setChangedAt(new \DateTimeImmutable('2020-01-01T00:00:00Z'));
+        $saved = self::dispatched(MediaItemSaved::class);
+
+        self::integration()->mediaItemSaver->save($mediaItem, MediaItemMetadata::of($mediaItem)->withAltTexts(['en_US' => 'A red square']));
+
+        self::assertSame('A red square', $mediaItem->getAltText('en_US'));
+        self::assertGreaterThan(new \DateTimeImmutable('2020-01-01T00:00:00Z'), $mediaItem->getChangedAt());
+        self::assertEquals([new MediaItemSaved($mediaItem->getUuid())], $saved->getArrayCopy());
+
+        $this->expectException(InvalidMediaChangeException::class);
+        $metadata = MediaItemMetadata::of($mediaItem);
+        self::integration()->mediaItemSaver->save($mediaItem, new MediaItemMetadata(name: '', folder: null, credit: null, altTexts: $metadata->altTexts, focalPoint: $metadata->focalPoint, poster: null));
+    }
+
+    /**
+     * @test
+     */
+    public function it_creates_the_rows_of_an_entry_s_channels_and_audience_groups_of_the_configured_models(): void
+    {
+        $page = self::createPage('About us', 'about-us', channels: ['WEB']);
+
+        $channel = self::integration()->entryChannels->createForEntry($page, 'MOBILE');
+        $group = self::integration()->entryAudienceGroups->createForEntry($page, '@guest');
+
+        self::assertInstanceOf(EntryChannel::class, $channel);
+        self::assertSame([$page, 'MOBILE'], [$channel->getEntry(), $channel->getCode()]);
+        self::assertInstanceOf(EntryAudienceGroup::class, $group);
+        self::assertSame([$page, '@guest'], [$group->getEntry(), $group->getCode()]);
+    }
+
     private static function integration(): ProjectIntegration
     {
         $integration = self::getContainer()->get(ProjectIntegration::class);
@@ -167,5 +233,26 @@ final class IntegratingTest extends KernelTestCase
         $eventDispatcher = self::getContainer()->get('event_dispatcher');
 
         return $eventDispatcher;
+    }
+
+    /**
+     * The events of the class dispatched from now on, in order
+     *
+     * @template T of object
+     *
+     * @param class-string<T> $class
+     *
+     * @return \ArrayObject<int, T>
+     */
+    private static function dispatched(string $class): \ArrayObject
+    {
+        /** @var \ArrayObject<int, T> $events */
+        $events = new \ArrayObject();
+        self::eventDispatcher()->addListener($class, static function (object $event) use ($class, $events): void {
+            \assert($event instanceof $class);
+            $events->append($event);
+        });
+
+        return $events;
     }
 }

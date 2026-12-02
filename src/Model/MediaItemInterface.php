@@ -16,8 +16,9 @@ use Sylius\Resource\Model\TranslatableInterface;
  * one value per locale. See "What the library holds" and "Metadata" in docs/spec/media.md
  *
  * Its methods marked @internal are the plugin's bookkeeping, which only its services call: the UUID an import keeps,
- * what's read from its file when it's uploaded or replaced, and when it last changed. See "Media items" under
- * "Resources" in docs/spec/extending.md
+ * what's read from its file when it's uploaded or replaced, and when it last changed. Its setters change the model
+ * only: MediaItemSaverInterface saves its metadata with changedAt and MediaItemSaved, as the media library does. See
+ * "Media items" under "Resources" in docs/spec/extending.md
  *
  * @method Collection<string, MediaItemTranslationInterface> getTranslations() indexed by locale
  */

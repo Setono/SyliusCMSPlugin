@@ -4,9 +4,13 @@ declare(strict_types=1);
 
 namespace Setono\SyliusCMSPlugin\Tests\Functional\Fixture;
 
+use Setono\SyliusCMSPlugin\Factory\EntryAudienceGroupFactoryInterface;
+use Setono\SyliusCMSPlugin\Factory\EntryChannelFactoryInterface;
 use Setono\SyliusCMSPlugin\Homepage\HomepageProviderInterface;
+use Setono\SyliusCMSPlugin\Media\MediaItemSaverInterface;
 use Setono\SyliusCMSPlugin\Media\MediaUploaderInterface;
 use Setono\SyliusCMSPlugin\Publishing\EntryPublisherInterface;
+use Setono\SyliusCMSPlugin\Publishing\EntrySettingsSaverInterface;
 use Setono\SyliusCMSPlugin\Routing\EntryUrlGeneratorInterface;
 use Setono\SyliusCMSPlugin\Seo\CanonicalUrlGeneratorInterface;
 use Setono\SyliusCMSPlugin\Seo\MetaValuesInterface;
@@ -24,6 +28,10 @@ final readonly class ProjectIntegration
         public HomepageProviderInterface $homepages,
         public EntryPublisherInterface $publisher,
         public MediaUploaderInterface $uploader,
+        public EntrySettingsSaverInterface $settingsSaver,
+        public MediaItemSaverInterface $mediaItemSaver,
+        public EntryChannelFactoryInterface $entryChannels,
+        public EntryAudienceGroupFactoryInterface $entryAudienceGroups,
     ) {
     }
 }

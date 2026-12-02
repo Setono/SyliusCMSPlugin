@@ -123,6 +123,8 @@ final class PromisedSurface
         'Model\Snippet',
         'Model\SnippetInterface',
         'Repository\EntryRepositoryInterface',
+        'Factory\EntryChannelFactoryInterface',
+        'Factory\EntryAudienceGroupFactoryInterface',
         'Targeting\Audience',
         'Targeting\AudienceMode',
         'Targeting\DateWindow',
@@ -255,7 +257,13 @@ final class PromisedSurface
         'Publishing\EntryPublisherInterface',
         'Publishing\InvalidEntryException',
         'Publishing\PublishVetoedException',
+        'Publishing\EntrySettingsSaverInterface',
+        'Publishing\EntrySettings',
+        'Publishing\InvalidEntrySettingsException',
         'Media\MediaUploaderInterface',
+        'Media\MediaItemSaverInterface',
+        'Media\MediaItemMetadata',
+        'Media\InvalidMediaChangeException',
         'Media\RefusedFileException',
         'Media\UploadResult',
         'Validation\ValidationError',
@@ -333,6 +341,8 @@ final class PromisedSurface
     public const MEMBERS = [
         // Resources: the entry repository's one promised member
         'Repository\EntryRepositoryInterface' => ['findReferencing()'],
+        'Factory\EntryChannelFactoryInterface' => ['createForEntry()'],
+        'Factory\EntryAudienceGroupFactoryInterface' => ['createForEntry()'],
         'Tree\StoredTree' => ['__construct()', '$layout', '$blocks', 'allBlocks()'],
         'Tree\StoredBlock' => ['__construct()', '$key', '$type', '$version', '$style', '$fields', '$translated', '$conditions', '$children'],
         'Tree\StoredLayout' => ['__construct()', '$code', '$version', '$fields', '$translated'],
@@ -386,6 +396,8 @@ final class PromisedSurface
 
         // Integrating
         'Publishing\EntryPublisherInterface' => ['publish()'],
+        'Publishing\EntrySettings' => ['__construct()', '$enabled', '$dateWindow', '$channels', '$audience', '$homepageOf', '$position', 'of()'],
+        'Media\MediaItemMetadata' => ['__construct()', '$name', '$folder', '$credit', '$altTexts', '$focalPoint', '$poster', 'of()', 'withAltTexts()'],
         'Media\RefusedFileException' => ['$reason'],
         'Validation\ValidationError' => ['__construct()', '$block', '$field', '$locale', '$message', '$condition', '$inLayout'],
 

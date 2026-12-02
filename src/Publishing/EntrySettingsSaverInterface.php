@@ -7,7 +7,8 @@ namespace Setono\SyliusCMSPlugin\Publishing;
 use Setono\SyliusCMSPlugin\Model\EntryInterface;
 
 /**
- * @internal
+ * Saves an entry's on-save settings as the admin does, with the bookkeeping the model's setters leave out. A project
+ * injects it by this interface. See "Writing content" in docs/spec/extending.md
  */
 interface EntrySettingsSaverInterface
 {

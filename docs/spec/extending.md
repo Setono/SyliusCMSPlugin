@@ -252,7 +252,7 @@ setono_sylius_cms:
 
 - **The project's model** extends the shipped model, which implements the interface. The shipped models are Doctrine mapped superclasses, so the project maps its class as an entity on the shipped model's table, as Sylius has projects map an overridden model, and can add columns of its own. A content type's model is the exception: it's a subclass in `entry`'s single table ([Content types](#content-types)). Wherever the plugin creates, loads or relates a row, it goes through the resource's model, factory and repository, so the admin, the builder and the storefront get the project's class.
 - **The interface is the contract.** A project reads and changes a row through its interface's methods: the shipped model's properties are internal. Methods marked `@internal` are the plugin's bookkeeping, such as what an import keeps and what publishing records, and only its services call them.
-- **Repositories and factories** are set by the `repository` and `factory` keys every Sylius resource has, but the shipped repository and factory classes, and their interfaces, are internal, so a project that replaces one follows their changes. The one promised member is `Setono\SyliusCMSPlugin\Repository\EntryRepositoryInterface::findReferencing()`, which a [reference problem kind](#problem-kinds) calls, injecting the entry repository by that interface. `entry` and the content types also have Sylius's `ResourceController`, for the admin's entry lists.
+- **Repositories and factories** are set by the `repository` and `factory` keys every Sylius resource has, but the shipped repository and factory classes, and their interfaces, are internal, so a project that replaces one follows their changes. Three members are promised. `Setono\SyliusCMSPlugin\Repository\EntryRepositoryInterface::findReferencing()` is what a [reference problem kind](#problem-kinds) calls, injecting the entry repository by that interface. `Setono\SyliusCMSPlugin\Factory\EntryChannelFactoryInterface::createForEntry(EntryInterface $entry, string $code)` and `EntryAudienceGroupFactoryInterface::createForEntry()`, in the same namespace, create the configured model's row that puts the entry in the channel with the code, or the customer group value in its audience's groups, for `addChannel()` and `addAudienceGroup()`: their `createNew()` throws, as a row always belongs to an entry. `entry` and the content types also have Sylius's `ResourceController`, for the admin's entry lists.
 - **Rows the plugin alone writes**, such as drafts, revisions and the usage index, promise their reads only: every method that changes them is `@internal`.
 
 The models are in `Setono\SyliusCMSPlugin\Model`, each named as its interface without `Interface`. Apart from the content types, which share `entry`'s table, each is mapped to the table `setono_sylius_cms__<name>`, and a translation to `setono_sylius_cms__<name>_translation`:
@@ -300,6 +300,8 @@ The models are in `Setono\SyliusCMSPlugin\Model`, each named as its interface wi
 
 `getTranslation()` gives an `EntryTranslationInterface`, with `getTitle()`, `getSlug()`, `getMetaTitle()`, `getMetaDescription()` and `isShown()` (the translation isn't held back) and their setters. A content type's interface adds its own fields' methods, such as `BlogPostInterface::getPublishedAt()`.
 
+The setters change the model only, as a Doctrine entity's do: they don't bump `changedAt` or dispatch an event. A project saves an entry's on-save settings as the admin does, with `changedAt` bumped, the homepage taken off the page that had it and `EntrySettingsChanged` dispatched, through `EntrySettingsSaverInterface` ([Writing content](#writing-content)).
+
 `Setono\SyliusCMSPlugin\Targeting\DateWindow` has `from` and `until` (`?DateTimeImmutable`, in UTC, to the second: "Show from" inclusive and "Show until" exclusive), its constructor `new DateWindow(?DateTimeImmutable $from = null, ?DateTimeImmutable $until = null)`, which throws an `InvalidArgumentException` when `until` doesn't come after `from`, and `contains(DateTimeImmutable $at): bool`. `Audience`, in the same namespace, has `mode`, an `AudienceMode` case (`Everyone`, `Only` or `Except`), `groups` (sorted customer group values: codes, `@guest` and `@no_group`), its constructor `new Audience(AudienceMode $mode, iterable $groups = [])`, and `allows(string $customerGroup): bool`.
 
 The bookkeeping methods are internal: `setUuid()` and `setCreatedAt()`, which an import uses, `setChangedAt()`, `setLastEdited()`, `publish()`, which only records a publish, as a project publishes through `EntryPublisherInterface` ([Writing content](#writing-content)), the block tree's setter and its JSON (`setBlockTree()`, `getBlockTreeJson()`) and the translation state (`EntryTranslationInterface::getTranslated()` and `setTranslated()`). A project reads a translation's state through [`TranslationStateInterface`](#translation-state).
@@ -320,7 +322,7 @@ The bookkeeping methods are internal: `setUuid()` and `setCreatedAt()`, which an
 | `getPoster()`, `setPoster(?MediaItemInterface)` | A video's poster, an image media item. |
 | `getCreatedAt()`, `getChangedAt()` | In UTC. `changedAt` is when its metadata, focal point or file was last saved. |
 
-Its translations are `MediaItemTranslationInterface`, with `getAltText()` and `setAltText()`. The bookkeeping methods are internal: `setUuid()`, which an import uses, the setters of what's read from its file (`setKind()`, `setOriginalFilename()`, `setPath()`, `setMimeType()`, `setSize()`, `setDimensions()` and `setChecksum()`), which uploading, through `MediaUploaderInterface` ([Writing content](#writing-content)), and [replacing a file](media.md#replacing-a-file) set, and `setChangedAt()`.
+Its translations are `MediaItemTranslationInterface`, with `getAltText()` and `setAltText()`. The setters change the model only: a project saves a media item's metadata as the media library does, checked, with `changedAt` bumped and `MediaItemSaved` dispatched, through `MediaItemSaverInterface` ([Writing content](#writing-content)). The bookkeeping methods are internal: `setUuid()`, which an import uses, the setters of what's read from its file (`setKind()`, `setOriginalFilename()`, `setPath()`, `setMimeType()`, `setSize()`, `setDimensions()` and `setChecksum()`), which uploading, through `MediaUploaderInterface` ([Writing content](#writing-content)), and [replacing a file](media.md#replacing-a-file) set, and `setChangedAt()`.
 
 ## Field types
 
@@ -1119,7 +1121,7 @@ interface HomepageProviderInterface
 
 ### Writing content
 
-A project that writes content from code, such as an import from a PIM or a deploy script, publishes and uploads through the same services as the admin:
+A project that writes content from code, such as an import from a PIM or a deploy script, publishes, uploads and saves through the same services as the admin:
 
 ```php
 namespace Setono\SyliusCMSPlugin\Publishing;
@@ -1151,11 +1153,40 @@ interface MediaUploaderInterface
      */
     public function upload(\SplFileInfo $file, string $originalFilename, ?MediaFolderInterface $folder, bool $copy = false): UploadResult;
 }
+
+interface MediaItemSaverInterface
+{
+    /**
+     * Saves what differs from the media item's metadata, as the media library does, bumps its changedAt and dispatches
+     * MediaItemSaved once the transaction commits. Saving what it already has changes nothing.
+     *
+     * @throws InvalidMediaChangeException
+     */
+    public function save(MediaItemInterface $mediaItem, MediaItemMetadata $metadata): void;
+}
+```
+
+```php
+namespace Setono\SyliusCMSPlugin\Publishing;
+
+interface EntrySettingsSaverInterface
+{
+    /**
+     * Saves the entry's on-save settings as its overview page does. When something changed, it bumps changedAt and
+     * dispatches EntrySettingsChanged with what changed once the transaction commits. A page made the homepage of a
+     * channel takes it off the page that was its homepage, which gets its own EntrySettingsChanged.
+     *
+     * @throws InvalidEntrySettingsException
+     */
+    public function save(EntryInterface $entry, EntrySettings $settings): void;
+}
 ```
 
 - **Publishing** runs every step of [Publishing now](publishing.md#publishing-now) in one transaction, for a persisted entry. It dispatches `BeforeEntryPublish` with `scheduled` `false` inside the transaction, and `EntryPublished` once the transaction commits ([Events](#events)). It ends a scheduled publish the entry has. A refused or vetoed publish changes nothing. The interface's `publishScheduled()` is the Messenger worker's, and isn't part of the contract.
 - **Refused publishes.** `InvalidEntryException::errors` lists what validation found, each a `Setono\SyliusCMSPlugin\Validation\ValidationError`: `block` (the key of the block it's in, or `null`), `field` (the field, or a visibility condition's parameter, or `null` when it's about the block, the condition or the entry as a whole), `locale` (the locale of a translatable value, or `null`), `message` (translated), `condition` (the index, from 0, of the block's visibility condition it's in, or `null`) and `inLayout` (`true` when it's in the tree's layout rather than the entry). A decorator of the publisher that refuses an entry of its own accord throws `new InvalidEntryException([new ValidationError(block: null, field: 'title', locale: 'en_US', message: …)])`, the constructor taking those properties as named arguments, `message` as a string or a `Stringable`, and `condition` and `inLayout` optional.
 - **Uploading** checks the file as the media library checks an upload, against `media.types` and the upload limit of the PHP that runs it ([Media](media.md#uploading)). `RefusedFileException` refuses a file, with the message editors would see (its `reason`, a `TranslatableMessage`). `UploadResult` (`Setono\SyliusCMSPlugin\Media\UploadResult`) has `mediaItem` and `duplicate`, which is `true` when the answer is the existing media item, and is built with `UploadResult::created($mediaItem)` or `UploadResult::duplicateOf($mediaItem)`. A new media item isn't used anywhere yet, so an upload dispatches no event.
+- **A media item's metadata** is a `Setono\SyliusCMSPlugin\Media\MediaItemMetadata`: `name`, `folder` (`?MediaFolderInterface`, `null` for Unsorted), `credit` (`?string`), `altTexts` (locale code to alt text, without empty ones), `focalPoint` (a `FocalPoint`) and `poster` (`?MediaItemInterface`), its constructor taking them as named arguments. `MediaItemMetadata::of($mediaItem)` is what a media item has, and `withAltTexts(array $altTexts)` the same metadata with the alt texts given by locale changed, an empty or `null` one removed. The saver trims the name and the credit, and refuses with `InvalidMediaChangeException`, whose message says why, an empty name, a name or credit over 255 characters, alt text or a focal point on what isn't an image, a poster on what isn't a video or that isn't an image, and alt text in a locale none of the store's channels has.
+- **An entry's on-save settings** ([Publishing](publishing.md#what-takes-effect-on-save)) are a `Setono\SyliusCMSPlugin\Publishing\EntrySettings`: `enabled`, `dateWindow` (a `DateWindow`), `channels` (channel codes), `audience` (an `Audience`), `homepageOf` (the codes of the channels a page is the homepage of, `[]` by default and for any other content type) and `position` (`?int`, only for a content type ordered by position, `null` by default), its constructor taking them as named arguments and sorting the codes. `EntrySettings::of($entry)` is what an entry has. The saver refuses with `InvalidEntrySettingsException`, whose message says why, channels where another entry has published one of the entry's published URLs, homepages for an entry that isn't a page or of a channel it isn't in, and a position for an entry of a content type ordered otherwise.
 
 ## Events
 

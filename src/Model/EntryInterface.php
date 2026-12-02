@@ -17,7 +17,8 @@ use Sylius\Resource\Model\TranslatableInterface;
  *
  * Its methods marked @internal are the plugin's bookkeeping, which only its services call: the UUID and the time it was
  * created that an import keeps, when it last changed, was edited and was published, and the block tree as it's stored.
- * See "Entries" under "Resources" in docs/spec/extending.md
+ * Its setters change the model only: EntrySettingsSaverInterface saves the on-save settings with changedAt and
+ * EntrySettingsChanged, as the admin does. See "Entries" under "Resources" in docs/spec/extending.md
  *
  * @method EntryTranslationInterface getTranslation(?string $locale = null)
  * @method Collection<string, EntryTranslationInterface> getTranslations() indexed by locale
@@ -101,8 +102,8 @@ interface EntryInterface extends ResourceInterface, TranslatableInterface
     public function getChannelCodes(): array;
 
     /**
-     * Its channel rows. Change them through ChannelsAndAudienceModifierInterface, which creates rows through the
-     * entry_channel resource's factory
+     * Its channel rows. Change them through EntrySettingsSaverInterface, or add a row the entry_channel resource's
+     * factory creates, EntryChannelFactoryInterface::createForEntry()
      *
      * @return Collection<array-key, EntryChannelInterface>
      */
@@ -123,13 +124,13 @@ interface EntryInterface extends ResourceInterface, TranslatableInterface
     public function getAudience(): Audience;
 
     /**
-     * Change the audience through ChannelsAndAudienceModifierInterface, which changes the mode and the groups together
+     * Change the audience through EntrySettingsSaverInterface, which changes the mode and the groups together
      */
     public function setAudienceMode(AudienceMode $mode): void;
 
     /**
-     * The rows of the groups its audience mode applies to. Change them through ChannelsAndAudienceModifierInterface,
-     * which creates rows through the entry_audience_group resource's factory
+     * The rows of the groups its audience mode applies to. Change them through EntrySettingsSaverInterface, or add a row
+     * the entry_audience_group resource's factory creates, EntryAudienceGroupFactoryInterface::createForEntry()
      *
      * @return Collection<array-key, EntryAudienceGroupInterface>
      */
