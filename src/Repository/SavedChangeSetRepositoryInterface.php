@@ -9,6 +9,8 @@ use Setono\SyliusCMSPlugin\Model\EntryInterface;
 
 /**
  * The saves of entries' working copies, numbered by the lock token the working copy has after each
+ *
+ * @internal
  */
 interface SavedChangeSetRepositoryInterface
 {

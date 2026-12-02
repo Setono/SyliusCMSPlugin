@@ -6,6 +6,8 @@ namespace Setono\SyliusCMSPlugin\Transfer\Import;
 
 /**
  * What an import does with a record of the export. See "What an import does" in docs/spec/transfer.md
+ *
+ * @internal
  */
 enum ImportAction: string
 {

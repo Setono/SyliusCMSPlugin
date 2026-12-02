@@ -9,26 +9,20 @@ use Setono\SyliusCMSPlugin\Rendering\RenderContext;
 
 /**
  * The entries a shopper may see. Listings, sources and URL lookups build on it, so they filter on visibility in SQL,
- * before they page. See "Visible queries" in docs/spec/sources.md
+ * before they page. A project decorates or replaces it by implementing createQueryBuilder() alone. See "Visible queries"
+ * in docs/spec/sources.md
  */
 interface VisibleEntriesQueryInterface
 {
     /**
-     * One content type's entries that are visible in the render context: published, enabled, inside their date window,
-     * in the channel, with a translation in the locale that has a title and isn't held back, and in the shopper's
-     * audience. Root alias "entry". No ORDER BY
+     * The query's root alias, which a source builds on and EntryOrderInterface orders
      */
-    public function createQueryBuilder(string $contentType, RenderContext $context): QueryBuilder;
+    public const ROOT_ALIAS = 'entry';
 
     /**
-     * Why each of these entries of one content type isn't visible in the render context: the first rule it fails, from
-     * the rules createQueryBuilder() filters on, read with one query. Such as for the profiler panel, which says why a
-     * placement's snippet doesn't show
-     *
-     * @param list<string> $uuids
-     *
-     * @return array<string, NotVisibleReason> by UUID, leaving out the visible entries, and the UUIDs no entry of the
-     *                                         content type has
+     * One content type's entries that are visible in the render context: published, enabled, inside their date window,
+     * in the channel, with a translation in the locale that has a title and isn't held back, and in the shopper's
+     * audience. Root alias ROOT_ALIAS, "entry". No ORDER BY
      */
-    public function whyNotVisible(string $contentType, array $uuids, RenderContext $context): array;
+    public function createQueryBuilder(string $contentType, RenderContext $context): QueryBuilder;
 }

@@ -12,6 +12,8 @@ use Setono\SyliusCMSPlugin\Registry\ContentTypeRegistryInterface;
  * built-in one, Page or Snippet, nor another's category content type, which is reached through its collection. The
  * shipped ones, such as the blog, come first, then a project's own, each in the order it's registered. See "Navigation"
  * and "Entry lists" in docs/spec/admin.md
+ *
+ * @internal
  */
 final readonly class Collections
 {

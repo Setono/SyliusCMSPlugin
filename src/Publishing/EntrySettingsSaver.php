@@ -25,6 +25,8 @@ use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
  * the channel off the page that was its homepage, whose "Homepage of" changes too, with the rules of
  * HomepageModifierInterface (docs/spec/urls-and-seo.md#homepage). Only an entry of a content type ordered by position
  * has a position
+ *
+ * @internal
  */
 final readonly class EntrySettingsSaver implements EntrySettingsSaverInterface
 {

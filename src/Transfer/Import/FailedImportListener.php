@@ -16,6 +16,8 @@ use Symfony\Component\Messenger\Exception\HandlerFailedException;
  * an unexpected error and no retry is left: the import records the error and stops waiting, and its zip is deleted. A
  * refused import never gets here, as the handler records the refusal and returns. See "Who runs it" in
  * docs/spec/transfer.md
+ *
+ * @internal
  */
 final readonly class FailedImportListener
 {

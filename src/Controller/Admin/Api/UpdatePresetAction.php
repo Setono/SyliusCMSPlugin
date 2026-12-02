@@ -16,6 +16,8 @@ use Symfony\Contracts\Translation\TranslatorInterface;
  * Renames or recategorises an editor preset, at once, from the builder's Presets tab: the body holds what changes of
  * {"name": …, "category": …, "description": …}, an empty category or description for none. See "Editor presets" in
  * docs/spec/layouts-and-presets.md and "JSON endpoints" in docs/spec/builder.md
+ *
+ * @internal
  */
 final readonly class UpdatePresetAction
 {

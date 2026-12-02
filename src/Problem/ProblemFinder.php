@@ -7,6 +7,9 @@ namespace Setono\SyliusCMSPlugin\Problem;
 use Setono\SyliusCMSPlugin\Model\EntryInterface;
 use Setono\SyliusCMSPlugin\Publishing\WorkingCopyProviderInterface;
 
+/**
+ * @internal
+ */
 final readonly class ProblemFinder implements ProblemFinderInterface
 {
     /**

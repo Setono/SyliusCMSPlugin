@@ -23,6 +23,8 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
  * previewed working copy as the page's entry, or a snippet's sample object. Its parameters' references load as they do before rendering. A source
  * the code no longer has yields nothing. It changes nothing, so it needs no CSRF token. See "Sources" and "JSON
  * endpoints" in docs/spec/builder.md
+ *
+ * @internal
  */
 final readonly class SourceCountAction
 {

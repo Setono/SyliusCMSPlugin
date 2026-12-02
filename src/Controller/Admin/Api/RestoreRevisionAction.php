@@ -15,6 +15,8 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
  * Copies a revision into the draft, replacing what it held. It answers like entry_show, with the restored content, so
  * the builder loads it. While a scheduled publish locks the draft, it answers 423. See "Revisions" in
  * docs/spec/publishing.md
+ *
+ * @internal
  */
 final readonly class RestoreRevisionAction
 {

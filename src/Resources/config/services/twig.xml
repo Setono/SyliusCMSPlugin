@@ -11,6 +11,7 @@
             <argument type="service" id="Setono\SyliusCMSPlugin\Preview\FieldMarker"/>
             <argument type="service" id="Setono\SyliusCMSPlugin\Rendering\EntryFieldValues"/>
             <argument type="service" id="Setono\SyliusCMSPlugin\Preview\PreviewContext"/>
+            <argument type="service" id="Setono\SyliusCMSPlugin\Twig\RenderContexts"/>
 
             <tag name="twig.runtime"/>
         </service>
@@ -48,7 +49,7 @@
         </service>
 
         <service id="Setono\SyliusCMSPlugin\Twig\LinkRuntime" class="Setono\SyliusCMSPlugin\Twig\LinkRuntime">
-            <argument type="service" id="Setono\SyliusCMSPlugin\Link\Target\EntryLinkTarget"/>
+            <argument type="service" id="Setono\SyliusCMSPlugin\Routing\EntryUrlGeneratorInterface"/>
             <argument type="service" id="Setono\SyliusCMSPlugin\Link\Target\TaxonLinkTarget"/>
             <argument type="service" id="Setono\SyliusCMSPlugin\Twig\RenderContexts"/>
 

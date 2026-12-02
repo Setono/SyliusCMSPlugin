@@ -10,6 +10,8 @@ use Setono\SyliusCMSPlugin\Field\InnerBindingFieldHandlerInterface;
 
 /**
  * One field of a block type, a layout or a content type: a typed property with a field attribute
+ *
+ * @internal
  */
 final readonly class FieldMetadata
 {

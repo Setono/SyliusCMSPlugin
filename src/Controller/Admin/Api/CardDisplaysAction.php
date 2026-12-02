@@ -26,6 +26,8 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
  * and Related tell the content type they list on that page, and the picked entries are those the preview shows. It
  * changes nothing, so it needs no CSRF token. See "The Entries block" in docs/spec/collections.md and "JSON endpoints"
  * in docs/spec/builder.md
+ *
+ * @internal
  */
 final readonly class CardDisplaysAction
 {

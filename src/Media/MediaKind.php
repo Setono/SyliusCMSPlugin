@@ -18,6 +18,8 @@ enum MediaKind: string
      * The kinds that have a permanent URL, which links to them lead to: documents and videos. An image has none, since
      * templates render images through cms_image(). See "Permanent URLs" in docs/spec/media.md
      *
+     * @internal
+     *
      * @return list<self>
      */
     public static function withPermanentUrl(): array
@@ -25,6 +27,9 @@ enum MediaKind: string
         return array_values(array_filter(self::cases(), static fn (self $kind): bool => $kind->hasPermanentUrl()));
     }
 
+    /**
+     * @internal
+     */
     public function hasPermanentUrl(): bool
     {
         return self::Image !== $this;

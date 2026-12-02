@@ -7,6 +7,8 @@ namespace Setono\SyliusCMSPlugin\Rendering;
 /**
  * Whether a slot shows one of its placements, and if not, the first reason why, in the order a slot checks them. See
  * "Rendering a slot" in docs/spec/rendering.md
+ *
+ * @internal
  */
 enum PlacementOutcome: string
 {

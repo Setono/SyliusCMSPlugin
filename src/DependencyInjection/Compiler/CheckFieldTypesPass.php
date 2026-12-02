@@ -26,6 +26,8 @@ use Symfony\Component\DependencyInjection\ContainerBuilder;
  * An Entries field declared indexed anywhere but on a content type's own model fails it too, since only such a field,
  * shared by the entry's translations, has its UUIDs written to the reference table. It runs after the passes that
  * register those classes. See "Adding a field type" and "Field types" in docs/spec/extending.md
+ *
+ * @internal
  */
 final class CheckFieldTypesPass implements CompilerPassInterface
 {

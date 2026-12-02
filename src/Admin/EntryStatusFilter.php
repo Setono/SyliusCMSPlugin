@@ -6,6 +6,8 @@ namespace Setono\SyliusCMSPlugin\Admin;
 
 /**
  * The statuses an entry list filters on, in the order the filter offers them. See "Entry lists" in docs/spec/admin.md
+ *
+ * @internal
  */
 enum EntryStatusFilter: string
 {

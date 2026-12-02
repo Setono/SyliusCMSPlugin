@@ -7,6 +7,7 @@ namespace Setono\SyliusCMSPlugin\Tests\Functional\Query;
 use Doctrine\Persistence\ObjectManager;
 use Setono\SyliusCMSPlugin\Model\PageInterface;
 use Setono\SyliusCMSPlugin\Query\NotVisibleReason;
+use Setono\SyliusCMSPlugin\Query\NotVisibleReasonsInterface;
 use Setono\SyliusCMSPlugin\Query\VisibleEntriesQueryInterface;
 use Setono\SyliusCMSPlugin\Registry\UnknownContentTypeException;
 use Setono\SyliusCMSPlugin\Rendering\RenderContext;
@@ -195,11 +196,12 @@ final class VisibleEntriesQueryTest extends KernelTestCase
 
         $queryBuilder = self::query()->createQueryBuilder('page', self::context());
 
+        // ROOT_ALIAS names it
         self::assertSame(['entry'], $queryBuilder->getRootAliases());
         self::assertSame([], $queryBuilder->getDQLPart('orderBy'));
 
         /** @var list<PageInterface> $found */
-        $found = $queryBuilder->andWhere('entry.uuid = :uuid')->setParameter('uuid', $visible->getUuid())->getQuery()->getResult();
+        $found = $queryBuilder->andWhere(VisibleEntriesQueryInterface::ROOT_ALIAS . '.uuid = :uuid')->setParameter('uuid', $visible->getUuid())->getQuery()->getResult();
 
         self::assertSame([$visible->getUuid()], array_map(static fn (PageInterface $page): string => $page->getUuid(), $found));
     }
@@ -237,7 +239,7 @@ final class VisibleEntriesQueryTest extends KernelTestCase
         self::addTranslation($wholesale, 'da_DK', 'Kun engros');
         self::save($wholesale, static fn (PageInterface $page) => self::channelsAndAudience()->setAudience($page, Audience::only('wholesale')));
 
-        $reasons = self::query()->whyNotVisible('page', [
+        $reasons = self::reasons()->whyNotVisible('page', [
             $visible->getUuid(), $draft->getUuid(), $disabled->getUuid(), $ended->getUuid(), $elsewhere->getUuid(),
             $englishOnly->getUuid(), $heldBack->getUuid(), $wholesale->getUuid(), '0193a5be-0000-7000-8000-00000000dead',
         ], self::context(localeCode: 'da_DK'));
@@ -264,9 +266,9 @@ final class VisibleEntriesQueryTest extends KernelTestCase
     {
         $snippet = self::createSnippet('Unpublished snippet');
 
-        self::assertSame([], self::query()->whyNotVisible('page', [$snippet->getUuid()], self::context()));
-        self::assertSame([$snippet->getUuid() => NotVisibleReason::NotPublished], self::query()->whyNotVisible('snippet', [$snippet->getUuid()], self::context()));
-        self::assertSame([], self::query()->whyNotVisible('snippet', [], self::context()));
+        self::assertSame([], self::reasons()->whyNotVisible('page', [$snippet->getUuid()], self::context()));
+        self::assertSame([$snippet->getUuid() => NotVisibleReason::NotPublished], self::reasons()->whyNotVisible('snippet', [$snippet->getUuid()], self::context()));
+        self::assertSame([], self::reasons()->whyNotVisible('snippet', [], self::context()));
     }
 
     /**
@@ -299,6 +301,17 @@ final class VisibleEntriesQueryTest extends KernelTestCase
         $query = self::getContainer()->get(VisibleEntriesQueryInterface::class);
 
         return $query;
+    }
+
+    /**
+     * Why entries aren't visible, which the profiler panel reads from the shipped query through an internal interface
+     */
+    private static function reasons(): NotVisibleReasonsInterface
+    {
+        /** @var NotVisibleReasonsInterface $reasons */
+        $reasons = self::getContainer()->get(NotVisibleReasonsInterface::class);
+
+        return $reasons;
     }
 
     /**

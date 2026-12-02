@@ -14,6 +14,8 @@ use Sylius\Resource\Doctrine\Persistence\RepositoryInterface;
  * Starts the preview as a shopper the entry shows to, at a time it shows. The edited entry ignores its own audience and
  * date window in the preview, but its blocks and everything else on the page follow Shown to and Date.
  * See "Shown to and Date" in docs/spec/targeting.md
+ *
+ * @internal
  */
 final readonly class StartingValues implements StartingValuesInterface
 {

@@ -9,6 +9,8 @@ use Setono\SyliusCMSPlugin\Attribute\Style;
 /**
  * Block types are registered as metadata, not as services, because they're hydrated per use.
  * The container hands this registry the block type classes by code, and it reads their attributes on first use
+ *
+ * @internal
  */
 final class BlockTypeRegistry implements BlockTypeRegistryInterface
 {

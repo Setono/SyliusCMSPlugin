@@ -11,6 +11,7 @@ use Setono\SyliusCMSPlugin\Attribute\AsSource;
 use Setono\SyliusCMSPlugin\Collection\IndexedFields;
 use Setono\SyliusCMSPlugin\Collection\ReferenceTable;
 use Setono\SyliusCMSPlugin\Model\EntryInterface;
+use Setono\SyliusCMSPlugin\Query\EntryOrderInterface;
 use Setono\SyliusCMSPlugin\Query\VisibleEntriesQueryInterface;
 use Setono\SyliusCMSPlugin\Registry\ContentTypeRegistryInterface;
 use Setono\SyliusCMSPlugin\Rendering\RenderContext;
@@ -19,8 +20,10 @@ use Setono\SyliusCMSPlugin\Source\SourceInterface;
 
 /**
  * "From a collection": the entries of one collection the shopper may see, such as the blog's posts, optionally only
- * those in any of the chosen categories, in the content type's order, then by their ID. The category filter is an
- * EXISTS on the reference table, so it pages in SQL. See "Entry sources" in docs/spec/sources.md
+ * those in any of the chosen categories, in the content type's order, then by their ID, through EntryOrderInterface.
+ * The category filter is an EXISTS on the reference table, so it pages in SQL. See "Entry sources" in docs/spec/sources.md
+ *
+ * @internal
  */
 #[AsSource(code: self::CODE, label: 'setono_sylius_cms.source.entries_from_collection', of: EntryInterface::class, params: EntriesFromCollectionParams::class)]
 final readonly class EntriesFromCollectionSource implements SourceInterface, ListedContentTypeAwareInterface
@@ -29,6 +32,7 @@ final readonly class EntriesFromCollectionSource implements SourceInterface, Lis
 
     public function __construct(
         private VisibleEntriesQueryInterface $visibleEntries,
+        private EntryOrderInterface $entryOrder,
         private ContentTypeRegistryInterface $contentTypes,
         private IndexedFields $indexedFields,
     ) {
@@ -52,13 +56,13 @@ final readonly class EntriesFromCollectionSource implements SourceInterface, Lis
             $categoryField = $this->indexedFields->categoryField($contentType);
             $queryBuilder->andWhere(null === $categoryField ? '1 = 0' : ReferenceTable::holding(
                 $queryBuilder,
-                'entry',
+                VisibleEntriesQueryInterface::ROOT_ALIAS,
                 $categoryField->name,
                 array_map(static fn (EntryInterface $category): string => $category->getUuid(), $params->categories->toArray()),
             ));
         }
 
-        $contentType->order->applyTo($queryBuilder, 'entry');
+        $this->entryOrder->applyTo($queryBuilder, $contentType->code);
 
         // No collection is fetched with the entries, so the paginator pages the query as it is
         return new QueryAdapter($queryBuilder, false);

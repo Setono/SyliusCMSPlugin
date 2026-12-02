@@ -17,6 +17,8 @@ use Sylius\Component\Core\Model\ProductInterface;
  * "Associations": the products the shopper may see that the host page's product is associated with, of one
  * association type or of every type, by their ID. It needs the product, so it's offered only where a product is
  * available, and yields nothing without one. See "Product sources" in docs/spec/sources.md
+ *
+ * @internal
  */
 #[AsSource(code: self::CODE, label: 'setono_sylius_cms.source.product_associations', of: ProductInterface::class, needs: ['product'], params: ProductAssociationsParams::class)]
 final readonly class ProductAssociationsSource implements SourceInterface

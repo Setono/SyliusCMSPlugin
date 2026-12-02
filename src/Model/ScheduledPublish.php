@@ -8,22 +8,30 @@ use Symfony\Component\Uid\Uuid;
 
 class ScheduledPublish implements ScheduledPublishInterface
 {
+    /** @internal */
     protected ?int $id = null;
 
     /**
      * Set as soon as the scheduled publish is created
+     *
+     * @internal
      */
     protected EntryInterface $entry;
 
+    /** @internal */
     protected string $token;
 
     /**
      * Set as soon as it's scheduled. The column holds UTC
+     *
+     * @internal
      */
     protected \DateTimeImmutable $publishAt;
 
+    /** @internal */
     protected ?string $scheduledBy = null;
 
+    /** @internal */
     protected ?string $failureReason = null;
 
     public function __construct()
@@ -41,11 +49,17 @@ class ScheduledPublish implements ScheduledPublishInterface
         return $this->entry;
     }
 
+    /**
+     * @internal
+     */
     public function setEntry(EntryInterface $entry): void
     {
         $this->entry = $entry;
     }
 
+    /**
+     * @internal
+     */
     public function schedule(\DateTimeImmutable $publishAt, ?string $scheduledBy): void
     {
         $this->publishAt = $publishAt->setTimezone(new \DateTimeZone('UTC'));
@@ -72,6 +86,9 @@ class ScheduledPublish implements ScheduledPublishInterface
         return $this->scheduledBy;
     }
 
+    /**
+     * @internal
+     */
     public function fail(string $reason): void
     {
         $this->failureReason = $reason;

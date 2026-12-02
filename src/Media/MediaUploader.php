@@ -14,6 +14,8 @@ use Sylius\Resource\Factory\FactoryInterface;
 /**
  * Stores a checked file in the plugin's storage under the media item's UUID, then the media item. A file whose media
  * item couldn't be stored is deleted again
+ *
+ * @internal
  */
 final readonly class MediaUploader implements MediaUploaderInterface
 {

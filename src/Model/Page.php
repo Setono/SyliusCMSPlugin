@@ -25,6 +25,8 @@ class Page extends Entry implements PageInterface
     /**
      * "Homepage of", an on-save setting: the rows of the channels it's the homepage of
      *
+     * @internal
+     *
      * @var Collection<array-key, HomepageInterface>
      */
     protected Collection $homepages;

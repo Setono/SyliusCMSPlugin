@@ -1,0 +1,8 @@
+--TEST--
+cms_field() in a template without the render context, such as a theme's, prints an entry field in the shop's channel and locale, escaped, as cms_card() renders with the shop's render context there
+--TEMPLATE--
+<h1>{{ cms_field(entry, "title") }}</h1>
+--DATA--
+return ['entry' => $this->page(['en_US' => 'About <us>', 'da_DK' => 'Om <os>'])]
+--EXPECT--
+<h1>Om &lt;os&gt;</h1>

@@ -8,6 +8,9 @@ use Setono\SyliusCMSPlugin\Media\Image\ImageNormalizer;
 use Setono\SyliusCMSPlugin\Media\Image\SvgSanitizer;
 use Setono\SyliusCMSPlugin\Media\Video\VideoDimensions;
 
+/**
+ * @internal
+ */
 final readonly class MediaFileChecker implements MediaFileCheckerInterface
 {
     public function __construct(

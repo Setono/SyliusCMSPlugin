@@ -10,6 +10,8 @@ namespace Setono\SyliusCMSPlugin\Transfer\Import;
  * came along are created when the target lacks them and otherwise left alone. A URL clash is found apart, for the
  * records the import writes. See "What an import does", "Conflicts" and "Stale records" in docs/spec/transfer.md and
  * ADR 0016
+ *
+ * @internal
  */
 final readonly class RecordDecision
 {

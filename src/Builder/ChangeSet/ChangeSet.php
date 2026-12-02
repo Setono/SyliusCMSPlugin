@@ -18,6 +18,8 @@ use Setono\SyliusCMSPlugin\Tree\StoredTreeSerializer;
  * values, where they were translated from and translations' shown switches, and the layout switched to, its values and
  * where they were translated from.
  * See "Saving" in docs/spec/builder.md. The body format is internal to the builder
+ *
+ * @internal
  */
 final readonly class ChangeSet
 {

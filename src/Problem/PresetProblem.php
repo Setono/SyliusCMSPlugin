@@ -9,7 +9,8 @@ use Symfony\Contracts\Translation\TranslatableInterface;
 
 /**
  * A warning or an error about a preset, which the Overview's Needs attention lists and the Content badge counts. Presets
- * aren't entries, so their problems are a kind of their own beside Problem. See "Problems" in docs/spec/admin.md
+ * aren't entries, so their problems are a kind of their own beside Problem. A preset problem kind makes it. See
+ * "Problem kinds" in docs/spec/extending.md and "Problems" in docs/spec/admin.md
  */
 final readonly class PresetProblem
 {

@@ -11,6 +11,8 @@ use Setono\SyliusCMSPlugin\Rendering\RenderContext;
 
 /**
  * Matches when the shopper's locale is one of the locales. See "Condition kinds" in docs/spec/targeting.md
+ *
+ * @internal
  */
 #[AsConditionKind(code: self::CODE, label: 'setono_sylius_cms.condition_kind.locale', reads: [Reads::Locale], params: LocaleParams::class)]
 final class LocaleKind implements ConditionKindInterface

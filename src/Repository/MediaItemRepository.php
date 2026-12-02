@@ -16,6 +16,8 @@ use Sylius\Bundle\ResourceBundle\Doctrine\ORM\EntityRepository;
 
 /**
  * The media item resource's repository. Its queries work on MySQL and PostgreSQL alike
+ *
+ * @internal
  */
 class MediaItemRepository extends EntityRepository implements MediaItemRepositoryInterface
 {

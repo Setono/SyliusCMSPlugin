@@ -19,6 +19,8 @@ use Symfony\Contracts\Translation\TranslatorInterface;
  * Each file is checked on its own, so the answer lists the new media items, the duplicates found (`{filename, mediaItem}`,
  * the existing media item the editor is offered instead) and the refused files (`{filename, error}`, with the message
  * naming the limit). With `copy` set, a duplicate is uploaded as a copy. See "Uploading" in docs/spec/media.md
+ *
+ * @internal
  */
 final readonly class UploadMediaAction
 {

@@ -19,6 +19,8 @@ use Twig\Environment;
  * presets and media folders, or everything, in a GET form, lists the snippets and media items that come along because
  * the picked records use them, and downloads the export as a zip (ExportAction). Its import uploads an export zip
  * (UploadImportAction), and lists the latest imports, each linked to its page. See "Transfer" in docs/spec/admin.md
+ *
+ * @internal
  */
 final readonly class TransferAction
 {

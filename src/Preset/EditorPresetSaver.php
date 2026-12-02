@@ -14,6 +14,8 @@ use Sylius\Resource\Factory\FactoryInterface;
 /**
  * Writes the preset to its row in the preset file format, through EditorPresetContent. changedAt is kept to the second,
  * as the format writes it. The media usage index follows in the same flush (Media\MediaUsageListener)
+ *
+ * @internal
  */
 final readonly class EditorPresetSaver implements EditorPresetSaverInterface
 {

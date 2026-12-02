@@ -17,6 +17,8 @@ use Symfony\Component\Validator\Constraint;
  *     final class Button
  *
  * See "Button" in docs/spec/blocks.md and "Links" in docs/spec/content-model.md
+ *
+ * @internal
  */
 #[\Attribute(\Attribute::TARGET_CLASS | \Attribute::IS_REPEATABLE)]
 final class BoundLinkLabel extends Constraint

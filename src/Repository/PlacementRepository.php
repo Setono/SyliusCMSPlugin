@@ -12,6 +12,8 @@ use Sylius\Bundle\ResourceBundle\Doctrine\ORM\EntityRepository;
 /**
  * The placement resource's repository. A slot's placements at the same position, such as two added at once, are ordered
  * by id, the order they were stored in
+ *
+ * @internal
  */
 class PlacementRepository extends EntityRepository implements PlacementRepositoryInterface
 {

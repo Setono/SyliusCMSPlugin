@@ -14,6 +14,8 @@ use Setono\SyliusCMSPlugin\Transfer\Format\ExportedMediaItem;
  * A media item of the export as the import read it: its JSON as it's written, and its file, checked as an upload is
  * and waiting in a temporary copy until the import stores it or is done. What the file is, its kind, MIME type, size,
  * dimensions and checksum, is what the check read from it, never what the JSON says
+ *
+ * @internal
  */
 final readonly class ReadMediaItem implements ReadRecord
 {

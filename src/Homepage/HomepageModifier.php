@@ -19,6 +19,8 @@ use Symfony\Contracts\Translation\TranslatorInterface;
  * after it inserts them, so a new row for a channel that stays would clash with the old one's unique channel code. It
  * recognises two saves' clash by the homepage rows' unique key's name in the database's error message, which MySQL
  * and PostgreSQL both give
+ *
+ * @internal
  */
 final readonly class HomepageModifier implements HomepageModifierInterface
 {

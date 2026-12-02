@@ -153,7 +153,7 @@ setono_sylius_cms:
 
 To store media elsewhere, define a Flysystem storage in your own `flysystem` config, name it in
 `setono_sylius_cms.media.storage`, and point `Setono\SyliusCMSPlugin\Media\MediaUrlGeneratorInterface` at a service
-that builds the storage's public URLs. The shipped `MediaUrlGenerator` takes a base URL:
+that builds the storage's public URLs. The shipped `Setono\SyliusCMSPlugin\Media\MediaUrlGenerator` takes a base URL:
 
 ```yaml
 # config/packages/setono_sylius_cms.yaml
@@ -173,7 +173,8 @@ setono_sylius_cms:
 services:
     Setono\SyliusCMSPlugin\Media\MediaUrlGeneratorInterface:
         class: Setono\SyliusCMSPlugin\Media\MediaUrlGenerator
-        arguments: ['https://%env(CMS_BUCKET)%.s3.amazonaws.com/cms']
+        arguments:
+            $baseUrl: 'https://%env(CMS_BUCKET)%.s3.amazonaws.com/cms'
 ```
 
 The plugin's LiipImagine loader and resolver read and write through the storage, so image variants follow it. On a
@@ -301,11 +302,27 @@ works:
 - [Bindable properties](docs/guides/bindable-properties.md)
 - [Link targets](docs/guides/link-targets.md)
 - [Field types and their field controls](docs/guides/field-types.md)
+- [Problem kinds](docs/guides/problem-kinds.md)
 - [Styling](docs/guides/styling.md)
 - [Overriding templates](docs/guides/overriding-templates.md)
 - [Switching off what ships](docs/guides/switching-off.md)
 
 The full contract is in [Extending](docs/spec/extending.md).
+
+## Backward compatibility
+
+From 2.0, a minor or patch release doesn't break what the plugin promises. That's what
+[Extending](docs/spec/extending.md) lists: the PHP attributes, interfaces, events and the classes it names, the Sylius
+resources and their model interfaces, the bundle config, the admin's grids, template events and menus, the console
+commands, the routes an app imports and links to, and the Twig functions. The specification adds the CSS classes and
+custom properties, the request attribute `_cms_preview_mode` and the stored JSON formats
+([How to read it](docs/spec/README.md#how-to-read-it)).
+
+Anything else may change in any release: a type or member Extending doesn't list, and anything marked `@internal`, such
+as the plugin's services and their implementations, its repositories and factories, and the members of the shipped
+models other than their interfaces' methods, their constructors and `createTranslation()`. Every type in `src/` that
+isn't promised is marked `@internal`, and so is every member Extending doesn't list of a type it promises, so your IDE
+and static analysis flag it when your code uses one.
 
 ## Caching
 

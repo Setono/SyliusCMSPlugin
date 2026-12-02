@@ -11,6 +11,8 @@ use Symfony\Component\HttpFoundation\File\UploadedFile;
  * refuses a bigger file before the plugin sees it. Without a configured limit, it's PHP's. The builder gets it with its
  * registry, and checks a file before uploading it. An import checks its files against forImports() instead, since it
  * doesn't upload them through PHP. See "What the library holds" in docs/spec/media.md
+ *
+ * @internal
  */
 final readonly class UploadLimit
 {

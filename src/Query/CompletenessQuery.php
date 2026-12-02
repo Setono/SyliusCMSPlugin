@@ -18,6 +18,8 @@ use Setono\SyliusCMSPlugin\Repository\HiddenContentTypes;
  * DQL on the entries' complete locales column, which MySQL and PostgreSQL both run. The column holds the locale codes
  * by code, each between commas, so a locale is found with LIKE, its own _ escaped. It writes the column with bulk
  * updates, which leave the entries Doctrine manages alone, as the problem counts are written
+ *
+ * @internal
  */
 final readonly class CompletenessQuery implements CompletenessQueryInterface
 {

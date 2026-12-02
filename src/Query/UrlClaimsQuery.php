@@ -22,6 +22,8 @@ use Setono\SyliusCMSPlugin\Routing\UrlClaim;
  * whose JSON holds one of the slugs are found with LIKE, and then read to check that the slug is a translation's, one
  * with a title. The drafts are found in SQL, as text, so the claims stay one query per kind, and their translations are
  * then read through EntryFormat
+ *
+ * @internal
  */
 final readonly class UrlClaimsQuery implements UrlClaimsQueryInterface
 {

@@ -7,6 +7,8 @@ namespace Setono\SyliusCMSPlugin\Transfer;
 /**
  * What an operator picks to export, in the console command's options or on the Transfer screen. Picks combine. What the
  * picked records use comes along as dependencies (ExportPlannerInterface). See "Commands" in docs/spec/transfer.md
+ *
+ * @internal
  */
 final readonly class ExportSelection
 {

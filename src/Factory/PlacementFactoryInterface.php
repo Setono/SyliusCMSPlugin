@@ -13,6 +13,8 @@ use Sylius\Resource\Factory\FactoryInterface;
  * gets placements of its own class. The model extends Placement, whose Doctrine mapping it inherits. Change a
  * snippet's placements through PlacementEditorInterface
  *
+ * @internal
+ *
  * @extends FactoryInterface<PlacementInterface>
  */
 interface PlacementFactoryInterface extends FactoryInterface

@@ -8,6 +8,8 @@ use Setono\SyliusCMSPlugin\Model\EntryInterface;
 
 /**
  * Finds an entry's problems, of every kind, in what the admin shows of it: its working copy
+ *
+ * @internal
  */
 interface ProblemFinderInterface
 {

@@ -12,7 +12,7 @@ use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
  * The one place an entry's URL comes from: the head tags' canonical link and the hreflang links of the other locales
  * point at it as an absolute URL, and links to the entry, cms_url() among them, lead to its path, as Sylius's path()
  * gives. Decorate it to change where an entry's pages live, as a homepage's does. See "Head tags" in
- * docs/spec/urls-and-seo.md and "Link targets" in docs/spec/extending.md
+ * docs/spec/urls-and-seo.md and "Link targets" and "Integrating" in docs/spec/extending.md
  */
 interface CanonicalUrlGeneratorInterface
 {

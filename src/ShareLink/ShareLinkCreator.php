@@ -25,6 +25,9 @@ use Sylius\Component\Locale\Model\LocaleInterface;
 use Sylius\Resource\Factory\FactoryInterface;
 use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInterface;
 
+/**
+ * @internal
+ */
 final readonly class ShareLinkCreator implements ShareLinkCreatorInterface
 {
     /**

@@ -13,6 +13,8 @@ use Setono\SyliusCMSPlugin\Model\EntryInterface;
  * The server's end of the builder's autosave. Several editors save to one working copy, so every save is numbered:
  * the number is the lock token of the builder that made it. A save with an older lock token is merged onto what
  * colleagues saved since. See "Saving" in docs/spec/publishing.md
+ *
+ * @internal
  */
 interface AutosaveInterface
 {

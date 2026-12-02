@@ -14,6 +14,8 @@ use Symfony\Component\HttpFoundation\Response;
 /**
  * Creates a folder of the media library from the body, `{name, parent}`, a parent of null being the top, and answers
  * with it
+ *
+ * @internal
  */
 final readonly class CreateMediaFolderAction
 {

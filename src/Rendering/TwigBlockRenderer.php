@@ -10,6 +10,8 @@ use Twig\Environment;
 
 /**
  * The default block renderer: renders the block type's template. See "Block templates" in docs/spec/extending.md
+ *
+ * @internal
  */
 final readonly class TwigBlockRenderer implements BlockRendererInterface
 {

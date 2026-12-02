@@ -9,16 +9,25 @@ use Symfony\Component\Uid\Uuid;
 
 class Placement implements PlacementInterface
 {
+    /** @internal */
     protected ?int $id = null;
 
+    /** @internal */
     protected string $uuid;
 
-    /** @var list<array<string, mixed>> */
+    /**
+     * @internal
+     *
+     * @var list<array<string, mixed>>
+     */
     protected array $pageScope = [];
 
     public function __construct(
+        /** @internal */
         protected SnippetInterface $snippet,
+        /** @internal */
         protected string $slot,
+        /** @internal */
         protected int $position,
     ) {
         $this->uuid = Uuid::v7()->toRfc4122();
@@ -34,6 +43,9 @@ class Placement implements PlacementInterface
         return $this->uuid;
     }
 
+    /**
+     * @internal
+     */
     public function setUuid(string $uuid): void
     {
         $this->uuid = $uuid;

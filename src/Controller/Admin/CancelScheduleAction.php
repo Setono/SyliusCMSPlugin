@@ -12,6 +12,8 @@ use Symfony\Component\HttpFoundation\Request;
 /**
  * The overview page's Cancel the schedule, which cancels the scheduled publish as the builder's does and unlocks the
  * draft, and its Dismiss, which clears a failed one. See "Entry overview page" in docs/spec/admin.md
+ *
+ * @internal
  */
 final readonly class CancelScheduleAction
 {

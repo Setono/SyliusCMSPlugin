@@ -17,6 +17,8 @@ use Symfony\Component\Translation\TranslatableMessage;
  * A block of a type the code no longer has, a warning. It's kept as it is, with what's inside it, and isn't shown.
  * It's fixed in the builder, by removing the block or bringing the block type back.
  * See "A block" in docs/spec/content-model.md and "Problems" in docs/spec/admin.md
+ *
+ * @internal
  */
 final readonly class UnknownBlockType implements ProblemKindInterface
 {

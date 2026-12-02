@@ -13,6 +13,8 @@ use Setono\SyliusCMSPlugin\Rendering\RenderContext;
 /**
  * Matches when the entry being shown, such as the page whose layout renders the slot, is one of the entries. A deleted
  * entry, or one the shopper may not see, matches nothing. See "Condition kinds" in docs/spec/targeting.md
+ *
+ * @internal
  */
 #[AsConditionKind(code: self::CODE, label: 'setono_sylius_cms.condition_kind.entry', needs: ['entry'], reads: [Reads::HostPage], params: EntryParams::class)]
 final class EntryKind implements ConditionKindInterface

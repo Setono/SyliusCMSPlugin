@@ -9,7 +9,7 @@ use Setono\SyliusCMSPlugin\Model\MediaItemInterface;
 
 /**
  * What editors change about a media item: its name, folder, credit, alt text per locale, focal point and poster. The
- * library saves it at once. See "Metadata" in docs/spec/media.md
+ * library saves it at once. See "Metadata" in docs/spec/media.md and "Writing content" in docs/spec/extending.md
  */
 final readonly class MediaItemMetadata
 {
@@ -57,6 +57,9 @@ final readonly class MediaItemMetadata
         return new self($this->name, $this->folder, $this->credit, $merged, $this->focalPoint, $this->poster);
     }
 
+    /**
+     * @internal
+     */
     public function equals(self $other): bool
     {
         return $this->name === $other->name &&

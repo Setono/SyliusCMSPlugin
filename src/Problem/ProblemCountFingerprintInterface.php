@@ -9,6 +9,8 @@ namespace Setono\SyliusCMSPlugin\Problem;
  * deploy that changes it, such as one that removes a block type, has the entries counted again, once, on the next
  * admin page (ProblemCountUpdaterInterface::updateStale()). A project whose own problem kind reads other code
  * decorates it
+ *
+ * @internal
  */
 interface ProblemCountFingerprintInterface
 {

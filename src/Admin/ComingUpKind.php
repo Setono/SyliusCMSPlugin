@@ -7,6 +7,8 @@ namespace Setono\SyliusCMSPlugin\Admin;
 /**
  * What happens to an entry in the Overview's Coming up, in the order the panel lists what happens at the same time.
  * See "Overview" in docs/spec/admin.md
+ *
+ * @internal
  */
 enum ComingUpKind: string
 {

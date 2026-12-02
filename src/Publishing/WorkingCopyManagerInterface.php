@@ -9,6 +9,8 @@ use Setono\SyliusCMSPlugin\Model\EntryInterface;
 /**
  * Reads and writes an entry's working copy: what the builder edits and previews. It's the entry's draft, or its rows
  * when it has none (ADR 0009). See "Drafts" in docs/spec/publishing.md
+ *
+ * @internal
  */
 interface WorkingCopyManagerInterface extends WorkingCopyProviderInterface
 {

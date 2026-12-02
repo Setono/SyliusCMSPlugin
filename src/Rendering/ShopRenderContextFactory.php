@@ -22,6 +22,8 @@ use Sylius\Component\Locale\Context\LocaleContextInterface;
  * set the customer group value and the time here and nowhere else, so every condition, audience and visible-entries
  * query on the page follows them. A preview has no customer, so a customer binding shows its fallback there.
  * See "Shown to and Date" in docs/spec/targeting.md
+ *
+ * @internal
  */
 final readonly class ShopRenderContextFactory implements RenderContextFactoryInterface
 {

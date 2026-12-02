@@ -9,7 +9,8 @@ use Setono\SyliusCMSPlugin\Rendering\RenderContext;
 
 /**
  * Finds the page a channel shows at its root URL. A project can add a cache by decorating it and invalidating on
- * EntrySettingsChanged and the other StorefrontChangedInterface events. See "Homepage" in docs/spec/urls-and-seo.md
+ * EntrySettingsChanged and the other StorefrontChangedInterface events. See "Homepage" in docs/spec/urls-and-seo.md and
+ * "Integrating" in docs/spec/extending.md
  */
 interface HomepageProviderInterface
 {

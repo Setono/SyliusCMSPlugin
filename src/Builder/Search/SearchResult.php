@@ -7,6 +7,8 @@ namespace Setono\SyliusCMSPlugin\Builder\Search;
 /**
  * One thing a picker's search found: what a field stores to refer to it, its name and its thumbnail.
  * See "Field controls" in docs/spec/extending.md
+ *
+ * @internal
  */
 final readonly class SearchResult implements \JsonSerializable
 {

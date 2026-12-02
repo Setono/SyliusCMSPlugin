@@ -6,10 +6,13 @@ namespace Setono\SyliusCMSPlugin\Model;
 
 class EntryChannel implements EntryChannelInterface
 {
+    /** @internal */
     protected ?int $id = null;
 
     public function __construct(
+        /** @internal */
         protected EntryInterface $entry,
+        /** @internal */
         protected string $code,
     ) {
     }

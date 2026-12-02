@@ -26,5 +26,15 @@ services:
         arguments: ['@translator']
     Setono\SyliusCMSPlugin\Tests\Application\Block\StoreHours: ~
 
+    # The test application's own field type whose values hold a binding inside them, a fact: its handler, which
+    # autoconfiguration tags and which injects the binding resolver and validator by their interfaces, and a block type with
+    # a field of it. Its field control is public/cms/fact.js
+    Setono\SyliusCMSPlugin\Tests\Application\Field\FactHandler:
+        arguments:
+            - '@Setono\SyliusCMSPlugin\Binding\BindingResolverInterface'
+            - '@Setono\SyliusCMSPlugin\Binding\BindingValidatorInterface'
+            - '@translator'
+    Setono\SyliusCMSPlugin\Tests\Application\Block\KeyFact: ~
+
     # The test application's own block type that needs the product of the page it's on, which #[BlockType] registers
     Setono\SyliusCMSPlugin\Tests\Application\Block\ProductNote: ~

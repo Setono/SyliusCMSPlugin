@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace Setono\SyliusCMSPlugin\Tests\Unit\Source\Entry;
 
+use Doctrine\ORM\QueryBuilder;
 use Pagerfanta\Adapter\ArrayAdapter;
 use Pagerfanta\Doctrine\ORM\QueryAdapter;
 use PHPUnit\Framework\TestCase;
+use Prophecy\Argument;
 use Prophecy\PhpUnit\ProphecyTrait;
 use Setono\SyliusCMSPlugin\Attribute\NoParams;
 use Setono\SyliusCMSPlugin\Model\BlogCategory;
@@ -14,6 +16,8 @@ use Setono\SyliusCMSPlugin\Model\BlogPost;
 use Setono\SyliusCMSPlugin\Model\EntryInterface;
 use Setono\SyliusCMSPlugin\Model\EntryReferenceInterface;
 use Setono\SyliusCMSPlugin\Model\FaqItem;
+use Setono\SyliusCMSPlugin\Query\DeclaredEntryOrder;
+use Setono\SyliusCMSPlugin\Query\EntryOrderInterface;
 use Setono\SyliusCMSPlugin\Registry\AttributeReader;
 use Setono\SyliusCMSPlugin\Source\Entry\EntriesFromCollectionParams;
 use Setono\SyliusCMSPlugin\Source\Entry\EntriesFromCollectionSource;
@@ -153,9 +157,29 @@ final class EntriesFromCollectionSourceTest extends TestCase
         $this->source()->resolve(new NoParams(), Rendering::context());
     }
 
-    private function source(): EntriesFromCollectionSource
+    /**
+     * A project that decorates EntryOrderInterface changes the order the shipped entry sources list in, as the spec
+     * says they apply it through that service
+     *
+     * @test
+     */
+    public function it_applies_the_order_of_the_entry_order_service(): void
     {
-        return new EntriesFromCollectionSource($this->visibleEntries(self::models()), self::contentTypes(), self::indexedFields());
+        $entryOrder = $this->prophesize(EntryOrderInterface::class);
+        $entryOrder->applyTo(Argument::type(QueryBuilder::class), 'blog_post')->will(static function (array $arguments): void {
+            $queryBuilder = $arguments[0];
+            \assert($queryBuilder instanceof QueryBuilder);
+            $queryBuilder->orderBy('entry.uuid', 'DESC');
+        })->shouldBeCalledOnce();
+
+        $this->source($entryOrder->reveal())->resolve(self::params('blog_post'), Rendering::context());
+
+        self::assertStringEndsWith(' ORDER BY entry.uuid DESC', $this->dql());
+    }
+
+    private function source(?EntryOrderInterface $entryOrder = null): EntriesFromCollectionSource
+    {
+        return new EntriesFromCollectionSource($this->visibleEntries(self::models()), $entryOrder ?? new DeclaredEntryOrder(self::contentTypes()), self::contentTypes(), self::indexedFields());
     }
 
     /**

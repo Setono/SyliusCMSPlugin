@@ -19,6 +19,8 @@ use Twig\Extension\RuntimeExtensionInterface;
  * cms_pagination(view): the page of the entry's paginated Entries block that the Entries block's template shows, with
  * the links its <nav class="cms-pagination"> holds, each to the entry's own URL with ?page=N, page 1 without it. The
  * pass before rendering made sure the page exists. See "Pagination" in docs/spec/collections.md
+ *
+ * @internal
  */
 final readonly class PaginationRuntime implements RuntimeExtensionInterface
 {

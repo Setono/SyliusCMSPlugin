@@ -81,8 +81,32 @@ final class RegisterProblemKindsPassTest extends AbstractCompilerPassTestCase
             new IteratorArgument([new Reference('app.misfit'), new Reference('app.unknown')]),
             $this->container->getDefinition(ProblemCountUpdater::class)->getArgument(0),
         );
-        self::assertSame([MisfitValue::class, UnknownBlockType::class], $this->container->getDefinition(ProblemCountFingerprint::class)->getArgument(0));
+        self::assertSame([MisfitValue::class, UnknownBlockType::class], array_keys(self::fingerprintedKinds($this->container)));
         self::assertEquals(new IteratorArgument([new Reference('app.overdue')]), $this->container->getDefinition(ProblemCountProvider::class)->getArgument(2));
+    }
+
+    /**
+     * A deploy that changes a kind's code, not only one that adds or removes a kind, counts every entry again, so the
+     * fingerprint gets a hash of each stored kind's class file, and the container is built again when one changes
+     *
+     * @test
+     */
+    public function it_hands_the_fingerprint_a_hash_of_the_file_of_each_kind_whose_problems_are_stored(): void
+    {
+        $this->setDefinition(ProblemCountFingerprint::class, new Definition(ProblemCountFingerprint::class, [[], null, null, null, null]));
+        $this->setDefinition('app.unknown', (new Definition(UnknownBlockType::class))->addTag('setono_sylius_cms.problem_kind'));
+        $this->setDefinition('app.misfit', (new Definition(MisfitValue::class))->addTag('setono_sylius_cms.problem_kind'));
+
+        $this->compile();
+
+        $kinds = self::fingerprintedKinds($this->container);
+        self::assertMatchesRegularExpression('/^[0-9a-f]{32}$/', $kinds[UnknownBlockType::class] ?? '');
+        self::assertMatchesRegularExpression('/^[0-9a-f]{32}$/', $kinds[MisfitValue::class] ?? '');
+        self::assertNotSame($kinds[UnknownBlockType::class], $kinds[MisfitValue::class]);
+
+        $tracked = array_map(strval(...), $this->container->getResources());
+        self::assertContains((string) (new \ReflectionClass(UnknownBlockType::class))->getFileName(), $tracked);
+        self::assertContains((string) (new \ReflectionClass(MisfitValue::class))->getFileName(), $tracked);
     }
 
     /**
@@ -141,6 +165,37 @@ final class RegisterProblemKindsPassTest extends AbstractCompilerPassTestCase
         $this->compile();
 
         self::assertSame([ProductInterface::class => ['code', 'enabled'], TaxonInterface::class => ['code']], $this->container->getDefinition(ProblemCountListener::class)->getArgument(3));
+    }
+
+    /**
+     * @test
+     */
+    public function it_refuses_a_kind_whose_class_has_no_file(): void
+    {
+        $this->setDefinition(ProblemCountFingerprint::class, new Definition(ProblemCountFingerprint::class, [[], null, null, null, null]));
+        $this->setDefinition('app.internal', (new Definition(\ArrayObject::class))->addTag('setono_sylius_cms.problem_kind'));
+
+        $this->expectException(\LogicException::class);
+        $this->expectExceptionMessage('The problem kind ArrayObject must be a class declared in a file');
+
+        $this->compile();
+    }
+
+    /**
+     * @return array<string, string> the classes of the kinds the fingerprint gets, with a hash of each one's file
+     */
+    private static function fingerprintedKinds(ContainerBuilder $container): array
+    {
+        $argument = $container->getDefinition(ProblemCountFingerprint::class)->getArgument(0);
+        self::assertIsArray($argument);
+
+        $kinds = [];
+        foreach ($argument as $class => $hash) {
+            self::assertIsString($hash);
+            $kinds[(string) $class] = $hash;
+        }
+
+        return $kinds;
     }
 
     /**

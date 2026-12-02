@@ -26,6 +26,8 @@ final readonly class ResolvedLink
 
     /**
      * The same link to the anchor, a fragment without the #, in place of a fragment the URL has. Null or '' leaves it
+     *
+     * @internal the plugin adds a Link value's anchor to what its target resolves
      */
     public function withAnchor(?string $anchor): self
     {

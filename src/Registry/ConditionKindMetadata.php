@@ -9,6 +9,8 @@ use Setono\SyliusCMSPlugin\Condition\Reads;
 
 /**
  * A condition kind as its #[AsConditionKind] declares it, with the fields of its parameters class
+ *
+ * @internal
  */
 final readonly class ConditionKindMetadata
 {

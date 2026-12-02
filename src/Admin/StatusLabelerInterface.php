@@ -9,6 +9,8 @@ use Setono\SyliusCMSPlugin\Model\ScheduledPublishInterface;
 
 /**
  * The status labels of an entry, from its state and its on-save settings. See "Status labels" in docs/spec/admin.md
+ *
+ * @internal
  */
 interface StatusLabelerInterface
 {

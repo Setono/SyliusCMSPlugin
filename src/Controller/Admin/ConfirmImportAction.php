@@ -13,6 +13,8 @@ use Symfony\Component\HttpFoundation\Request;
  * The import page's Import: confirms an import whose dry run would apply, with its overwrite checkbox and its option to
  * publish everything imported, and has the Messenger worker run it. The page then shows its progress and its result.
  * See "Transfer" in docs/spec/admin.md
+ *
+ * @internal
  */
 final readonly class ConfirmImportAction
 {

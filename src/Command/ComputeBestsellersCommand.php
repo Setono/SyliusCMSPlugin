@@ -21,6 +21,8 @@ use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
  * replaces each channel's scores in the plugin's table, which the Bestsellers source lists products by. Once every
  * channel is committed, it dispatches BestsellersComputed with their codes. A project runs it from cron.
  * See "Bestsellers" in docs/spec/sources.md and "Console commands" in docs/spec/extending.md
+ *
+ * @internal
  */
 #[AsCommand(name: 'setono:cms:bestsellers:compute', description: 'Recomputes the bestseller scores, for every channel by default')]
 final class ComputeBestsellersCommand extends Command

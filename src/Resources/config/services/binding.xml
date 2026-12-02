@@ -17,10 +17,12 @@
             <argument type="service" id="Setono\SyliusCMSPlugin\Field\FieldHandlerLocator"/>
         </service>
 
+        <!-- Resolves and checks a binding, wherever a field holds it. A project field type's handler injects the interfaces -->
         <service id="Setono\SyliusCMSPlugin\Binding\BindingResolver" class="Setono\SyliusCMSPlugin\Binding\BindingResolver">
             <argument type="service" id="Setono\SyliusCMSPlugin\Registry\BindablePropertyRegistryInterface"/>
             <argument type="service" id="Setono\SyliusCMSPlugin\Rendering\ParamsHydrator"/>
         </service>
+        <service id="Setono\SyliusCMSPlugin\Binding\BindingResolverInterface" alias="Setono\SyliusCMSPlugin\Binding\BindingResolver"/>
 
         <service id="Setono\SyliusCMSPlugin\Binding\BindingValidator" class="Setono\SyliusCMSPlugin\Binding\BindingValidator">
             <argument type="service" id="Setono\SyliusCMSPlugin\Registry\BindablePropertyRegistryInterface"/>
@@ -28,6 +30,7 @@
             <argument type="service" id="Setono\SyliusCMSPlugin\Localization\FallbackValues"/>
             <argument type="service" id="translator"/>
         </service>
+        <service id="Setono\SyliusCMSPlugin\Binding\BindingValidatorInterface" alias="Setono\SyliusCMSPlugin\Binding\BindingValidator"/>
 
         <!-- What the Product attribute binding's attribute is picked from, and the product_attribute search searches -->
         <service id="Setono\SyliusCMSPlugin\Binding\Product\ProductAttributeChoicesProvider" class="Setono\SyliusCMSPlugin\Binding\Product\ProductAttributeChoicesProvider">

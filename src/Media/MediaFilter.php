@@ -9,6 +9,8 @@ use Setono\SyliusCMSPlugin\Model\MediaFolderInterface;
 /**
  * What the media library shows: a folder (All media unless one is given, or Unsorted), the search and the filters.
  * See "Search and filters" in docs/spec/media.md
+ *
+ * @internal
  */
 final readonly class MediaFilter
 {

@@ -34,7 +34,7 @@ setono_sylius_cms:
 | `cap` | `null` for no cap, or the number of placements that show at most ([Capped slots](#capped-slots)). |
 | `template_event` | Ties the slot to a Sylius 1.14 template event, with the block's priority. Leave it out for a slot rendered with `cms_slot()`. The Sylius 2.x port adds a `twig_hook` key beside it. |
 
-The identifier is what placements store. On Sylius 1.14, the plugin adds one block to each tied template event, which renders the slot. Only that tie changes in the Sylius 2 port.
+The identifier is what placements store. On Sylius 1.14, the plugin adds one block, `setono_sylius_cms.slot.<identifier>`, to each tied template event, and the block renders the slot. A project switches a stock slot off by disabling that block ([Extending](extending.md#admin)). Only that tie changes in the Sylius 2 port.
 
 **Slots don't limit block types.** Any snippet whose context fits can be placed in any slot. The builder's preview shows when something doesn't fit the space.
 
@@ -153,11 +153,11 @@ The order of a capped slot's placements is set in a dialog on the snippet's over
 
 ## Bindings
 
-A [binding](../../GLOSSARY.md#shop-pages) shows a property of the host-page context, the channel or the customer instead of a fixed value ([ADR 0006](../adr/0006-bindings-use-declared-properties.md)). It's either a field value or an inline token in rich text, stored as described in [Content model](content-model.md#field-values).
+A [binding](../../GLOSSARY.md#shop-pages) shows a property of the host-page context, the channel or the customer instead of a fixed value ([ADR 0006](../adr/0006-bindings-use-declared-properties.md)). It's a field's value, a link's `ref`, an inline token in rich text, or a part of a value of a project's own field type, stored as described in [Content model](content-model.md#field-values).
 
 - **Only declared properties can be bound.** Each is declared in code for a context key, `channel` or `customer`, with a label and a type ([Extending](extending.md#bindable-properties)). Editors can't enter a property path.
 - **The picker lists only properties that fit** the field's binding types and the context the entry provides or the snippet declares. Channel and customer properties fit everywhere.
-- **Binding types** are `text`, `number` and `url`. Text and Textarea fields accept `text` and `number`, Number fields accept `number`, and Link fields accept `url`, bound inside the link's `ref`, so the link keeps its own label and anchor ([Content model](content-model.md#links)). Rich text tokens accept `text` and `number`. There are no image bindings in v2.0.
+- **Binding types** are `text`, `number` and `url`. Text and Textarea fields accept `text` and `number`, Number fields accept `number`, and Link fields accept `url`, bound inside the link's `ref`, so the link keeps its own label and anchor ([Content model](content-model.md#links)). Rich text tokens accept `text` and `number`. A project's own field type can hold bindings inside its values too, as a Link and rich text do, of the binding types it declares; its handler resolves and checks them with the plugin's services, and its field control binds them ([Extending](extending.md#bindings-inside-values)). There are no image bindings in v2.0.
 - **Fallback.** A binding can carry a fallback for when its value is empty, such as "Hi there" for a guest's first name. The fallback follows the field's translatability. Without one, the field renders empty. This is different from the [fallback chain](localization.md#fallback-chain), which is about locales.
 - **Bound values can't be typed in place** in the builder's preview ([Builder](builder.md)).
 - **A property the code no longer declares,** such as one a deploy removed, shows the binding's fallback. Publish refuses it, and the admin flags each field bound to one, in a block or in the layout, with the warning `unknown_bindable_property` ([Admin](admin.md#problems)).

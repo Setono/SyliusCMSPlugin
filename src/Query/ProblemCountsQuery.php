@@ -22,6 +22,8 @@ use Setono\SyliusCMSPlugin\Repository\HiddenContentTypes;
  * array type Doctrine infers, which every DBAL version the plugin allows has. It writes them with bulk updates,
  * which leave the entries Doctrine manages alone, and reads them as scalars, so what an entry object holds of them
  * never counts
+ *
+ * @internal
  */
 final readonly class ProblemCountsQuery implements ProblemCountsQueryInterface
 {

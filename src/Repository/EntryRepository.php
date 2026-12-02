@@ -28,6 +28,8 @@ use Sylius\Bundle\ResourceBundle\Doctrine\ORM\EntityRepository;
 
 /**
  * The entry resource's repository
+ *
+ * @internal
  */
 class EntryRepository extends EntityRepository implements EntryRepositoryInterface
 {

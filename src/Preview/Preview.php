@@ -15,6 +15,8 @@ use Setono\SyliusCMSPlugin\Rendering\RenderContext;
  * A preview of one of the entry's revisions shows the revision's content instead of the working copy, read-only.
  * A share link shows the entry's working copy read-only too, with the channel, locale, Shown to and Date it fixed when
  * it was made. See "Share links" in docs/spec/publishing.md
+ *
+ * @internal
  */
 final readonly class Preview
 {

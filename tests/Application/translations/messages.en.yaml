@@ -4,6 +4,9 @@ app:
             brand: Brand
         block_type:
             gallery: Gallery
+            key_fact: Key fact
+            media_orientation: Media orientation
+            opening_times: Opening times
             product_note: Product note
             store_hours: Store hours
         condition_kind:
@@ -22,6 +25,9 @@ app:
             announcement: Announcement
             recipe: Recipe
             store_location: Store location
+        fact:
+            label: Label
+            value: Value
         field:
             channel: Channel
             intro: Introduction
@@ -29,6 +35,7 @@ app:
             picks: Picks
             city: City
             directions: Directions
+            fact: Fact
             headline: Headline
             image: Image
             opening_hours: Opening hours
@@ -57,7 +64,13 @@ app:
             closes: Closes
             photo: Photo
         link_target:
+            product_reviews: Product reviews
             store: Store
+            whatsapp: WhatsApp
+        problem:
+            disabled_product: The Products block hand-picks "%product%", which is disabled, so it leaves it out.
+        source:
+            store_locations: Store locations
         slot:
             announcements: Announcements, above the header
             promo_after_blocks: 'Promo pages: after the blocks'
@@ -68,3 +81,6 @@ setono_sylius_cms:
     content_type_plural:
         announcement: Announcements
         store_location: Store locations
+    # The name Needs attention groups the problems of the test application's own problem kind under, by its code
+    problem_kind:
+        app_disabled_product: Disabled hand-picked products

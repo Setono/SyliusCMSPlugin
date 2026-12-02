@@ -11,6 +11,8 @@ use Setono\SyliusCMSPlugin\Binding\StoredBinding;
  * field's one value, a translatable field's value by locale, and where each translated value came from.
  * See "Field values" and "Translation state" in docs/spec/content-model.md
  *
+ * @internal
+ *
  * @property array<string, mixed> $fields field name => value; a translatable field's value is a map of locale code => value
  * @property array<string, mixed> $translated field name => locale code => translation state
  */
@@ -19,6 +21,8 @@ trait StoredValuesTrait
     /**
      * Sets a field's value, for one locale when $localeCode is given. A null or empty string value removes it,
      * because a field with no value is left out
+     *
+     * @internal
      */
     public function setValue(string $field, ?string $localeCode, mixed $value): void
     {
@@ -55,6 +59,8 @@ trait StoredValuesTrait
 
     /**
      * Sets where a translatable field's value in a locale was translated from, or that it has no source when $source is null
+     *
+     * @internal
      *
      * @param array{from: string, fingerprint: string}|null $source
      */

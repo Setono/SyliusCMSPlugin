@@ -11,6 +11,8 @@ use Symfony\Component\Security\Csrf\CsrfTokenManagerInterface;
 /**
  * The builder's JSON endpoints check this CSRF token on every request that changes something.
  * The builder page hands it to the builder app, which sends it in the X-CSRF-Token header
+ *
+ * @internal
  */
 final readonly class BuilderCsrfToken
 {

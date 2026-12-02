@@ -10,6 +10,8 @@ use Setono\SyliusCMSPlugin\Model\EntryInterface;
  * No two entries have the same URL in one channel and locale. The URL is the content type's prefix plus the slug, so
  * entries of different content types can clash too, and entries with no channel in common never do.
  * See "Unique per channel and locale" in docs/spec/urls-and-seo.md
+ *
+ * @internal
  */
 interface UrlClashFinderInterface
 {

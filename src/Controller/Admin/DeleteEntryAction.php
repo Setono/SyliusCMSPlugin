@@ -24,6 +24,8 @@ use Symfony\Component\Security\Csrf\CsrfTokenManagerInterface;
  * id is the entry's id, and deletes through EntryDeleterInterface, so the delete dispatches BeforeEntryDelete and
  * EntryDeleted, which the resource controller's delete wouldn't. It goes back to the page it was sent from, with the
  * outcome as a flash message, which is a BeforeEntryDelete listener's message when one vetoed the delete
+ *
+ * @internal
  */
 final readonly class DeleteEntryAction
 {

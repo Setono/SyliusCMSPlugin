@@ -11,6 +11,8 @@ use Symfony\Component\Translation\TranslatableMessage;
  * A preset's blocks made ready to insert into an entry, with what editors are told about them: the blocks of removed or
  * disabled types that were left out, or why the insert is refused. See "What inserting copies" in
  * docs/spec/layouts-and-presets.md
+ *
+ * @internal
  */
 final readonly class BlocksToInsert
 {

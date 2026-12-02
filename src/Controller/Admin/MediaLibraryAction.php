@@ -18,6 +18,8 @@ use Twig\Environment;
  * app, so the builder's media picker opens the same library. The app gets its config here: the endpoints, the CSRF
  * token, the store's locales for the alt text, the upload limit and types, its UI strings and the filters it starts with.
  * See "Media library" in docs/spec/admin.md
+ *
+ * @internal
  */
 final readonly class MediaLibraryAction
 {

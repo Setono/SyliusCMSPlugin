@@ -11,6 +11,8 @@ use Symfony\Component\Validator\Context\ExecutionContextInterface;
  * Handles Snippet fields: a snippet's UUID, hydrated as the snippet from the references loaded before rendering, which
  * hold only the entries the shopper may see. A snippet that isn't visible, or was deleted, and an entry that isn't a
  * snippet, hydrate as missing, so a Snippet block renders nothing
+ *
+ * @internal
  */
 final class SnippetHandler implements FitCheckingFieldHandlerInterface
 {

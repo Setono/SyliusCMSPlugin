@@ -11,6 +11,8 @@ use Setono\SyliusCMSPlugin\Transfer\Format\ExportedEntry;
 
 /**
  * An entry of the export as the import read it, upgraded to the code's versions
+ *
+ * @internal
  */
 final readonly class ReadEntry implements ReadRecord
 {

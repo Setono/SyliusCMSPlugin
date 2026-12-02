@@ -14,6 +14,8 @@ use Symfony\Contracts\Service\ResetInterface;
 /**
  * Runs each URL through the route checker in each channel, on the channel's hostname. The store's channels are read
  * once, since every entry is in some of the same few. A channel code no channel has any more is skipped
+ *
+ * @internal
  */
 final class TakenUrlFinder implements TakenUrlFinderInterface, ResetInterface
 {

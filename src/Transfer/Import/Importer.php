@@ -7,9 +7,9 @@ namespace Setono\SyliusCMSPlugin\Transfer\Import;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\Persistence\ManagerRegistry;
 use League\Flysystem\FilesystemOperator;
-use Setono\SyliusCMSPlugin\Event\AfterCommitDispatcher;
-use Setono\SyliusCMSPlugin\Event\AfterCommitMessageBus;
 use Setono\SyliusCMSPlugin\Event\ImportFinished;
+use Setono\SyliusCMSPlugin\Publishing\AfterCommitDispatcher;
+use Setono\SyliusCMSPlugin\Publishing\AfterCommitMessageBus;
 use Setono\SyliusCMSPlugin\Transfer\Format\InvalidExportException;
 
 /**
@@ -24,6 +24,8 @@ use Setono\SyliusCMSPlugin\Transfer\Format\InvalidExportException;
  * rollback it clears the entity manager, whose entities no longer match the database, and opens it again when a write
  * that failed closed it, such as a homepage row that clashed with another save's, which the import refuses, so what
  * runs it can go on, such as recording an admin import's result. See "What an import does" in docs/spec/transfer.md
+ *
+ * @internal
  */
 final readonly class Importer implements ImporterInterface
 {

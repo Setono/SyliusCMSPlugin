@@ -9,6 +9,8 @@ use Setono\SyliusCMSPlugin\Time\Duration;
 /**
  * How long a replaced file and its variants are kept before they're deleted, media.grace_period, so pages cached before
  * the replace don't show broken images in the meantime. See "Replacing a file" in docs/spec/media.md
+ *
+ * @internal
  */
 final readonly class GracePeriod
 {

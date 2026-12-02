@@ -13,6 +13,8 @@ use Setono\SyliusCMSPlugin\Rendering\RenderContext;
  * Matches inside the window: from its start, inclusive, until its end, exclusive, so a window that ends at
  * 2026-12-01T00:00:00Z shows until the last second of 30 November. Either end is optional. It compares the time from
  * the render context, which the preview's Date sets. See "Condition kinds" in docs/spec/targeting.md
+ *
+ * @internal
  */
 #[AsConditionKind(
     code: self::CODE,

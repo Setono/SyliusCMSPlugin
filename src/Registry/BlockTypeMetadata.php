@@ -9,6 +9,8 @@ use Setono\SyliusCMSPlugin\Attribute\Style;
 
 /**
  * A block type as the registry knows it: its #[BlockType] options and its fields
+ *
+ * @internal
  */
 final readonly class BlockTypeMetadata
 {

@@ -15,6 +15,8 @@ use Setono\SyliusCMSPlugin\Model\MediaItemInterface;
 trait MediaKindsTrait
 {
     /**
+     * @internal
+     *
      * @return list<MediaKind>
      */
     public function mediaKinds(): array
@@ -22,6 +24,9 @@ trait MediaKindsTrait
         return array_map(MediaKind::from(...), $this->kinds);
     }
 
+    /**
+     * @internal
+     */
     public function takes(MediaItemInterface $mediaItem): bool
     {
         return in_array($mediaItem->getKind()->value, $this->kinds, true);

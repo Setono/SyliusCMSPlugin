@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Setono\SyliusCMSPlugin\Tests\Unit\Transfer\Import;
 
 use PHPUnit\Framework\TestCase;
+use Setono\SyliusCMSPlugin\Event\ImportFinished;
 use Setono\SyliusCMSPlugin\Transfer\Import\ConflictKind;
 use Setono\SyliusCMSPlugin\Transfer\Import\ImportAction;
 use Setono\SyliusCMSPlugin\Transfer\Import\ImportConflict;
@@ -14,10 +15,11 @@ use Setono\SyliusCMSPlugin\Transfer\Import\ImportResult;
 use Setono\SyliusCMSPlugin\Transfer\Import\ImportStatus;
 use Setono\SyliusCMSPlugin\Transfer\Import\PlannedRecord;
 use Setono\SyliusCMSPlugin\Transfer\Import\RecordKind;
+use Setono\SyliusCMSPlugin\Transfer\Import\UnresolvedReference;
 use Symfony\Component\Translation\TranslatableMessage;
 
 /**
- * An import's result, and the exit code setono:cms:import exits with for it. See "Commands" in docs/spec/transfer.md
+ * An import's result. ImportCommandTest has the exit code setono:cms:import exits with for it
  */
 final class ImportResultTest extends TestCase
 {
@@ -30,48 +32,35 @@ final class ImportResultTest extends TestCase
     /**
      * @test
      */
-    public function it_exits_with_0_when_it_applied_or_the_dry_run_would(): void
+    public function it_applied_or_the_dry_run_would(): void
     {
-        self::assertSame(0, ImportResult::applied(self::plan(), dryRun: false)->exitCode());
         self::assertSame(ImportStatus::Applied, ImportResult::applied(self::plan(), dryRun: false)->status);
-        self::assertSame(0, ImportResult::applied(self::plan(), dryRun: true)->exitCode());
         self::assertSame(ImportStatus::WouldApply, ImportResult::applied(self::plan(), dryRun: true)->status);
     }
 
     /**
      * @test
      */
-    public function it_exits_with_2_when_what_it_read_is_not_an_export_it_reads(): void
+    public function it_is_invalid_without_a_plan_when_what_it_read_is_not_an_export_it_reads(): void
     {
         $result = ImportResult::invalid('The export has the format 2, but this version of the plugin reads format 1');
 
-        self::assertSame(2, $result->exitCode());
         self::assertSame(ImportStatus::Invalid, $result->status);
+        self::assertSame('The export has the format 2, but this version of the plugin reads format 1', $result->invalid);
         self::assertNull($result->plan);
+        self::assertSame([], $result->created());
+        self::assertSame([], $result->unresolvedReferences());
     }
 
     /**
      * @test
      */
-    public function it_exits_with_3_when_it_refused_only_because_of_conflicts_overwriting_resolves(): void
+    public function it_refused_with_its_plan(): void
     {
-        $plan = self::plan(conflicts: [self::conflict(ConflictKind::Draft), self::conflict(ConflictKind::ScheduledPublish), self::conflict(ConflictKind::Stale)]);
+        $plan = self::plan(conflicts: [self::conflict(ConflictKind::Draft)]);
 
-        self::assertSame(3, ImportResult::refused($plan)->exitCode());
         self::assertSame(ImportStatus::Refused, ImportResult::refused($plan)->status);
-    }
-
-    /**
-     * @test
-     */
-    public function it_exits_with_1_when_it_refused_for_a_reason_overwriting_does_not_fix(): void
-    {
-        self::assertSame(1, ImportResult::refused(self::plan(conflicts: [self::conflict(ConflictKind::Stale), self::conflict(ConflictKind::UrlClash)]))->exitCode());
-        self::assertSame(1, ImportResult::refused(self::plan(refusals: [new ImportRefusal(self::PAGE, new TranslatableMessage('setono_sylius_cms.import.unknown_block_type', ['%title%' => 'Autumn sale', '%type%' => 'countdown']))]))->exitCode());
-        self::assertSame(1, ImportResult::refused(self::plan(
-            conflicts: [self::conflict(ConflictKind::Draft)],
-            refusals: [new ImportRefusal(null, new TranslatableMessage('setono_sylius_cms.import.unknown_block_type', ['%title%' => 'Autumn sale', '%type%' => 'countdown']))],
-        ))->exitCode());
+        self::assertSame($plan, ImportResult::refused($plan)->plan);
     }
 
     /**
@@ -84,6 +73,29 @@ final class ImportResultTest extends TestCase
         self::assertSame([self::SNIPPET], $result->created());
         self::assertSame([self::PAGE, self::PRESET], $result->updated());
         self::assertSame([], $result->unchanged());
+    }
+
+    /**
+     * What a listener of ImportFinished reads, as its test builds it. See "Events" in docs/spec/extending.md
+     *
+     * @test
+     */
+    public function it_is_built_with_the_records_and_references_of_an_import_that_applied(): void
+    {
+        $reference = new UnresolvedReference(uuid: self::PAGE, label: 'Autumn sale', type: 'taxon', id: 't_shirts');
+        $result = ImportResult::of(created: [self::SNIPPET], updated: [self::PAGE], unchanged: [self::PRESET], unresolvedReferences: [$reference]);
+
+        self::assertSame([self::SNIPPET], $result->created());
+        self::assertSame([self::PAGE], $result->updated());
+        self::assertSame([self::PRESET], $result->unchanged());
+        self::assertSame([$reference], $result->unresolvedReferences());
+        self::assertSame([self::SNIPPET, self::PAGE], (new ImportFinished($result))->getAffectedUuids());
+
+        $nothing = ImportResult::of();
+        self::assertSame([], $nothing->created());
+        self::assertSame([], $nothing->updated());
+        self::assertSame([], $nothing->unchanged());
+        self::assertSame([], $nothing->unresolvedReferences());
     }
 
     /**

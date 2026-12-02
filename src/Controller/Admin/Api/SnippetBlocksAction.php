@@ -18,6 +18,8 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
  * The blocks a Snippet block shows, which "Detach to edit here" copies in its place: the snippet's published content,
  * which is what it shows, upgraded, in the stored block tree format. Blocks of a type the code no longer has don't
  * show, so they're left out. The builder gives the copies new keys. See "Snippet references" in docs/spec/builder.md
+ *
+ * @internal
  */
 final readonly class SnippetBlocksAction
 {

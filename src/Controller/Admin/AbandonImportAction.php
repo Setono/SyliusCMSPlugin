@@ -11,6 +11,8 @@ use Symfony\Component\HttpFoundation\Request;
 /**
  * The import page's Cancel: abandons an import before it's confirmed and deletes its zip from the media storage, then
  * goes back to the Transfer screen. See "Transfer" in docs/spec/admin.md
+ *
+ * @internal
  */
 final readonly class AbandonImportAction
 {

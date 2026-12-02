@@ -8,6 +8,8 @@ use Setono\SyliusCMSPlugin\Model\MediaFolderInterface;
 
 /**
  * A media folder in an export's media/folders.json. See "media/folders.json" in docs/spec/transfer.md
+ *
+ * @internal
  */
 final readonly class ExportedMediaFolder
 {

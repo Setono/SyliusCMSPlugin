@@ -13,6 +13,8 @@ use Symfony\Component\HttpFoundation\Request;
 /**
  * Renames a folder of the media library (`{name}`), or moves it into another folder or to the top (`{parent}`, a
  * folder's UUID or null), and answers with it. Folders exist only in the library, so no file moves
+ *
+ * @internal
  */
 final readonly class UpdateMediaFolderAction
 {

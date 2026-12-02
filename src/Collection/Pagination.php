@@ -38,6 +38,8 @@ final readonly class Pagination
      * @param \Closure(int<1, max>): string $url the URL of a page
      *
      * @return self<I>
+     *
+     * @internal
      */
     public static function of(Pagerfanta $pager, \Closure $url): self
     {

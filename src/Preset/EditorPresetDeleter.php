@@ -10,6 +10,8 @@ use Setono\SyliusCMSPlugin\Repository\EditorPresetRepositoryInterface;
 
 /**
  * The database deletes the preset's rows of the media usage index with it
+ *
+ * @internal
  */
 final readonly class EditorPresetDeleter implements EditorPresetDeleterInterface
 {

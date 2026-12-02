@@ -4,10 +4,13 @@ declare(strict_types=1);
 
 namespace Setono\SyliusCMSPlugin\Tests\Support;
 
+use Doctrine\Persistence\ObjectManager;
 use Setono\SyliusCMSPlugin\Media\MediaFolderModifierInterface;
 use Setono\SyliusCMSPlugin\Media\MediaUploaderInterface;
 use Setono\SyliusCMSPlugin\Model\MediaFolderInterface;
 use Setono\SyliusCMSPlugin\Model\MediaItemInterface;
+use Setono\SyliusCMSPlugin\Repository\MediaItemRepositoryInterface;
+use Setono\SyliusCMSPlugin\Tree\StoredBlock;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 
@@ -143,6 +146,28 @@ trait MediaItems
         $uploader = self::getContainer()->get(MediaUploaderInterface::class);
 
         return $uploader->upload($this->uploadedFile($filename, $content), $filename, $folder, true)->mediaItem;
+    }
+
+    /**
+     * The media item as the database holds it, loaded afresh, as the class the media_item resource's model names
+     */
+    protected static function reloadedMediaItem(string $uuid): MediaItemInterface
+    {
+        /** @var ObjectManager $manager */
+        $manager = self::getContainer()->get('setono_sylius_cms.manager.media_item');
+        $manager->clear();
+        /** @var MediaItemRepositoryInterface $mediaItems */
+        $mediaItems = self::getContainer()->get(MediaItemRepositoryInterface::class);
+
+        return $mediaItems->findOneByUuid($uuid) ?? throw new \RuntimeException(sprintf('There is no media item %s', $uuid));
+    }
+
+    /**
+     * A block of the block type whose image field shows the media item, for a page a test shows it on
+     */
+    protected static function blockShowing(string $type, string $mediaItemUuid): StoredBlock
+    {
+        return new StoredBlock('0193a5be-6f1c-7d2e-9b41-6a8f0c2d3e70', $type, 1, fields: ['image' => $mediaItemUuid]);
     }
 
     protected static function createMediaFolder(string $name, ?MediaFolderInterface $parent = null): MediaFolderInterface

@@ -10,6 +10,8 @@ use Symfony\Component\Translation\TranslatableMessage;
  * What editors organise presets by: a name, an optional category, which is free text, and an optional description.
  * They're given when ★ saves a preset, and changed when an editor renames or recategorises one. See "Editor presets" in
  * docs/spec/layouts-and-presets.md
+ *
+ * @internal
  */
 final readonly class PresetDetails
 {

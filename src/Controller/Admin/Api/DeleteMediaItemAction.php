@@ -16,6 +16,8 @@ use Symfony\Contracts\Translation\TranslatorInterface;
  * Deletes a media item that nothing uses, with its file and its variants, and answers 204. One in use answers 409 with
  * how many entries use it, and one a listener vetoed answers 422 with the listener's message. See "Deleting" in
  * docs/spec/media.md
+ *
+ * @internal
  */
 final readonly class DeleteMediaItemAction
 {

@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Setono\SyliusCMSPlugin\Translation;
 
-use Setono\SyliusCMSPlugin\Builder\ChangeSet\InvalidChangeSetException;
 use Setono\SyliusCMSPlugin\Model\EntryInterface;
 
 /**
@@ -30,8 +29,8 @@ interface TranslationStateInterface
      *
      * @param string $path entry.<field>, layout.<field> or block.<key>.<field>, as values() gives it
      *
-     * @throws \InvalidArgumentException when the path isn't one of the entry's values, or $sourceFingerprint isn't a fingerprint
-     * @throws InvalidChangeSetException when the value doesn't fit the field
+     * @throws \InvalidArgumentException when the path isn't one of the entry's values, $sourceFingerprint isn't a fingerprint,
+     *                                   or the value doesn't fit the field
      */
     public function write(EntryInterface $entry, string $localeCode, string $path, mixed $value, string $sourceLocaleCode, string $sourceFingerprint): void;
 }

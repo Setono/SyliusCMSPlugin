@@ -9,6 +9,8 @@ namespace Setono\SyliusCMSPlugin\Rendering;
  * decides, and in production the block drops out. Each block renders into its own string, so no half-printed markup is
  * left behind, and its parent, the rest of the snippet and the page still show. The builder's preview shows the error
  * on the block instead (Preview\PreviewBlockRenderer). See "Failures" in docs/spec/rendering.md
+ *
+ * @internal
  */
 final readonly class FailSafeBlockRenderer implements BlockRendererInterface
 {

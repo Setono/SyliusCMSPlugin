@@ -18,6 +18,8 @@ use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
  * the URL each locale has in the entry's rows, the one its draft gives it once published, when that's another, and its
  * old slugs' URLs, which redirect to it, and for a channel's homepage, the channel's root, /{locale}/. Only an entry
  * whose content type has its own URL has URLs, and only in the locales it has a slug in. See "Entry overview page" in docs/spec/admin.md and "Old slugs" in docs/spec/urls-and-seo.md
+ *
+ * @internal
  */
 final readonly class EntryUrls
 {

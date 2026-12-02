@@ -14,6 +14,9 @@ use Setono\SyliusCMSPlugin\Repository\DraftRepositoryInterface;
 use Setono\SyliusCMSPlugin\Upgrade\StoredDataUpgraderInterface;
 use Sylius\Resource\Factory\FactoryInterface;
 
+/**
+ * @internal
+ */
 final readonly class WorkingCopyManager implements WorkingCopyManagerInterface
 {
     /**

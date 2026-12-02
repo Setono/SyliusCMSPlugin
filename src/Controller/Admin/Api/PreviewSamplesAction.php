@@ -23,6 +23,8 @@ use Symfony\Component\HttpFoundation\Request;
  * context, that the builder's search of the key finds and shoppers can see, each `{ref, name, thumbnail, matches}`,
  * where matches says whether it's inside the placement's page scope, or is null without a placement. It changes
  * nothing, so it needs no CSRF token. See "Snippet preview" in docs/spec/builder.md
+ *
+ * @internal
  */
 final readonly class PreviewSamplesAction
 {

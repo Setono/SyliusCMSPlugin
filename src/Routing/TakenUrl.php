@@ -6,6 +6,8 @@ namespace Setono\SyliusCMSPlugin\Routing;
 
 /**
  * An entry URL that another route matches in a channel and locale
+ *
+ * @internal
  */
 final readonly class TakenUrl
 {

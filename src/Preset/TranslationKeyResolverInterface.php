@@ -7,6 +7,8 @@ namespace Setono\SyliusCMSPlugin\Preset;
 /**
  * Resolves the translation keys in code presets for one locale. See "What inserting copies" in
  * docs/spec/layouts-and-presets.md
+ *
+ * @internal
  */
 interface TranslationKeyResolverInterface
 {

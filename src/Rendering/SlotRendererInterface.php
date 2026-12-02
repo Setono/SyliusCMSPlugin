@@ -9,6 +9,8 @@ use Setono\SyliusCMSPlugin\Registry\UnknownSlotException;
 /**
  * Renders a slot where its template event fires or where a template calls cms_slot(). See "Rendering a slot" in
  * docs/spec/rendering.md
+ *
+ * @internal
  */
 interface SlotRendererInterface
 {

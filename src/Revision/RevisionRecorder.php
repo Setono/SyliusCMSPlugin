@@ -13,6 +13,9 @@ use Setono\SyliusCMSPlugin\Security\EditorName;
 use Sylius\Resource\Factory\FactoryInterface;
 use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInterface;
 
+/**
+ * @internal
+ */
 final readonly class RevisionRecorder implements RevisionRecorderInterface
 {
     /**

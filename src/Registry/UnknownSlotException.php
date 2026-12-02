@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace Setono\SyliusCMSPlugin\Registry;
 
+/**
+ * @internal
+ */
 final class UnknownSlotException extends \InvalidArgumentException
 {
     public function __construct(string $identifier)

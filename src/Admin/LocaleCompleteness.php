@@ -7,6 +7,8 @@ namespace Setono\SyliusCMSPlugin\Admin;
 /**
  * How many of a channel's entries are complete in one of its locales, as the Overview's Translations shows it. See
  * "Overview" in docs/spec/admin.md
+ *
+ * @internal
  */
 final readonly class LocaleCompleteness
 {

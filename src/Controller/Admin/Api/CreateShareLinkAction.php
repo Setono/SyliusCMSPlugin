@@ -17,6 +17,8 @@ use Symfony\Component\HttpFoundation\Response;
  * Makes a share link of the entry's draft for the channel and the locale in the body, `{channel, locale}`, with Shown to
  * and Date fixed now, and answers with it. For a snippet, the body may also name one of its placements, `placement`,
  * and the ref of a sample object, `sample`, which the link fixes. See "Share links" in docs/spec/publishing.md
+ *
+ * @internal
  */
 final readonly class CreateShareLinkAction
 {

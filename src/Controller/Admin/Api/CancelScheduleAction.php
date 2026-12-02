@@ -13,6 +13,8 @@ use Symfony\Component\HttpFoundation\Request;
 /**
  * Cancels the entry's scheduled publish, which unlocks the draft. It answers like entry_show, so the builder loads the
  * working copy, unlocked. See "Scheduled publishes" in docs/spec/publishing.md
+ *
+ * @internal
  */
 final readonly class CancelScheduleAction
 {

@@ -9,6 +9,8 @@ use Setono\SyliusCMSPlugin\Model\EntryInterface;
 /**
  * The rules a slug follows. Editors may type slashes, such as about/team, but a slug can't be empty, start or end with
  * a slash, or contain two slashes in a row. See "Slugs" in docs/spec/urls-and-seo.md
+ *
+ * @internal
  */
 final class Slug
 {

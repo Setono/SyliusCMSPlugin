@@ -9,6 +9,8 @@ use Setono\SyliusCMSPlugin\Preset\Preset;
 /**
  * A starting point as the create dialog offers it, its texts in the admin user's locale. See "Starting points" in
  * docs/spec/layouts-and-presets.md and "Create dialog" in docs/spec/admin.md
+ *
+ * @internal
  */
 final readonly class StartingPointChoice
 {

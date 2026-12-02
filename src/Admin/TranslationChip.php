@@ -11,18 +11,28 @@ namespace Setono\SyliusCMSPlugin\Admin;
 final readonly class TranslationChip
 {
     /**
+     * @internal
+     *
      * @param bool $translated whether the entry has a translation in the locale: one with a title
      * @param bool $heldBack whether the translation is held back
      */
     public function __construct(
+        /** @internal */
         public string $localeCode,
+        /** @internal */
         public bool $translated,
+        /** @internal */
         public bool $heldBack,
+        /** @internal */
         public int $untranslated,
+        /** @internal */
         public int $outdated,
     ) {
     }
 
+    /**
+     * @internal
+     */
     public function isComplete(): bool
     {
         return $this->translated && 0 === $this->untranslated && 0 === $this->outdated;

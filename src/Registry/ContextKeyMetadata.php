@@ -7,6 +7,8 @@ namespace Setono\SyliusCMSPlugin\Registry;
 /**
  * A context key as the code declares it under setono_sylius_cms.context_keys: its name, the class of the object it
  * holds and its label. See "Context keys" in docs/spec/slots.md
+ *
+ * @internal
  */
 final readonly class ContextKeyMetadata
 {

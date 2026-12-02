@@ -8,6 +8,8 @@ namespace Setono\SyliusCMSPlugin\Registry;
  * Layouts are registered as metadata, not as services, because they're hydrated per use. The container hands this
  * registry the layout classes by content type and code, and it reads their attributes on first use. RegisterLayoutsPass
  * asks it for each content type's default while the container builds, so the configuration errors it throws fail the build
+ *
+ * @internal
  */
 final class LayoutRegistry implements LayoutRegistryInterface
 {

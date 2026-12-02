@@ -14,13 +14,18 @@ use Setono\SyliusCMSPlugin\Problem\Problem;
 final readonly class NeedsAttentionGroups
 {
     /**
+     * @internal
+     *
      * @param list<ProblemGroup<Problem>> $groups
      * @param list<EntryInterface> $entries the entries whose problems the groups hold, the one edited last first
      * @param int $total how many entries need attention, which can be more than those whose problems were found
      */
     public function __construct(
+        /** @internal */
         public array $groups,
+        /** @internal */
         public array $entries,
+        /** @internal */
         public int $total,
     ) {
     }

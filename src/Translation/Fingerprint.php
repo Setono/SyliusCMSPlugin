@@ -10,6 +10,8 @@ use Setono\SyliusCMSPlugin\Json\CanonicalJson;
  * The fingerprint a translated value records of the value it was translated from: the lowercase hex SHA-256 of that
  * value in canonical JSON, so the order of an object's keys doesn't change it. The builder computes the same one
  * (assets/builder/src/fingerprint.ts). See "Translation state" in docs/spec/content-model.md
+ *
+ * @internal
  */
 final class Fingerprint
 {

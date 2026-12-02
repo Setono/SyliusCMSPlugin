@@ -18,7 +18,7 @@ use Setono\SyliusCMSPlugin\Rendering\RenderContext;
  *
  * @internal
  */
-final readonly class BindingResolver
+final readonly class BindingResolver implements BindingResolverInterface
 {
     public function __construct(
         private BindablePropertyRegistryInterface $properties,
@@ -26,13 +26,6 @@ final readonly class BindingResolver
     ) {
     }
 
-    /**
-     * The property's value, or null when it's empty. A number in a field that accepts text is given as its string, as
-     * such a field stores it
-     *
-     * @param StoredBinding $binding the property and its stored parameter values; its fallback is the field's to show
-     * @param list<BindingType> $accepts the binding types the field accepts
-     */
     public function resolve(StoredBinding $binding, array $accepts, HydrationContext $context): string|int|float|null
     {
         if (!$this->properties->has($binding->property)) {

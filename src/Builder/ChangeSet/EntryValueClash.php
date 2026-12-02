@@ -6,6 +6,8 @@ namespace Setono\SyliusCMSPlugin\Builder\ChangeSet;
 
 /**
  * The editor and a colleague both changed the same entry field in the same locale, such as a translation's title
+ *
+ * @internal
  */
 final readonly class EntryValueClash implements Clash
 {

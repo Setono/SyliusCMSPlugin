@@ -17,6 +17,8 @@ use Symfony\Component\Translation\TranslatableMessage;
  * A scheduled publish that a validation error or a veto stopped when it ran, an error, with its reason. It isn't
  * retried. It's fixed in the Publishing section of the entry's overview page, with Schedule again. See
  * "Failed scheduled publishes" in docs/spec/publishing.md and "Problems" in docs/spec/admin.md
+ *
+ * @internal
  */
 final readonly class ScheduledPublishFailed implements ProblemKindInterface
 {

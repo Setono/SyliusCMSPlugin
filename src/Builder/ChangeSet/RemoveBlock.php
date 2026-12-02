@@ -7,6 +7,9 @@ namespace Setono\SyliusCMSPlugin\Builder\ChangeSet;
 use Setono\SyliusCMSPlugin\Json\ListedObject;
 use Setono\SyliusCMSPlugin\Tree\StoredTreeSerializer;
 
+/**
+ * @internal
+ */
 final readonly class RemoveBlock implements Change
 {
     public const OP = 'remove_block';

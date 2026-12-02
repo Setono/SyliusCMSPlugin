@@ -22,6 +22,8 @@ use Sylius\Component\Core\Model\ChannelInterface;
  * controller answers 404: an old slug never blocks a new entry, and stops redirecting once another entry is published
  * at its URL. It selects scalars, not entities, because it runs in the route condition, before Sylius's locale context
  * is set. See "Routing" and "Old slugs" in docs/spec/urls-and-seo.md
+ *
+ * @internal
  */
 final readonly class EntryUrlLookup implements EntryUrlLookupInterface
 {

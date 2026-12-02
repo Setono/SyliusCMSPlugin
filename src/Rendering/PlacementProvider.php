@@ -12,6 +12,8 @@ use Sylius\Component\Core\Model\ChannelInterface;
 
 /**
  * Reads the channel's placements from the database with one query, as plain values, without loading their snippets
+ *
+ * @internal
  */
 final readonly class PlacementProvider implements PlacementProviderInterface
 {

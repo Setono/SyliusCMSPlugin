@@ -13,6 +13,8 @@ use Symfony\Component\OptionsResolver\OptionsResolver;
  * The form of the entry lists' status filter (the grid filter type setono_sylius_cms_entry_status).
  * See "Entry lists" in docs/spec/admin.md
  *
+ * @internal
+ *
  * @extends AbstractType<EntryStatusFilter|null>
  */
 final class EntryStatusFilterType extends AbstractType

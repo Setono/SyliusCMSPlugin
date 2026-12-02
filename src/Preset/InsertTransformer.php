@@ -27,6 +27,8 @@ use Symfony\Component\Uid\Uuid;
  *
  * Other problems are copied as they are, and flagged like any invalid block once inserted. See "What inserting copies"
  * and "Presets with invalid blocks" in docs/spec/layouts-and-presets.md
+ *
+ * @internal
  */
 final readonly class InsertTransformer
 {

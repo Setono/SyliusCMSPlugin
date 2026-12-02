@@ -21,6 +21,8 @@ use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 /**
  * Publishes now, and runs scheduled publishes. See "Publishing now" and "Scheduled publishes" in
  * docs/spec/publishing.md. The media usage index (step 6) is written by a Doctrine listener, when the rows are
+ *
+ * @internal
  */
 final readonly class EntryPublisher implements EntryPublisherInterface
 {

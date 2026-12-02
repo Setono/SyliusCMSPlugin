@@ -21,6 +21,8 @@ use Symfony\Contracts\Translation\TranslatorInterface;
  * the scheduled publish the entry has. It validates first, as publishing does, and answers 422 with the errors or the
  * veto when it refuses, or when the time isn't in the future. It answers like entry_show, so the builder loads the
  * working copy, which the scheduled publish now locks. See "Scheduled publishes" in docs/spec/publishing.md
+ *
+ * @internal
  */
 final readonly class ScheduleEntryAction
 {

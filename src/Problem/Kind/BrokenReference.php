@@ -33,6 +33,8 @@ use Symfony\Component\Translation\TranslatableMessage;
  * media item, entry, product or taxon deleted, or one whose UUID or code changes, has the entries that may refer to it
  * counted again; other writes of them run no query. See "References" in docs/spec/content-model.md and "Problems" in
  * docs/spec/admin.md
+ *
+ * @internal
  */
 final readonly class BrokenReference implements ReferenceProblemKindInterface
 {

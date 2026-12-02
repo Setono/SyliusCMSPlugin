@@ -11,6 +11,8 @@ use Setono\SyliusCMSPlugin\Model\MediaItemInterface;
 /**
  * A media item in an export, media/<uuid>.json, whose original file sits beside it at media/<uuid>/<filename>. See
  * "media/<uuid>.json" in docs/spec/transfer.md
+ *
+ * @internal
  */
 final readonly class ExportedMediaItem
 {

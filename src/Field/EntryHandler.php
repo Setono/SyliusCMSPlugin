@@ -14,6 +14,8 @@ use Symfony\Component\Validator\Context\ExecutionContextInterface;
  * only the entries the shopper may see, so one that isn't visible, was deleted or is of another content type than the
  * field's hydrates as missing. The entry is a link, not a dependency. Its schema's x-cms-options names the code of the
  * field's content type, which the builder's picker searches
+ *
+ * @internal
  */
 final readonly class EntryHandler implements FitCheckingFieldHandlerInterface
 {

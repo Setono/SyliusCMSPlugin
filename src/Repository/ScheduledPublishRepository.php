@@ -12,6 +12,8 @@ use Sylius\Bundle\ResourceBundle\Doctrine\ORM\EntityRepository;
 
 /**
  * The scheduled publish resource's repository
+ *
+ * @internal
  */
 class ScheduledPublishRepository extends EntityRepository implements ScheduledPublishRepositoryInterface
 {

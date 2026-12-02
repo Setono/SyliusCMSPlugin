@@ -19,10 +19,13 @@ use Setono\SyliusCMSPlugin\Registry\SourceRegistryInterface;
 use Symfony\Contracts\Service\ResetInterface;
 
 /**
- * A hash of the problem kinds whose problems are stored and of the registries they read: the block types, content
- * types, layouts, condition kinds and sources, each with its fields, and so the field types, the slots, the context
- * keys and the bindable properties. A deploy that adds or removes any of them, or switches one off, changes it. The routes aren't in it: setono:cms:check-routes counts again
- * the entries it checks. It's read once a request
+ * A hash of the problem kinds whose problems are stored, with their code, and of the registries they read: the block
+ * types, content types, layouts, condition kinds and sources, each with its fields, and so the field types, the slots,
+ * the context keys and the bindable properties. A deploy that adds or removes any of them, switches one off, or changes
+ * a kind's class changes it. The routes aren't in it: setono:cms:check-routes counts again the entries it checks. It's
+ * read once a request
+ *
+ * @internal
  */
 final class ProblemCountFingerprint implements ProblemCountFingerprintInterface, ResetInterface
 {
@@ -36,7 +39,8 @@ final class ProblemCountFingerprint implements ProblemCountFingerprintInterface,
     private ?string $fingerprint = null;
 
     /**
-     * @param list<class-string> $kinds the classes of the kinds whose problems are stored, which RegisterProblemKindsPass hands it
+     * @param array<class-string, string> $kinds the classes of the kinds whose problems are stored, each with a hash of its
+     *                                          file, which RegisterProblemKindsPass hands it
      */
     public function __construct(
         private readonly array $kinds,

@@ -25,6 +25,8 @@ use Setono\SyliusCMSPlugin\Transfer\Format\Manifest;
  * media folders and each media item with its original file from the plugin's storage. An entry is its published
  * content, or its rows if it was never published: its draft never travels, and nor do revisions, share links or old
  * slugs. See "Export format" in docs/spec/transfer.md
+ *
+ * @internal
  */
 final readonly class Exporter implements ExporterInterface
 {

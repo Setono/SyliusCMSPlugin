@@ -31,6 +31,8 @@ use Symfony\Component\Translation\TranslatableMessage;
  * all count, and so does whatever a later finder adds. A paginated Entries block in it must keep to the rules publish
  * holds it to where it would go: only in an entry with its own URL, once in its tree, filled by a source. See "Where a
  * preset is offered" in docs/spec/layouts-and-presets.md and "Pagination" in docs/spec/collections.md
+ *
+ * @internal
  */
 final readonly class PresetFitCheck
 {

@@ -12,6 +12,8 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 /**
  * Revokes a share link by deleting it, so its token answers as for a shopper. See "Share links" in docs/spec/publishing.md
+ *
+ * @internal
  */
 final readonly class RevokeShareLinkAction
 {

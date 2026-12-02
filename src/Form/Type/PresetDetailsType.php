@@ -16,6 +16,8 @@ use Symfony\Component\OptionsResolver\OptionsResolver;
  * the values, as it does the builder's, so the form only reads them. Each preset's form is named after it
  * (PresetsScreenRequest::formName()), as the screen has one per row. See "Presets" in docs/spec/admin.md
  *
+ * @internal
+ *
  * @extends AbstractType<array{name: string|null, category: string|null, description: string|null}>
  */
 final class PresetDetailsType extends AbstractType

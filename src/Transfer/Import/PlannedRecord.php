@@ -6,6 +6,8 @@ namespace Setono\SyliusCMSPlugin\Transfer\Import;
 
 /**
  * A record of the export and what the import does with it, as the plan lists it
+ *
+ * @internal
  */
 final readonly class PlannedRecord
 {

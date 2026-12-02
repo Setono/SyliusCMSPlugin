@@ -33,6 +33,8 @@ use Symfony\Component\Translation\TranslatableMessage;
  * entry shows before it, so they're published before it. See "What an import does", "Conflicts" and "Code the target
  * must have" in docs/spec/transfer.md. Media items are planned as entries and presets are, and the folders the ones it
  * writes sit in are created when the target lacks them
+ *
+ * @internal
  */
 final readonly class ImportPlanner implements ImportPlannerInterface
 {

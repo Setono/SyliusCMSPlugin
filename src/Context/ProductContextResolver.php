@@ -16,6 +16,8 @@ use Symfony\Component\HttpFoundation\Request;
  * The product on Sylius's product page, found from its route and slug as the page finds it: enabled, in the channel, by
  * its slug in the locale. So a slot whose template event doesn't pass the product, such as product.top in a layout event
  * that fires on every page, shows only on product pages. See "Context resolvers" in docs/spec/slots.md
+ *
+ * @internal
  */
 #[AsContextResolver('product')]
 final readonly class ProductContextResolver implements ContextResolverInterface

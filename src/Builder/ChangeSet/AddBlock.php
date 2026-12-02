@@ -8,6 +8,9 @@ use Setono\SyliusCMSPlugin\Json\ListedObject;
 use Setono\SyliusCMSPlugin\Tree\StoredBlock;
 use Setono\SyliusCMSPlugin\Tree\StoredTreeSerializer;
 
+/**
+ * @internal
+ */
 final readonly class AddBlock implements Change
 {
     public const OP = 'add_block';

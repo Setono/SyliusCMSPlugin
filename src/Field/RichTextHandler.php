@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Setono\SyliusCMSPlugin\Field;
 
-use Setono\SyliusCMSPlugin\Binding\BindingResolver;
+use Setono\SyliusCMSPlugin\Binding\BindingResolverInterface;
 use Setono\SyliusCMSPlugin\Binding\BindingType;
-use Setono\SyliusCMSPlugin\Binding\BindingValidator;
+use Setono\SyliusCMSPlugin\Binding\BindingValidatorInterface;
 use Setono\SyliusCMSPlugin\Binding\StoredBinding;
 use Setono\SyliusCMSPlugin\Link\LinkResolver;
 use Setono\SyliusCMSPlugin\Link\ResolvedLink;
@@ -20,6 +20,8 @@ use Symfony\Component\Validator\Context\ExecutionContextInterface;
  * hydrated. Its links resolve through their link targets, from the records loaded before rendering, and one that doesn't
  * resolve renders as plain text. Its binding tokens, of type text or number, resolve like a bound field, and an empty
  * one shows its fallback. See "Rich text" in docs/spec/content-model.md
+ *
+ * @internal
  */
 final readonly class RichTextHandler implements SanitizingFieldHandlerInterface, EmptinessCheckingFieldHandlerInterface, FitCheckingFieldHandlerInterface, InnerBindingFieldHandlerInterface
 {
@@ -29,8 +31,8 @@ final readonly class RichTextHandler implements SanitizingFieldHandlerInterface,
     public function __construct(
         private RichTextSchema $schema,
         private LinkResolver $linkResolver,
-        private BindingResolver $bindings,
-        private BindingValidator $bindingValidator,
+        private BindingResolverInterface $bindings,
+        private BindingValidatorInterface $bindingValidator,
     ) {
     }
 

@@ -8,6 +8,9 @@ use Setono\SyliusCMSPlugin\Field\Taxons;
 use Setono\SyliusCMSPlugin\Value\ItemList;
 use Sylius\Component\Core\Model\TaxonInterface;
 
+/**
+ * @internal
+ */
 final class TaxonParams
 {
     /** @var ItemList<TaxonInterface>|null the picked taxons the shopper may see, stored as taxon codes */

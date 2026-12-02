@@ -119,9 +119,9 @@ final class RegistryTest extends BuilderApiTestCase
         self::assertIsArray($registry);
         $blockTypes = self::blockTypes($registry);
 
-        // The test application's own Store hours and Product note come first: an app's services are defined before a
-        // bundle's. Embed code comes last, opted in to in the test application's config
-        self::assertSame(['app_store_hours', 'app_product_note', 'group', 'columns', 'column', 'spacer', 'heading', 'rich_text', 'image', 'video', 'button', 'banner', 'accordion', 'accordion_item', 'link_list', 'link', 'downloads', 'products', 'taxons', 'entries', 'carousel', 'first_match', 'snippet', 'embed_code'], array_keys($blockTypes));
+        // The test application's own Store hours, Key fact and Product note come first: an app's services are defined
+        // before a bundle's. Embed code comes last, opted in to in the test application's config
+        self::assertSame(['app_store_hours', 'app_key_fact', 'app_product_note', 'group', 'columns', 'column', 'spacer', 'heading', 'rich_text', 'image', 'video', 'button', 'banner', 'accordion', 'accordion_item', 'link_list', 'link', 'downloads', 'products', 'taxons', 'entries', 'carousel', 'first_match', 'snippet', 'embed_code'], array_keys($blockTypes));
 
         self::assertSame([['type' => 'column', 'min' => 2, 'max' => 4]], $blockTypes['columns']['children']);
         self::assertNull($blockTypes['columns']['parents']);
@@ -129,6 +129,7 @@ final class RegistryTest extends BuilderApiTestCase
 
         $all = [
             ['type' => 'app_store_hours', 'min' => null, 'max' => null],
+            ['type' => 'app_key_fact', 'min' => null, 'max' => null],
             ['type' => 'app_product_note', 'min' => null, 'max' => null],
             ['type' => 'group', 'min' => null, 'max' => null],
             ['type' => 'columns', 'min' => null, 'max' => null],

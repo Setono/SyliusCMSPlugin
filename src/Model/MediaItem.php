@@ -16,42 +16,66 @@ class MediaItem implements MediaItemInterface
         __construct as private initializeTranslationsCollection;
     }
 
+    /** @internal */
     protected ?int $id = null;
 
+    /** @internal */
     protected string $uuid;
 
+    /** @internal */
     protected MediaKind $kind = MediaKind::Image;
 
+    /** @internal */
     protected ?MediaFolderInterface $folder = null;
 
+    /** @internal */
     protected string $name = '';
 
+    /** @internal */
     protected string $originalFilename = '';
 
+    /** @internal */
     protected string $path = '';
 
+    /** @internal */
     protected string $mimeType = '';
 
+    /** @internal */
     protected int $size = 0;
 
+    /** @internal */
     protected ?int $width = null;
 
+    /** @internal */
     protected ?int $height = null;
 
+    /** @internal */
     protected ?string $credit = null;
 
+    /** @internal */
     protected float $focalPointX = 0.5;
 
+    /** @internal */
     protected float $focalPointY = 0.5;
 
+    /** @internal */
     protected ?MediaItemInterface $poster = null;
 
+    /** @internal */
     protected string $checksum = '';
 
-    /** In UTC */
+    /**
+     * In UTC
+     *
+     * @internal
+     */
     protected \DateTimeImmutable $createdAt;
 
-    /** In UTC */
+    /**
+     * In UTC
+     *
+     * @internal
+     */
     protected \DateTimeImmutable $changedAt;
 
     public function __construct()
@@ -72,6 +96,9 @@ class MediaItem implements MediaItemInterface
         return $this->uuid;
     }
 
+    /**
+     * @internal
+     */
     public function setUuid(string $uuid): void
     {
         $this->uuid = $uuid;
@@ -82,6 +109,9 @@ class MediaItem implements MediaItemInterface
         return $this->kind;
     }
 
+    /**
+     * @internal
+     */
     public function setKind(MediaKind $kind): void
     {
         $this->kind = $kind;
@@ -112,6 +142,9 @@ class MediaItem implements MediaItemInterface
         return $this->originalFilename;
     }
 
+    /**
+     * @internal
+     */
     public function setOriginalFilename(string $originalFilename): void
     {
         $this->originalFilename = $originalFilename;
@@ -122,6 +155,9 @@ class MediaItem implements MediaItemInterface
         return $this->path;
     }
 
+    /**
+     * @internal
+     */
     public function setPath(string $path): void
     {
         $this->path = $path;
@@ -132,6 +168,9 @@ class MediaItem implements MediaItemInterface
         return $this->mimeType;
     }
 
+    /**
+     * @internal
+     */
     public function setMimeType(string $mimeType): void
     {
         $this->mimeType = $mimeType;
@@ -142,6 +181,9 @@ class MediaItem implements MediaItemInterface
         return $this->size;
     }
 
+    /**
+     * @internal
+     */
     public function setSize(int $size): void
     {
         $this->size = $size;
@@ -157,6 +199,9 @@ class MediaItem implements MediaItemInterface
         return $this->height;
     }
 
+    /**
+     * @internal
+     */
     public function setDimensions(?int $width, ?int $height): void
     {
         $this->width = $width;
@@ -246,6 +291,9 @@ class MediaItem implements MediaItemInterface
         return $this->checksum;
     }
 
+    /**
+     * @internal
+     */
     public function setChecksum(string $checksum): void
     {
         $this->checksum = $checksum;
@@ -261,6 +309,9 @@ class MediaItem implements MediaItemInterface
         return UtcColumn::read($this->changedAt);
     }
 
+    /**
+     * @internal
+     */
     public function setChangedAt(\DateTimeImmutable $changedAt): void
     {
         $this->changedAt = $changedAt->setTimezone(new \DateTimeZone('UTC'));

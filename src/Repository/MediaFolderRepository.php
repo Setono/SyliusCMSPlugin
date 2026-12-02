@@ -9,6 +9,8 @@ use Sylius\Bundle\ResourceBundle\Doctrine\ORM\EntityRepository;
 
 /**
  * The media folder resource's repository
+ *
+ * @internal
  */
 class MediaFolderRepository extends EntityRepository implements MediaFolderRepositoryInterface
 {

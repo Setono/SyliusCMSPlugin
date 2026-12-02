@@ -15,6 +15,8 @@ use Symfony\Component\HttpFoundation\Request;
 /**
  * The builder says every few seconds that the editor still has the entry open, and gets who else does. The answer
  * also carries the working copy's lock token, so a builder that's behind pulls in what colleagues saved
+ *
+ * @internal
  */
 final readonly class PresenceAction
 {

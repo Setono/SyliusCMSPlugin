@@ -10,6 +10,9 @@ use Setono\SyliusCMSPlugin\Model\EntryReferenceInterface;
 use Setono\SyliusCMSPlugin\Repository\EntryReferenceRepositoryInterface;
 use Sylius\Resource\Factory\FactoryInterface;
 
+/**
+ * @internal
+ */
 final readonly class EntryReferenceIndexer implements EntryReferenceIndexerInterface
 {
     /**

@@ -10,6 +10,8 @@ use Setono\SyliusCMSPlugin\Model\MediaUsageInterface;
 
 /**
  * Reads the media usage index. It's written when entries and editor presets are, by Media\MediaUsageListener
+ *
+ * @internal
  */
 interface MediaUsageRepositoryInterface
 {

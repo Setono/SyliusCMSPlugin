@@ -8,6 +8,9 @@ use Setono\SyliusCMSPlugin\Field\Products;
 use Setono\SyliusCMSPlugin\Value\ItemList;
 use Sylius\Component\Core\Model\ProductInterface;
 
+/**
+ * @internal
+ */
 final class ProductParams
 {
     /** @var ItemList<ProductInterface>|null the picked products the shopper may see, stored as product codes */

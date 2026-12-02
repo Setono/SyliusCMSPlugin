@@ -12,6 +12,8 @@ use Setono\SyliusCMSPlugin\Media\ImageFormatsInterface;
 /**
  * WebP and the original format always, and AVIF where the image library LiipImagine is configured with says it writes
  * it. An image library that can't say what it supports isn't trusted with AVIF
+ *
+ * @internal
  */
 final readonly class LiipImageFormats implements ImageFormatsInterface
 {

@@ -6,6 +6,8 @@ namespace Setono\SyliusCMSPlugin\Registry;
 
 /**
  * A layout as the registry knows it: its #[Layout] options and its fields
+ *
+ * @internal
  */
 final readonly class LayoutMetadata
 {

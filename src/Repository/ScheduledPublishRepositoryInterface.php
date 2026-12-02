@@ -9,6 +9,8 @@ use Setono\SyliusCMSPlugin\Model\ScheduledPublishInterface;
 
 /**
  * The entries' scheduled publishes, at most one per entry. See "Scheduled publishes" in docs/spec/publishing.md
+ *
+ * @internal
  */
 interface ScheduledPublishRepositoryInterface
 {

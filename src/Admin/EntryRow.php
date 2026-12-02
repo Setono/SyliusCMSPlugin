@@ -19,6 +19,8 @@ use Setono\SyliusCMSPlugin\Registry\ContentTypeMetadata;
 final readonly class EntryRow
 {
     /**
+     * @internal
+     *
      * @param string|null $title the title in the locale shown: the admin user's, or else the store's default, or else the first
      * @param string|null $url the path of its URL in that locale, or null when it has no URL of its own or no slug
      * @param list<StatusLabel> $statusLabels
@@ -32,16 +34,27 @@ final readonly class EntryRow
      * @param list<string> $categories the titles of its categories, as its working copy holds them, in a collection with categories
      */
     public function __construct(
+        /** @internal */
         public EntryInterface $entry,
+        /** @internal */
         public ContentTypeMetadata $contentType,
+        /** @internal */
         public ?string $title,
+        /** @internal */
         public ?string $url,
+        /** @internal */
         public array $statusLabels,
+        /** @internal */
         public EntryStatus $status,
+        /** @internal */
         public ?DraftInterface $draft = null,
+        /** @internal */
         public ?ScheduledPublishInterface $scheduledPublish = null,
+        /** @internal */
         public ?EntryStatus $scheduledPublishStatus = null,
+        /** @internal */
         public ProblemCount $problems = new ProblemCount(),
+        /** @internal */
         public array $categories = [],
     ) {
     }

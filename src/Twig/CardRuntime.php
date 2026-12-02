@@ -14,6 +14,8 @@ use Twig\Extension\RuntimeExtensionInterface;
 /**
  * cms_card(): an entry listed among others, through the card its content type declares for the display, such as the
  * Entries block's grid. See "Cards" in docs/spec/collections.md
+ *
+ * @internal
  */
 final readonly class CardRuntime implements RuntimeExtensionInterface
 {

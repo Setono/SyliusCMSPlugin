@@ -18,6 +18,8 @@ use Symfony\Component\Translation\TranslatableMessage;
  * no slot provides the key, so none of its placements shows it. It's fixed by picking another context in the builder's
  * entry settings. A project may remove a context key on purpose, so setono:cms:lint doesn't report it. See "Mismatches"
  * in docs/spec/slots.md and "Problems" in docs/spec/admin.md
+ *
+ * @internal
  */
 final readonly class RemovedContextKey implements ProblemKindInterface
 {

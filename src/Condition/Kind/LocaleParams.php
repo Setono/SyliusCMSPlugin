@@ -7,6 +7,9 @@ namespace Setono\SyliusCMSPlugin\Condition\Kind;
 use Setono\SyliusCMSPlugin\Field\Choice;
 use Setono\SyliusCMSPlugin\Targeting\LocaleChoicesProvider;
 
+/**
+ * @internal
+ */
 final class LocaleParams
 {
     /** @var list<string> locale codes */

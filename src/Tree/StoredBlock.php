@@ -31,6 +31,8 @@ final class StoredBlock
 
     /**
      * A clone is a deep copy, so changing it leaves the original as it is
+     *
+     * @internal
      */
     public function __clone()
     {
@@ -38,6 +40,8 @@ final class StoredBlock
     }
 
     /**
+     * @internal
+     *
      * @return list<string> the keys of this block and of every block below it
      */
     public function keys(): array

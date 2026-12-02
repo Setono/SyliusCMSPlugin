@@ -8,6 +8,8 @@ use Symfony\Component\Validator\Context\ExecutionContextInterface;
 
 /**
  * Handles Date fields: a calendar day, stored as "2026-11-13"
+ *
+ * @internal
  */
 final class DateHandler implements FitCheckingFieldHandlerInterface
 {

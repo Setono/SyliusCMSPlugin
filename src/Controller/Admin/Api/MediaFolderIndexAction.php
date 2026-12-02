@@ -11,6 +11,8 @@ use Symfony\Component\HttpFoundation\JsonResponse;
 /**
  * Every folder of the media library, by name, with its parent's UUID, so the library builds its tree under All media and
  * Unsorted. See "Folders" in docs/spec/media.md
+ *
+ * @internal
  */
 final readonly class MediaFolderIndexAction
 {

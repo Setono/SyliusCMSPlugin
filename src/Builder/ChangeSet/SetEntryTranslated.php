@@ -11,6 +11,8 @@ use Setono\SyliusCMSPlugin\Tree\StoredTreeSerializer;
  * Sets where a value of one of the entry's own translatable fields, such as a translation's title, was translated from.
  * Setting it in a locale the entry has no translation in adds the translation. See "Translation state" in
  * docs/spec/content-model.md
+ *
+ * @internal
  */
 final readonly class SetEntryTranslated implements Change
 {

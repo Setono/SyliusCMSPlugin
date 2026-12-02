@@ -20,6 +20,8 @@ use Symfony\Component\DependencyInjection\ContainerBuilder;
  * content type without its own URL, a content type with its own URL and no default layout, or with more than one, unless
  * setono_sylius_cms.content_types.<code>.default_layout names one, and a disabled default layout.
  * See "Layouts" in docs/spec/layouts-and-presets.md
+ *
+ * @internal
  */
 final class RegisterLayoutsPass implements CompilerPassInterface
 {

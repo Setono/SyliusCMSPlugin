@@ -15,6 +15,8 @@ use Sylius\Component\Channel\Repository\ChannelRepositoryInterface;
  * cms_admin_channel_homepages(): each of the store's channels, in the order the builder lists them, with the page that's
  * its homepage now, and then the deleted channels the page is still the homepage of. Only a page can be a homepage.
  * See "Entry overview page" in docs/spec/admin.md
+ *
+ * @internal
  */
 final readonly class ChannelHomepages
 {

@@ -9,6 +9,8 @@ namespace Setono\SyliusCMSPlugin\Media\Video;
  * an embed URL and the like. YouTube and Vimeo videos aren't media items, the Video block holds their URL. The embed
  * is the providers' privacy-enhanced one: YouTube's youtube-nocookie.com, and Vimeo's player without tracking.
  * See "Video" in docs/spec/blocks.md
+ *
+ * @internal
  */
 final readonly class VideoEmbed
 {

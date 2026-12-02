@@ -10,6 +10,8 @@ use Sylius\Bundle\ResourceBundle\Doctrine\ORM\EntityRepository;
 
 /**
  * The reference table resource's repository. Its queries work on MySQL and PostgreSQL alike
+ *
+ * @internal
  */
 class EntryReferenceRepository extends EntityRepository implements EntryReferenceRepositoryInterface
 {

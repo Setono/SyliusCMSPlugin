@@ -16,6 +16,8 @@ use Symfony\Contracts\Translation\TranslatorInterface;
  * attention, read from the counts stored with the entries, and the presets' problems. Sylius's menu template has no place for a badge, so the
  * count and the worst severity go on the item's link, which admin/menu.css shows as a label. See "Navigation" and
  * "Problems" in docs/spec/admin.md
+ *
+ * @internal
  */
 final readonly class MainMenuListener
 {

@@ -12,6 +12,9 @@ use Symfony\Contracts\Service\ResetInterface;
 /**
  * The store's channels, by code, with their names, for a Choice field such as the channel condition's channels.
  * They're read once per request
+ *
+ * Its class name is promised, so a project's Choice field can name it in choicesProvider. Its constructor is internal.
+ * See "Dynamic choices" in docs/spec/extending.md
  */
 final class ChannelChoicesProvider implements RecordChoicesProviderInterface, ResetInterface
 {
@@ -19,6 +22,8 @@ final class ChannelChoicesProvider implements RecordChoicesProviderInterface, Re
     private ?array $choices = null;
 
     /**
+     * @internal
+     *
      * @param ChannelRepositoryInterface<ChannelInterface> $channelRepository
      */
     public function __construct(private readonly ChannelRepositoryInterface $channelRepository)
@@ -45,6 +50,9 @@ final class ChannelChoicesProvider implements RecordChoicesProviderInterface, Re
         return $this->choices = $choices;
     }
 
+    /**
+     * @internal
+     */
     public function reset(): void
     {
         $this->choices = null;

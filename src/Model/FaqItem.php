@@ -23,7 +23,11 @@ use Setono\SyliusCMSPlugin\Field\Entries;
 )]
 class FaqItem extends Entry implements FaqItemInterface
 {
-    /** @var list<string>|null */
+    /**
+     * @internal
+     *
+     * @var list<string>|null
+     */
     #[Entries(label: 'setono_sylius_cms.field.faq_item.categories', contentType: FaqCategory::class, indexed: true, sources: false)]
     protected ?array $categories = null;
 

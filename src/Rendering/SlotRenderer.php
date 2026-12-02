@@ -35,6 +35,8 @@ use Twig\Environment;
  * It takes the placements before it resolves its context, so a slot without placements resolves nothing: a page
  * doesn't look up its product for an empty product.top. A slot with nothing to show prints nothing, not even its
  * wrapper
+ *
+ * @internal
  */
 final class SlotRenderer implements SlotRendererInterface, ResetInterface
 {

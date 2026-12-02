@@ -14,6 +14,8 @@ use Setono\SyliusCMSPlugin\Repository\EntryRepositoryInterface;
  * attention are found as the lists' Needs attention filter finds them, from the counts stored with each entry, so it
  * goes through no other entry, and only the problems of the ones edited last are found, up to a limit. See "Overview"
  * and "Problems" in docs/spec/admin.md
+ *
+ * @internal
  */
 final readonly class NeedsAttention
 {

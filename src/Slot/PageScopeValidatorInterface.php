@@ -8,6 +8,8 @@ use Symfony\Component\Translation\TranslatableMessage;
 
 /**
  * What a placement's page scope may hold. See "Page scopes" in docs/spec/slots.md
+ *
+ * @internal
  */
 interface PageScopeValidatorInterface
 {

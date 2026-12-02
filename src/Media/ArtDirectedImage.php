@@ -10,6 +10,8 @@ use Symfony\Component\OptionsResolver\OptionsResolver;
 /**
  * Another image cms_image() shows where a media query matches, such as a Banner's mobile image on narrow screens. It's
  * rendered as a <source> of the <picture>, before the image's own. See "The image helper" in docs/spec/media.md
+ *
+ * @internal
  */
 final readonly class ArtDirectedImage
 {

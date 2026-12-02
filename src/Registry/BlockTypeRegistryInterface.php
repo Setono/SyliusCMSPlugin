@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace Setono\SyliusCMSPlugin\Registry;
 
+/**
+ * @internal
+ */
 interface BlockTypeRegistryInterface
 {
     public function has(string $code): bool;

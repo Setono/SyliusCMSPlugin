@@ -10,6 +10,8 @@ use Setono\SyliusCMSPlugin\Attribute\ContentType;
 /**
  * The order a content type's entries are listed in by sources, as #[ContentType(order:)] sets it: by properties of the
  * entry, each ascending or descending, or by the position editors drag entries into in the admin list
+ *
+ * @internal
  */
 final readonly class EntryOrder
 {

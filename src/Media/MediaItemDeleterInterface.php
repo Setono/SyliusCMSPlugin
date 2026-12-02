@@ -8,6 +8,8 @@ use Setono\SyliusCMSPlugin\Model\MediaItemInterface;
 
 /**
  * Deletes a media item that nothing uses. See "Deleting" in docs/spec/media.md
+ *
+ * @internal
  */
 interface MediaItemDeleterInterface
 {

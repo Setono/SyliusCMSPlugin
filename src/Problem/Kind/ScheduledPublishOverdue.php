@@ -23,6 +23,8 @@ use Symfony\Component\Translation\TranslatableMessage;
  * Publish now or Cancel the schedule. It becomes overdue with time, with nothing written, so the lists and the Content
  * badge find it with a query condition. See "Scheduled publishes" in docs/spec/publishing.md and "Problems" in
  * docs/spec/admin.md
+ *
+ * @internal
  */
 final readonly class ScheduledPublishOverdue implements TimeDependentProblemKindInterface
 {

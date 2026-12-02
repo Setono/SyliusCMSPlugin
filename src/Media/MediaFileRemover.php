@@ -8,6 +8,8 @@ use League\Flysystem\FilesystemOperator;
 
 /**
  * Deletes the file from the plugin's storage
+ *
+ * @internal
  */
 final readonly class MediaFileRemover implements MediaFileRemoverInterface
 {

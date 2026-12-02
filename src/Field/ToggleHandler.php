@@ -6,6 +6,9 @@ namespace Setono\SyliusCMSPlugin\Field;
 
 use Symfony\Component\Validator\Context\ExecutionContextInterface;
 
+/**
+ * @internal
+ */
 final class ToggleHandler implements FitCheckingFieldHandlerInterface
 {
     public function schema(Field $field): array

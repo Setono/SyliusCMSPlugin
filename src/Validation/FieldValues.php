@@ -9,6 +9,8 @@ namespace Setono\SyliusCMSPlugin\Validation;
  * such as ExactlyOneOf: the value each field has in one locale, as stored, leaving out the fields whose value is
  * missing there. A translatable field has the value that renders in the locale, its own or its fallback chain's.
  * See "Validation" in docs/spec/publishing.md
+ *
+ * @internal
  */
 final readonly class FieldValues
 {

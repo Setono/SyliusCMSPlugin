@@ -10,14 +10,18 @@ use Symfony\Contracts\Translation\TranslatorInterface;
 /**
  * A translation key in a code preset file, {"$trans": …, "$domain": …}, in place of a text: the preset's name, category
  * or description, or a translatable text-like field's value. Inserting the preset resolves it for each of the entry's
- * locales. See "Field values" in docs/spec/content-model.md and "Preset file format" in docs/spec/layouts-and-presets.md
+ * locales. Its constructor, key, domain and trans() are promised. See "Field values" in docs/spec/content-model.md,
+ * "Preset file format" in docs/spec/layouts-and-presets.md and "Problem kinds" in docs/spec/extending.md
  */
 final readonly class TranslationKey implements TranslatableInterface
 {
+    /** @internal */
     public const KEY = '$trans';
 
+    /** @internal */
     public const DOMAIN = '$domain';
 
+    /** @internal */
     public const DEFAULT_DOMAIN = 'messages';
 
     public function __construct(
@@ -29,6 +33,8 @@ final readonly class TranslationKey implements TranslatableInterface
     /**
      * The translation key a stored value is, or null when it isn't one: a map with a "$trans" string, an optional
      * "$domain" string, and nothing else
+     *
+     * @internal
      */
     public static function fromValue(mixed $value): ?self
     {
@@ -53,6 +59,8 @@ final readonly class TranslationKey implements TranslatableInterface
      * A preset's name, category or description, or another text a translation key may stand in for, as the admin user
      * reads it: the key translated, or the text as it is
      *
+     * @internal
+     *
      * @return ($text is null ? null : string)
      */
     public static function textOf(string|self|null $text, TranslatorInterface $translator, ?string $locale = null): ?string
@@ -67,6 +75,8 @@ final readonly class TranslationKey implements TranslatableInterface
 
     /**
      * As a stored value, leaving out the default domain
+     *
+     * @internal
      *
      * @return array<string, string>
      */

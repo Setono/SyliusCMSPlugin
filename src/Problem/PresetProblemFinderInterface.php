@@ -9,6 +9,8 @@ use Setono\SyliusCMSPlugin\Preset\Preset;
 /**
  * Finds the problems of presets, which aren't entries, so they're found apart from the entries' problems. See "Problems"
  * in docs/spec/admin.md
+ *
+ * @internal
  */
 interface PresetProblemFinderInterface
 {

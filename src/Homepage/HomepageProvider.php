@@ -10,6 +10,8 @@ use Setono\SyliusCMSPlugin\Rendering\RenderContext;
 
 /**
  * Looks the homepage up with one query: the visible page with a homepage row of the context's channel
+ *
+ * @internal
  */
 final readonly class HomepageProvider implements HomepageProviderInterface
 {

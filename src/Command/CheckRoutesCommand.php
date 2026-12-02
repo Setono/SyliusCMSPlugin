@@ -21,6 +21,8 @@ use Symfony\Component\Console\Style\SymfonyStyle;
  * when it finds any, for CI and deploys. It counts the problems of the published entries again too, as the lists and
  * the Content badge read them, since a route added since may take a URL. See "Routes added later" in
  * docs/spec/urls-and-seo.md, "Console commands" in docs/spec/extending.md and "Problems" in docs/spec/admin.md
+ *
+ * @internal
  */
 #[AsCommand(name: 'setono:cms:check-routes', description: 'Lists every entry URL that another route now matches')]
 final class CheckRoutesCommand extends Command

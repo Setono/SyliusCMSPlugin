@@ -14,6 +14,8 @@ use Symfony\Component\Console\Style\SymfonyStyle;
 /**
  * Deletes the revisions beyond revisions.keep per entry. A project runs it from cron. See "Console commands" in
  * docs/spec/extending.md
+ *
+ * @internal
  */
 #[AsCommand(name: 'setono:cms:revisions:prune', description: 'Deletes the revisions beyond setono_sylius_cms.revisions.keep per entry')]
 final class PruneRevisionsCommand extends Command

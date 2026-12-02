@@ -49,6 +49,9 @@ use Symfony\Component\DependencyInjection\Definition;
 use Symfony\Component\DependencyInjection\Extension\PrependExtensionInterface;
 use Symfony\Component\DependencyInjection\Loader\XmlFileLoader;
 
+/**
+ * @internal
+ */
 final class SetonoSyliusCMSExtension extends AbstractResourceExtension implements PrependExtensionInterface
 {
     public const FIELD_HANDLER_TAG = 'setono_sylius_cms.field_handler';

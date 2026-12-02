@@ -10,6 +10,8 @@ use Setono\SyliusCMSPlugin\Condition\ConditionKindInterface;
 /**
  * The condition kinds: services carrying #[AsConditionKind], which the container hands this registry by code, with
  * their classes. It reads their attributes, and the fields of their parameters classes, on first use
+ *
+ * @internal
  */
 final class ConditionKindRegistry implements ConditionKindRegistryInterface
 {

@@ -12,6 +12,8 @@ use Sylius\Bundle\ResourceBundle\Doctrine\ORM\EntityRepository;
 
 /**
  * The saved change set resource's repository
+ *
+ * @internal
  */
 class SavedChangeSetRepository extends EntityRepository implements SavedChangeSetRepositoryInterface
 {

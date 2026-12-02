@@ -9,6 +9,8 @@ use Setono\SyliusCMSPlugin\Model\OldSlugInterface;
 
 /**
  * The slugs entries had before a publish changed them. See "Old slugs" in docs/spec/urls-and-seo.md
+ *
+ * @internal
  */
 interface OldSlugRepositoryInterface
 {

@@ -19,6 +19,8 @@ use Twig\Extension\RuntimeExtensionInterface;
 /**
  * cms_image(): renders an image media item responsively, modelled on Symfony UX Image. Variant URLs come from the image
  * provider, so rendering never calls the storage. See "The image helper" in docs/spec/media.md
+ *
+ * @internal
  */
 final readonly class ImageRuntime implements RuntimeExtensionInterface
 {

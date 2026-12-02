@@ -21,6 +21,8 @@ use Symfony\Component\Translation\TranslatableMessage;
  * to value doesn't fit at all. Missing values, such as a missing translation, are never a problem. The entry's own
  * fields are typed properties, which can't hold a value that doesn't fit. See "Values that don't fit" in
  * docs/spec/content-model.md and "Problems" in docs/spec/admin.md
+ *
+ * @internal
  */
 final readonly class MisfitValue implements ProblemKindInterface
 {

@@ -7,6 +7,9 @@ namespace Setono\SyliusCMSPlugin\Condition\Kind;
 use Setono\SyliusCMSPlugin\Field\Choice;
 use Setono\SyliusCMSPlugin\Targeting\CustomerGroupChoicesProvider;
 
+/**
+ * @internal
+ */
 final class CustomerGroupParams
 {
     /** @var list<string> customer group codes, "@guest" and "@no_group". A deleted group's code is left out */

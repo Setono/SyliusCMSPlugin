@@ -8,6 +8,8 @@ namespace Setono\SyliusCMSPlugin\Transfer\Import;
  * A channel whose homepage the import changes: an imported page becomes it, taking it off the page that was, or an
  * imported page stops being it, so the channel falls back to Sylius's own. See "Homepage" in
  * docs/spec/urls-and-seo.md
+ *
+ * @internal
  */
 final readonly class HomepageChange
 {

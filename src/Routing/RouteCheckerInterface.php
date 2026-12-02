@@ -9,6 +9,8 @@ use Sylius\Component\Core\Model\ChannelInterface;
 /**
  * Finds the route that takes an entry URL: a Sylius or app route that the router matches before the entry route.
  * See "Reserved URLs" and "Routes added later" in docs/spec/urls-and-seo.md
+ *
+ * @internal
  */
 interface RouteCheckerInterface
 {

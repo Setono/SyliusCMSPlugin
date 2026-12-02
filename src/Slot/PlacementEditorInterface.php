@@ -11,6 +11,8 @@ use Setono\SyliusCMSPlugin\Model\SnippetInterface;
  * Everything that changes placements goes through it. Placements take effect on save, outside the snippets' drafts
  * (ADR 0005): each change is written at once, bumps the changedAt of the snippets whose placements it changes, and
  * dispatches PlacementsChanged after it commits. See "Placements" in docs/spec/slots.md
+ *
+ * @internal
  */
 interface PlacementEditorInterface
 {

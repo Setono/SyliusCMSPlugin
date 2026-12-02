@@ -6,22 +6,30 @@ namespace Setono\SyliusCMSPlugin\Model;
 
 class MediaUsage implements MediaUsageInterface
 {
+    /** @internal */
     protected ?int $id = null;
 
     /**
      * The entry that uses the media item, or null for a row of an editor preset
+     *
+     * @internal
      */
     protected ?EntryInterface $entry = null;
 
     /**
      * The editor preset that uses the media item, or null for a row of an entry
+     *
+     * @internal
      */
     protected ?EditorPresetInterface $preset = null;
 
+    /** @internal */
     protected string $mediaItemUuid = '';
 
+    /** @internal */
     protected bool $inDraft = false;
 
+    /** @internal */
     protected bool $inPublished = false;
 
     public function getId(): ?int
@@ -34,6 +42,9 @@ class MediaUsage implements MediaUsageInterface
         return $this->entry;
     }
 
+    /**
+     * @internal
+     */
     public function setEntry(?EntryInterface $entry): void
     {
         $this->entry = $entry;
@@ -44,6 +55,9 @@ class MediaUsage implements MediaUsageInterface
         return $this->preset;
     }
 
+    /**
+     * @internal
+     */
     public function setPreset(?EditorPresetInterface $preset): void
     {
         $this->preset = $preset;
@@ -54,6 +68,9 @@ class MediaUsage implements MediaUsageInterface
         return $this->mediaItemUuid;
     }
 
+    /**
+     * @internal
+     */
     public function setMediaItemUuid(string $mediaItemUuid): void
     {
         $this->mediaItemUuid = $mediaItemUuid;
@@ -64,6 +81,9 @@ class MediaUsage implements MediaUsageInterface
         return $this->inDraft;
     }
 
+    /**
+     * @internal
+     */
     public function setInDraft(bool $inDraft): void
     {
         $this->inDraft = $inDraft;
@@ -74,6 +94,9 @@ class MediaUsage implements MediaUsageInterface
         return $this->inPublished;
     }
 
+    /**
+     * @internal
+     */
     public function setInPublished(bool $inPublished): void
     {
         $this->inPublished = $inPublished;

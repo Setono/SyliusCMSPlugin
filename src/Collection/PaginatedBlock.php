@@ -18,6 +18,8 @@ use Setono\SyliusCMSPlugin\Value\ItemList;
  * not even those a Snippet block shows in the entry's tree, because a snippet in a slot on a taxon page would clash with
  * Sylius's own ?page=N. Publish refuses a second paginated Entries block, but older or imported data may hold one: the
  * pass before rendering counts only the first in tree order. See "Pagination" in docs/spec/collections.md
+ *
+ * @internal
  */
 final class PaginatedBlock
 {

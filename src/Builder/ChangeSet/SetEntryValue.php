@@ -10,6 +10,8 @@ use Setono\SyliusCMSPlugin\Tree\StoredTreeSerializer;
 /**
  * Sets a value of one of the entry's own fields, such as a translation's title. Setting a value in a locale the entry has
  * no translation in adds the translation
+ *
+ * @internal
  */
 final readonly class SetEntryValue implements Change
 {

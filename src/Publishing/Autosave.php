@@ -32,6 +32,8 @@ use Setono\SyliusCMSPlugin\Validation\ValidationError;
  * wait for each other, and loading waits for a save in flight, so a lock token always matches the working copy it came with.
  * A save that changes something, a discard and a replace record on the entry who made it and when. While a scheduled
  * publish waits, the draft is locked, so saves, discards and replaces are refused
+ *
+ * @internal
  */
 final readonly class Autosave implements AutosaveInterface
 {

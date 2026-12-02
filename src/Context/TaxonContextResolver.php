@@ -14,6 +14,8 @@ use Symfony\Component\HttpFoundation\Request;
  * The taxon of Sylius's taxon page, found from its URL as the page finds it: enabled, by its slug in the locale. The grid
  * events on the taxon page don't carry the taxon, so taxon.before_grid and taxon.after_grid resolve it.
  * See "Context resolvers" in docs/spec/slots.md
+ *
+ * @internal
  */
 #[AsContextResolver('taxon')]
 final readonly class TaxonContextResolver implements ContextResolverInterface

@@ -13,6 +13,8 @@ use Symfony\Component\HttpFoundation\Request;
 /**
  * The Presets screen's Delete of an editor preset, at once. The entries it was inserted into stay as they are. See
  * "Presets" in docs/spec/admin.md
+ *
+ * @internal
  */
 final readonly class DeletePresetAction
 {

@@ -10,6 +10,8 @@ use Sylius\Bundle\ResourceBundle\Doctrine\ORM\EntityRepository;
 
 /**
  * The old slug resource's repository. Old slugs are ordered by id, the order they were recorded in
+ *
+ * @internal
  */
 class OldSlugRepository extends EntityRepository implements OldSlugRepositoryInterface
 {

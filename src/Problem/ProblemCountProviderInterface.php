@@ -12,6 +12,8 @@ use Setono\SyliusCMSPlugin\Model\EntryInterface;
  * Content badge show. They're read from the counts stored with the entries (ProblemCountUpdaterInterface), so no
  * admin page goes through every entry. The overview page finds an entry's problems as they are now
  * (ProblemFinderInterface). See "Problems" in docs/spec/admin.md
+ *
+ * @internal
  */
 interface ProblemCountProviderInterface
 {

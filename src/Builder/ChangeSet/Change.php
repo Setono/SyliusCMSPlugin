@@ -10,6 +10,8 @@ use Setono\SyliusCMSPlugin\Tree\StoredTreeSerializer;
 /**
  * One change the builder made to the working copy since it last loaded it. Each kind has its op, OP, which
  * ChangeSet::fromArray() reads it by
+ *
+ * @internal
  */
 interface Change
 {

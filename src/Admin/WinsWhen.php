@@ -7,6 +7,8 @@ namespace Setono\SyliusCMSPlugin\Admin;
 /**
  * Where a placement wins its slot, by its place among the slot's placements, as the Placements section of its
  * snippet's overview page says it. See "Placements" in docs/spec/admin.md and "Capped slots" in docs/spec/targeting.md
+ *
+ * @internal
  */
 enum WinsWhen: string
 {

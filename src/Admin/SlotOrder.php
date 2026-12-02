@@ -10,6 +10,8 @@ use Setono\SyliusCMSPlugin\Registry\SlotMetadata;
  * What the Order… dialog of a slot shows on the overview page of a snippet placed in it: every placement in the slot,
  * of every snippet, in the slot's order, to drag into order, and the slot's warnings. See "Placements" in
  * docs/spec/admin.md
+ *
+ * @internal
  */
 final readonly class SlotOrder
 {

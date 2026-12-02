@@ -48,14 +48,14 @@ final class Rating extends Field
 namespace App\CMS\Field;
 
 use Setono\SyliusCMSPlugin\Field\Field;
-use Setono\SyliusCMSPlugin\Field\FieldHandlerInterface;
+use Setono\SyliusCMSPlugin\Field\FitCheckingFieldHandlerInterface;
 use Setono\SyliusCMSPlugin\Field\HydrationContext;
 use Symfony\Component\Validator\Context\ExecutionContextInterface;
 
 /**
  * Stores a rating as a whole number from 1 to the field's max
  */
-final class RatingHandler implements FieldHandlerInterface
+final class RatingHandler implements FitCheckingFieldHandlerInterface
 {
     public function schema(Field $field): array
     {
@@ -70,7 +70,7 @@ final class RatingHandler implements FieldHandlerInterface
 
     public function hydrate(Field $field, mixed $value, HydrationContext $context): ?int
     {
-        return self::fits($field, $value) ? $value : null;
+        return $this->fits($field, $value) ? $value : null;
     }
 
     public function references(Field $field, mixed $value): iterable
@@ -80,7 +80,7 @@ final class RatingHandler implements FieldHandlerInterface
 
     public function validate(Field $field, mixed $value, ExecutionContextInterface $context): void
     {
-        if (null !== $value && !self::fits($field, $value)) {
+        if (null !== $value && !$this->fits($field, $value)) {
             $context->buildViolation('app.cms.rating.out_of_range')
                 ->setParameter('%max%', (string) self::max($field))
                 ->addViolation()
@@ -91,7 +91,7 @@ final class RatingHandler implements FieldHandlerInterface
     /**
      * @phpstan-assert-if-true int $value
      */
-    private static function fits(Field $field, mixed $value): bool
+    public function fits(Field $field, mixed $value): bool
     {
         return is_int($value) && $value >= 1 && $value <= self::max($field);
     }
@@ -109,6 +109,7 @@ final class RatingHandler implements FieldHandlerInterface
 | `hydrate()` | Turns a stored value into what templates get, lazily. `null` means it's missing, also for a stored value that doesn't fit. Records it refers to are in `$context->references`, loaded before rendering. |
 | `references()` | The records a value refers to, as `Setono\SyliusCMSPlugin\Field\Reference`s, such as `new Reference('media_item', $uuid, true)`. They're loaded with every other reference on the page, kept in the media usage index, and brought along by an export when the third argument says it depends on them. |
 | `validate()` | Adds a violation for a value that doesn't fit, which refuses the publish. Messages are in the `validators` domain. |
+| `fits()` | Whether a stored value fits the field type, from `FitCheckingFieldHandlerInterface`, which is optional ([below](#taking-part-in-the-plugins-checks)). |
 
 Autoconfiguration tags a service that implements `FieldHandlerInterface`, so the handler can take dependencies, such as
 the translator to translate its field control's own strings into `x-cms-options`.
@@ -228,9 +229,237 @@ The container build checks every field type that the block types, layouts, conte
 use: a code used twice, a code that isn't `^[a-z][a-z0-9_]*$`, and a project's own field type without a valid `control`
 fail it.
 
+## Taking part in the plugin's checks
+
+Three optional interfaces, in `Setono\SyliusCMSPlugin\Field`, let a handler say more about its values. Each extends
+`FieldHandlerInterface`, so the handler implements them in its place.
+
+**Whether a value fits.** A value that doesn't fit its field type counts as missing, and the admin flags it as an error,
+which `setono:cms:lint` reports. Without `FitCheckingFieldHandlerInterface`, a value fits when its JSON type is the
+schema's, so any integer would be a rating. The rating handler implements it, so a 7 is flagged.
+
+`fits()` gets one value that isn't missing. `validate()` still refuses a value that doesn't fit, with a message saying
+why, and `hydrate()` still gives `null` for it. A value that renders but that publish should refuse fits, as a Number
+field's number outside its range does.
+
+**Whether a value holds nothing.** `null`, `''` and `[]` are missing. A field type whose values are objects can hold
+nothing in another shape, such as an empty rich text document. `EmptinessCheckingFieldHandlerInterface::isEmpty()` says
+so, and such a value counts as missing: a required field refuses it, and a translatable field falls back past it. The
+test application's opening hours call a week without hours or a photo empty:
+
+```php
+public function isEmpty(Field $field, mixed $value): bool
+{
+    return ['days' => []] === $value;
+}
+```
+
+**What's saved.** `SanitizingFieldHandlerInterface::sanitize()` cleans up each value the builder's autosave saves, such
+as rich text dropping what its schema doesn't have. The opening hours leave out a day without hours and keep the
+photo's UUID in lowercase. A draft saves even when it's invalid, so give back a value you can't clean up as it is, and
+let publish refuse it:
+
+```php
+public function sanitize(Field $field, mixed $value): mixed
+{
+    if (!$this->fits($field, $value)) {
+        return $value;
+    }
+
+    if (isset($value['days'])) {
+        $value['days'] = array_filter($value['days'], static fn (mixed $hours): bool => null !== $hours && ['opens' => '', 'closes' => ''] !== $hours);
+    }
+
+    if (isset($value['photo'])) {
+        $value['photo'] = strtolower($value['photo']);
+    }
+
+    return $value;
+}
+```
+
+A handler whose values hold bindings inside them implements one more, `InnerBindingFieldHandlerInterface`
+([Bindings inside a value](#bindings-inside-a-value)). A link target has optional interfaces of its own, which every
+Link field and rich text use ([Adding a link target](link-targets.md)).
+
+## Bindings inside a value
+
+A field of a bindable field type, such as Text, can show a [binding](bindable-properties.md) as its whole value: the
+builder puts ⚡ beside it. A field type whose values are objects can hold a binding in one part of the value instead, as
+a Link holds one in its `ref` and keeps its own label. Its handler implements
+`Setono\SyliusCMSPlugin\Field\InnerBindingFieldHandlerInterface`, resolves the binding when it hydrates the value and
+checks it on publish, and its field control lets the editor bind that part. This adds a fact, a label and its value,
+such as "Material: Cotton", whose value can show a property of the page's product instead.
+
+```php
+// src/CMS/Field/Fact.php
+namespace App\CMS\Field;
+
+use Setono\SyliusCMSPlugin\Attribute\FieldType;
+use Setono\SyliusCMSPlugin\Binding\BindingType;
+use Setono\SyliusCMSPlugin\Field\Field;
+
+#[\Attribute(\Attribute::TARGET_PROPERTY)]
+#[FieldType(code: 'app_fact', translatable: true, bindable: [BindingType::Text, BindingType::Number], control: 'app-fact')]
+final class Fact extends Field
+{
+}
+```
+
+`bindable` lists the binding types any part of the value accepts. The handler reads them from the field it's given,
+`$field->fieldType()->bindable`, so they're declared in one place. It gets one value at a time, a translatable
+field's value in one locale, such as `{"label": "Price", "value": "Ask us"}`. A bound value holds a binding in place of
+its `value`, whose fallback is what it would otherwise hold:
+`{"label": "Price", "value": {"$bind": "product.price", "$params": {}, "$fallback": "Ask us"}}`.
+
+```php
+// src/CMS/Field/FactHandler.php
+namespace App\CMS\Field;
+
+use App\CMS\Value\Fact as FactValue;
+use Setono\SyliusCMSPlugin\Binding\BindingResolverInterface;
+use Setono\SyliusCMSPlugin\Binding\BindingValidatorInterface;
+use Setono\SyliusCMSPlugin\Binding\StoredBinding;
+use Setono\SyliusCMSPlugin\Field\Field;
+use Setono\SyliusCMSPlugin\Field\HydrationContext;
+use Setono\SyliusCMSPlugin\Field\InnerBindingFieldHandlerInterface;
+use Symfony\Component\Validator\Context\ExecutionContextInterface;
+use Symfony\Contracts\Translation\TranslatorInterface;
+
+final readonly class FactHandler implements InnerBindingFieldHandlerInterface
+{
+    public function __construct(
+        private BindingResolverInterface $bindings,
+        private BindingValidatorInterface $bindingValidator,
+        private TranslatorInterface $translator,
+    ) {
+    }
+
+    public function schema(Field $field): array
+    {
+        return [
+            'type' => 'object',
+            'properties' => [
+                'label' => ['type' => 'string'],
+                // A text, or a binding in its place
+                'value' => ['oneOf' => [['type' => 'string'], ['type' => 'object', 'required' => [StoredBinding::BIND, StoredBinding::PARAMS, StoredBinding::FALLBACK]]]],
+            ],
+            'required' => ['label', 'value'],
+            'additionalProperties' => false,
+            // The field control's own strings, translated in the admin user's locale. It takes the builder's own strings,
+            // such as "Fallback", from .builder.trans()
+            'x-cms-options' => [
+                'strings' => [
+                    'label' => $this->translator->trans('app.cms.fact.label'),
+                    'value' => $this->translator->trans('app.cms.fact.value'),
+                ],
+            ],
+        ];
+    }
+
+    public function hydrate(Field $field, mixed $value, HydrationContext $context): ?FactValue
+    {
+        if (!self::isFact($value)) {
+            return null;
+        }
+
+        // The property's value, or the fallback when it's empty, such as on a page without a product
+        $binding = StoredBinding::fromValue($value['value']);
+        $shown = null === $binding ? $value['value'] : $this->bindings->resolve($binding, $field->fieldType()->bindable, $context) ?? $binding->fallback;
+
+        return is_string($shown) || is_int($shown) || is_float($shown) ? new FactValue($value['label'], (string) $shown) : null;
+    }
+
+    public function bindings(Field $field, mixed $value): iterable
+    {
+        $binding = is_array($value) ? StoredBinding::fromValue($value['value'] ?? null) : null;
+
+        return null === $binding ? [] : [$binding];
+    }
+
+    public function references(Field $field, mixed $value): iterable
+    {
+        return [];
+    }
+
+    public function validate(Field $field, mixed $value, ExecutionContextInterface $context): void
+    {
+        if (null === $value) {
+            return;
+        }
+
+        if (!self::isFact($value)) {
+            $context->buildViolation('app.cms.fact.invalid')->addViolation();
+
+            return;
+        }
+
+        $binding = StoredBinding::fromValue($value['value']);
+        if (null !== $binding) {
+            $this->bindingValidator->validate($binding, $field->fieldType()->bindable, $context);
+        }
+    }
+
+    /**
+     * A label, and a text or a binding whose fallback is a text or null, and nothing else
+     *
+     * @phpstan-assert-if-true array{label: string, value: string|array<string, mixed>} $value
+     */
+    private static function isFact(mixed $value): bool
+    {
+        if (!is_array($value) || !is_string($value['label'] ?? null) || [] !== array_diff(array_keys($value), ['label', 'value'])) {
+            return false;
+        }
+
+        $shown = $value['value'] ?? null;
+        if (!StoredBinding::isBinding($shown)) {
+            return is_string($shown);
+        }
+
+        $binding = StoredBinding::fromValue($shown);
+
+        return null !== $binding && (null === $binding->fallback || is_string($binding->fallback));
+    }
+}
+```
+
+| Method | Does |
+| --- | --- |
+| `bindings()` | The bindings a value holds, as `StoredBinding`s. The plugin checks them as it checks a bound field's: publish refuses one of a property whose context the entry doesn't provide, such as the product's price on a page, and the admin flags one of a property the code no longer has. |
+| `BindingResolverInterface::resolve()` | The property's value, for the binding types the part of the value accepts, or `null` when it's empty: the page has no product, a guest has no first name, or the property is gone. The handler shows the fallback then. |
+| `BindingValidatorInterface::validate()` | Refuses a property the code doesn't have, one of a type the part doesn't accept, and a missing or unfitting parameter. The handler checks the fallback itself, as it checks a value that isn't bound. |
+
+Inject both services by their interfaces, as autowiring does. `StoredBinding::fromValue()` reads a binding from a stored
+value, and gives `null` for anything else, so a text value and a binding never get mixed up.
+
+The field control binds the value with `.builder.bindableProperties()`, which lists the properties that fit here, as
+`[{binding, label, type}]`: of the field's binding types, whose context the entry provides or the snippet declares.
+The builder sets `.builder` again when that changes, such as when a snippet declares a product, so a control that
+renders in its `builder` setter keeps its list current. Store the property picked as a binding, and what was typed as
+its fallback:
+
+```js
+// public/cms/fact.js, inside the custom element's class
+#change() {
+    const property = this.#shows.value; // a <select> of this.builder.bindableProperties(), or '' for the typed value
+    const typed = this.#valueInput.value;
+    const value = property === '' ? typed : { $bind: property, $params: {}, $fallback: typed === '' ? null : typed };
+
+    this.#value = { label: this.#labelInput.value, value };
+    this.dispatchEvent(new CustomEvent('cms-change', { bubbles: true, detail: { value: this.#value } }));
+}
+```
+
+Properties with parameters, such as `product.attribute`, aren't listed, since a field control has no way to fill them
+in. `.builder.trans('setono_sylius_cms.builder.binding.fallback')` and `'setono_sylius_cms.builder.binding.pick'` give
+the builder's own words for "Fallback" and "Show instead".
+
 ## More
 
 The test application's opening hours field type stores an object with a media item in it, translates its field
-control's strings, and picks the media item with `.builder.pickMedia()`: `tests/Application/Field/OpeningHours.php`,
-`OpeningHoursHandler.php` and `tests/Application/public/cms/opening-hours.js`. The full contract is in
-[Field types](../spec/extending.md#field-types) and [Field controls](../spec/extending.md#field-controls).
+control's strings, picks the media item with `.builder.pickMedia()`, and implements all three optional interfaces:
+`tests/Application/Field/OpeningHours.php`, `OpeningHoursHandler.php` and `tests/Application/public/cms/opening-hours.js`.
+Its fact field type binds its value as above: `tests/Application/Field/Fact.php`, `FactHandler.php` and
+`tests/Application/public/cms/fact.js`. The full contract is in [Field types](../spec/extending.md#field-types),
+[Field controls](../spec/extending.md#field-controls) and
+[Bindings inside values](../spec/extending.md#bindings-inside-values).

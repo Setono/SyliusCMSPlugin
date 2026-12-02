@@ -6,6 +6,8 @@ namespace Setono\SyliusCMSPlugin\Routing;
 
 /**
  * An entry that has a URL in a locale, published or drafted, and the channels it has it in
+ *
+ * @internal
  */
 final readonly class UrlClaim
 {

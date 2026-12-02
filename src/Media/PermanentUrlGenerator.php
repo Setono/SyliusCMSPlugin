@@ -10,6 +10,8 @@ use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 /**
  * Generates the setono_sylius_cms_media route. Its filename is cosmetic, since only the UUID is looked up: the original
  * filename as a slug, with the extension of the current file
+ *
+ * @internal
  */
 final readonly class PermanentUrlGenerator implements PermanentUrlGeneratorInterface
 {

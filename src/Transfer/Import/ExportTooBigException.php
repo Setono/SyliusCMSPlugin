@@ -13,6 +13,8 @@ use Symfony\Component\Translation\TranslatableMessage;
  * ExportSources::MAX_JSON_FILE_SIZE. It refuses the import, which names the zip's total, or only the limit for a zip
  * whose directory understates what it unpacks to, as extracting stops one byte past it, or the JSON file. Its message
  * says the same as its reason, in English, for a log. See "Media files" in docs/spec/transfer.md
+ *
+ * @internal
  */
 final class ExportTooBigException extends \RuntimeException
 {

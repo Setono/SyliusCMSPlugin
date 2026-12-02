@@ -31,6 +31,8 @@ use Symfony\Contracts\Service\ResetInterface;
  * builder: at the block, or in the entry's settings. One in a placement's page scope is BrokenPageScopeReference's
  * problem, flagged on the snippet. A customer group deleted, or added again with its code, has the entries that may
  * name it counted again. See "Deleted customer groups" in docs/spec/targeting.md and "Problems" in docs/spec/admin.md
+ *
+ * @internal
  */
 final class DeletedCustomerGroup implements ReferenceProblemKindInterface, ResetInterface
 {

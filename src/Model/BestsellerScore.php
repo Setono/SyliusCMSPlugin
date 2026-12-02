@@ -6,12 +6,16 @@ namespace Setono\SyliusCMSPlugin\Model;
 
 class BestsellerScore implements BestsellerScoreInterface
 {
+    /** @internal */
     protected ?int $id = null;
 
+    /** @internal */
     protected string $channelCode = '';
 
+    /** @internal */
     protected string $productCode = '';
 
+    /** @internal */
     protected float $score = 0.0;
 
     public function getId(): ?int
@@ -24,6 +28,9 @@ class BestsellerScore implements BestsellerScoreInterface
         return $this->channelCode;
     }
 
+    /**
+     * @internal
+     */
     public function setChannelCode(string $channelCode): void
     {
         $this->channelCode = $channelCode;
@@ -34,6 +41,9 @@ class BestsellerScore implements BestsellerScoreInterface
         return $this->productCode;
     }
 
+    /**
+     * @internal
+     */
     public function setProductCode(string $productCode): void
     {
         $this->productCode = $productCode;
@@ -44,6 +54,9 @@ class BestsellerScore implements BestsellerScoreInterface
         return $this->score;
     }
 
+    /**
+     * @internal
+     */
     public function setScore(float $score): void
     {
         $this->score = $score;

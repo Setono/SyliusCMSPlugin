@@ -8,6 +8,8 @@ use Psr\Container\ContainerInterface;
 
 /**
  * Finds the handler service a field attribute names
+ *
+ * @internal
  */
 final readonly class FieldHandlerLocator
 {

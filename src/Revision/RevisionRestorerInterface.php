@@ -12,6 +12,8 @@ use Setono\SyliusCMSPlugin\Publishing\LoadedWorkingCopy;
 /**
  * Restores a revision: copies it into the entry's draft, replacing what the draft held, never straight to live. The
  * editor reviews it and then publishes. See "Revisions" in docs/spec/publishing.md
+ *
+ * @internal
  */
 interface RevisionRestorerInterface
 {

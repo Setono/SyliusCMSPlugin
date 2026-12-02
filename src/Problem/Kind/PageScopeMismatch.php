@@ -25,6 +25,8 @@ use Symfony\Component\Translation\TranslatableMessage;
  * page. A project may remove a condition kind on purpose, so setono:cms:lint doesn't report it. A placement in a slot
  * the code no longer declares is flagged as such. See "Mismatches" in docs/spec/slots.md and "Problems" in
  * docs/spec/admin.md
+ *
+ * @internal
  */
 final readonly class PageScopeMismatch implements ProblemKindInterface
 {

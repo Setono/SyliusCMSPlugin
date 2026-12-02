@@ -24,6 +24,8 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
  * blocks render through the same pipeline as the shop page in the preview, with their markers. A block that renders
  * nothing, such as one of a type the code no longer has or one its visibility conditions hide, answers an empty string.
  * See "Updating the preview" in docs/spec/builder.md
+ *
+ * @internal
  */
 final readonly class PreviewRenderAction
 {

@@ -6,6 +6,8 @@ namespace Setono\SyliusCMSPlugin\Admin;
 
 /**
  * A media folder as the Transfer screen's export lists it, under its parent. See "Transfer" in docs/spec/admin.md
+ *
+ * @internal
  */
 final readonly class ExportFolderChoice
 {

@@ -13,6 +13,8 @@ use Symfony\Component\Uid\Uuid;
  * categories: an EXISTS on its indexed rows, which works on MySQL and PostgreSQL, and leaves each entry once however
  * many of the UUIDs it holds, so the query pages in SQL. The table mirrors published content only. See "Categories" in
  * docs/spec/collections.md
+ *
+ * @internal
  */
 final class ReferenceTable
 {

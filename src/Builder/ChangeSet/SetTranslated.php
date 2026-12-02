@@ -11,6 +11,8 @@ use Setono\SyliusCMSPlugin\Tree\StoredTreeSerializer;
  * Sets where a block's translatable value in one locale was translated from: the locale and the fingerprint of the
  * value it was translated from, as "Copy it here", typing over a fallback value and "Mark as up to date" record it.
  * See "Translation state" in docs/spec/content-model.md
+ *
+ * @internal
  */
 final readonly class SetTranslated implements Change
 {

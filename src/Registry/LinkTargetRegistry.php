@@ -10,6 +10,8 @@ use Setono\SyliusCMSPlugin\Link\LinkTargetInterface;
 /**
  * The link targets: services carrying #[AsLinkTarget], which the container hands this registry by code, with their
  * classes. It reads their attributes on first use
+ *
+ * @internal
  */
 final class LinkTargetRegistry implements LinkTargetRegistryInterface
 {

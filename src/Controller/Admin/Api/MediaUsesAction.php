@@ -23,6 +23,8 @@ use Symfony\Contracts\Translation\TranslatorInterface;
  * show it, its content type, a link to its overview page, and whether its draft and its published content use it, then
  * each editor preset that uses it, with its name and a link to it on the Presets screen. See "Usage index" in
  * docs/spec/media.md
+ *
+ * @internal
  */
 final readonly class MediaUsesAction
 {

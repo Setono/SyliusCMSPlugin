@@ -33,6 +33,8 @@ final readonly class PlacementData
      * @param list<PlacementData> $placements
      *
      * @return list<PlacementData>
+     *
+     * @internal
      */
     public static function inSlot(array $placements, string $slot): array
     {

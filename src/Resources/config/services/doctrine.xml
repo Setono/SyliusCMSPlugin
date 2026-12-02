@@ -46,8 +46,12 @@
         <service id="Setono\SyliusCMSPlugin\Repository\MediaUsageRepositoryInterface" alias="setono_sylius_cms.repository.media_usage"/>
         <service id="Setono\SyliusCMSPlugin\Repository\EntryReferenceRepositoryInterface" alias="setono_sylius_cms.repository.entry_reference"/>
         <service id="Setono\SyliusCMSPlugin\Repository\PlacementRepositoryInterface" alias="setono_sylius_cms.repository.placement"/>
+        <service id="Setono\SyliusCMSPlugin\Repository\EditorPresetRepositoryInterface" alias="setono_sylius_cms.repository.editor_preset"/>
 
-        <!-- The factory that creates placements of the configured model -->
+        <!-- The factories that create rows of the configured models -->
         <service id="Setono\SyliusCMSPlugin\Factory\PlacementFactoryInterface" alias="setono_sylius_cms.factory.placement"/>
+        <service id="Setono\SyliusCMSPlugin\Factory\EntryChannelFactoryInterface" alias="setono_sylius_cms.factory.entry_channel"/>
+        <service id="Setono\SyliusCMSPlugin\Factory\EntryAudienceGroupFactoryInterface" alias="setono_sylius_cms.factory.entry_audience_group"/>
+        <service id="Setono\SyliusCMSPlugin\Factory\HomepageFactoryInterface" alias="setono_sylius_cms.factory.homepage"/>
     </services>
 </container>

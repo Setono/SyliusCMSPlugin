@@ -17,6 +17,8 @@ use Symfony\Contracts\Translation\TranslatorInterface;
  * The Sylius fixture setono_cms_import: imports the export folder, or zip, in its `path` option and publishes
  * everything it imported, for demo and test data. An import that refuses, or a path that isn't an export, fails the
  * load with the reasons. See "Fixture" in docs/spec/extending.md and "Who runs it" in docs/spec/transfer.md
+ *
+ * @internal
  */
 final class ImportFixture extends AbstractFixture
 {

@@ -14,6 +14,8 @@ use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 /**
  * Checks the metadata against the media item's kind first: only an image has alt text and a focal point, and only a
  * video has a poster, which is an image. Alt text is per locale of the store, the locales of its channels
+ *
+ * @internal
  */
 final readonly class MediaItemSaver implements MediaItemSaverInterface
 {

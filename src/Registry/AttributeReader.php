@@ -17,6 +17,8 @@ use Setono\SyliusCMSPlugin\Attribute\Layout;
 /**
  * Reads the plugin's class attributes. A content type subclass keeps the shipped #[ContentType]:
  * the attribute is read from the nearest class in the hierarchy that has one
+ *
+ * @internal
  */
 final class AttributeReader
 {

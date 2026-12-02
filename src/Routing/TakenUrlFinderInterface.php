@@ -9,6 +9,8 @@ use Setono\SyliusCMSPlugin\Model\EntryInterface;
 /**
  * Finds the URLs of an entry that a route other than the entry route matches, in the entry's channels and locales.
  * See "Reserved URLs" and "Routes added later" in docs/spec/urls-and-seo.md
+ *
+ * @internal
  */
 interface TakenUrlFinderInterface
 {

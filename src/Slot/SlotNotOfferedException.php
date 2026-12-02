@@ -6,6 +6,8 @@ namespace Setono\SyliusCMSPlugin\Slot;
 
 /**
  * A snippet can't be placed in the slot: the code doesn't declare it, or it doesn't provide the context the snippet needs
+ *
+ * @internal
  */
 final class SlotNotOfferedException extends \InvalidArgumentException
 {

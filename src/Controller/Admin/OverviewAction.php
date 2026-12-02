@@ -11,6 +11,8 @@ use Twig\Environment;
 /**
  * The Content hub's home, which the Sylius admin menu's Content item opens. Its panels come with #275,
  * see "Overview" in docs/spec/admin.md
+ *
+ * @internal
  */
 final readonly class OverviewAction
 {

@@ -9,6 +9,8 @@ use Sylius\Bundle\ResourceBundle\Doctrine\ORM\EntityRepository;
 
 /**
  * The editor preset resource's repository
+ *
+ * @internal
  */
 class EditorPresetRepository extends EntityRepository implements EditorPresetRepositoryInterface
 {

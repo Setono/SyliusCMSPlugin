@@ -8,6 +8,8 @@ use Setono\SyliusCMSPlugin\Model\EntryInterface;
 
 /**
  * Validates an entry as publish does, before it publishes. See "Validation" in docs/spec/publishing.md
+ *
+ * @internal
  */
 interface EntryValidatorInterface
 {

@@ -12,6 +12,8 @@ use Setono\SyliusCMSPlugin\Repository\EditorPresetRepositoryInterface;
  * The editor presets, the one saved first first, read from their rows. One whose content isn't in the preset file
  * format, which only a hand-made change to the database gives, is left out and logged. See "Editor presets" in
  * docs/spec/layouts-and-presets.md
+ *
+ * @internal
  */
 final readonly class EditorPresetProvider implements PresetProviderInterface
 {

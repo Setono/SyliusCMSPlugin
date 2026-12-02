@@ -17,6 +17,8 @@ use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
  * Saves the positions of entries of a content type ordered by position in one transaction, as EntrySettingsSaver saves
  * the other on-save settings. See "Entry lists" in docs/spec/admin.md and "What takes effect on save" in
  * docs/spec/publishing.md
+ *
+ * @internal
  */
 final readonly class EntryReorderer implements EntryReordererInterface
 {

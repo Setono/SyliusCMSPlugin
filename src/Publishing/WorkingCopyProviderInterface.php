@@ -11,6 +11,8 @@ use Setono\SyliusCMSPlugin\Model\EntryInterface;
  * An entry's working copy: what the builder edits and its preview renders. That's the entry's draft when it has one,
  * and otherwise its rows (docs/spec/publishing.md#drafts). Everything that reads the working copy goes through here.
  * WorkingCopyManagerInterface adds saving it, discarding the draft and copying it onto the rows on publish
+ *
+ * @internal
  */
 interface WorkingCopyProviderInterface
 {

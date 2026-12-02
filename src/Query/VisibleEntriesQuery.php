@@ -20,8 +20,10 @@ use Setono\SyliusCMSPlugin\Targeting\AudienceMode;
  * ever hold published content, so it needs no stage filter (ADR 0009). Its own parameters and aliases start with
  * "cms_visible_", so callers can add theirs. Each rule is one condition, which the visible queries require and
  * whyNotVisible() checks in order
+ *
+ * @internal
  */
-final readonly class VisibleEntriesQuery implements VisibleEntriesQueryInterface
+final readonly class VisibleEntriesQuery implements VisibleEntriesQueryInterface, NotVisibleReasonsInterface
 {
     public function __construct(
         private ManagerRegistry $managerRegistry,
@@ -31,7 +33,7 @@ final readonly class VisibleEntriesQuery implements VisibleEntriesQueryInterface
 
     public function createQueryBuilder(string $contentType, RenderContext $context): QueryBuilder
     {
-        $queryBuilder = $this->entries($contentType, $context)->select('entry');
+        $queryBuilder = $this->entries($contentType, $context)->select(self::ROOT_ALIAS);
         foreach (self::rules() as $condition) {
             $queryBuilder->andWhere($condition);
         }
@@ -85,7 +87,7 @@ final readonly class VisibleEntriesQuery implements VisibleEntriesQueryInterface
         $modelClass = $this->contentTypes->get($contentType)->modelClass;
 
         return EntityManagers::of($this->managerRegistry, $modelClass)->createQueryBuilder()
-            ->from($modelClass, 'entry')
+            ->from($modelClass, self::ROOT_ALIAS)
             ->setParameter('cms_visible_enabled', true, Types::BOOLEAN)
             // The columns hold UTC
             ->setParameter('cms_visible_now', $context->now->setTimezone(new \DateTimeZone('UTC')), Types::DATETIME_IMMUTABLE)

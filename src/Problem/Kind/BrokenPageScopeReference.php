@@ -32,6 +32,8 @@ use Symfony\Component\Translation\TranslatableMessage;
  * aren't read: they show nothing, and are other kinds' problems (RemovedSlot, PageScopeMismatch). A record deleted, or
  * given another code or UUID, has the snippets whose placements may name it counted again. See "Deleted records in
  * conditions" in docs/spec/targeting.md and "Problems" in docs/spec/admin.md
+ *
+ * @internal
  */
 final readonly class BrokenPageScopeReference implements ReferenceProblemKindInterface
 {

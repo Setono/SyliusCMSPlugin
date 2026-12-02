@@ -13,7 +13,11 @@ use Setono\SyliusCMSPlugin\Tree\StoredBlock;
  */
 final readonly class Preset
 {
-    /** The version of the preset file format. A change to the format itself bumps it, and is a breaking change */
+    /**
+     * The version of the preset file format. A change to the format itself bumps it, and is a breaking change
+     *
+     * @internal
+     */
     public const FORMAT = 1;
 
     /**

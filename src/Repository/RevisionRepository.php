@@ -10,6 +10,8 @@ use Sylius\Bundle\ResourceBundle\Doctrine\ORM\EntityRepository;
 
 /**
  * The revision resource's repository. Revisions of one publish time are ordered by id, the order they were stored in
+ *
+ * @internal
  */
 class RevisionRepository extends EntityRepository implements RevisionRepositoryInterface
 {

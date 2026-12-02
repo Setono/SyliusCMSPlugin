@@ -15,10 +15,15 @@ use Setono\SyliusCMSPlugin\Problem\ProblemCountProviderInterface;
  */
 interface EntryRepositoryInterface
 {
+    /**
+     * @internal
+     */
     public function findOneByUuid(string $uuid): ?EntryInterface;
 
     /**
      * The entries with these UUIDs, of any content type
+     *
+     * @internal
      *
      * @param list<string> $uuids
      *
@@ -29,6 +34,8 @@ interface EntryRepositoryInterface
     /**
      * Those of the UUIDs that an entry has
      *
+     * @internal
+     *
      * @param list<string> $uuids
      *
      * @return list<string>
@@ -37,11 +44,15 @@ interface EntryRepositoryInterface
 
     /**
      * The entry with this id. One the entity manager has loaded already is answered without a query
+     *
+     * @internal
      */
     public function findOneById(int $id): ?EntryInterface;
 
     /**
      * Every entry, one at a time, so a caller going through all of them can clear the entity manager as it goes
+     *
+     * @internal
      *
      * @return iterable<EntryInterface>
      */
@@ -49,6 +60,8 @@ interface EntryRepositoryInterface
 
     /**
      * Every entry of the content type, the one created first first
+     *
+     * @internal
      *
      * @param string $contentType a content type code
      *
@@ -59,6 +72,8 @@ interface EntryRepositoryInterface
     /**
      * The entries whose title or slug in any locale contains the search, ignoring case, of every content type but those
      * left out, newest first
+     *
+     * @internal
      *
      * @param list<string> $hiddenContentTypes the codes of content types whose entries it leaves out
      *
@@ -72,6 +87,8 @@ interface EntryRepositoryInterface
      * with them, for the rows (see "Entry lists" in docs/spec/admin.md). A content type ordered by position lists its
      * entries in that order, before the sorting a grid adds
      *
+     * @internal
+     *
      * @param string|null $contentType a content type code
      * @param list<string> $hiddenContentTypes the codes of content types whose entries every content type's list leaves
      *                                         out, such as those switched off in setono_sylius_cms.disabled.content_types
@@ -83,6 +100,8 @@ interface EntryRepositoryInterface
      * categories: those of the content type and of the category content type it declares, unless that's hidden. As in
      * createListQueryBuilder(), entries are "o", with their translations and audience groups fetched
      *
+     * @internal
+     *
      * @param string $contentType the code of the collection's content type, such as blog_post
      * @param list<string> $hiddenContentTypes the codes of content types whose entries it leaves out
      */
@@ -90,6 +109,8 @@ interface EntryRepositoryInterface
 
     /**
      * How many entries the content type has, or every content type when it's null
+     *
+     * @internal
      *
      * @param string|null $contentType a content type code
      * @param list<string> $hiddenContentTypes the codes of content types whose entries every content type's count leaves out
@@ -100,6 +121,8 @@ interface EntryRepositoryInterface
      * The entries whose date window starts after $now, the first to start first, which the Overview's Coming up lists:
      * those enabled, and published or with a publish that hasn't failed scheduled for their start or before, as only
      * their start changes what shoppers see
+     *
+     * @internal
      *
      * @param list<string> $hiddenContentTypes the codes of the content types switched off, whose entries are left out
      *
@@ -112,6 +135,8 @@ interface EntryRepositoryInterface
      * those enabled, and published or with a publish that hasn't failed scheduled for their end or before, as only
      * their end changes what shoppers see
      *
+     * @internal
+     *
      * @param list<string> $hiddenContentTypes the codes of the content types switched off, whose entries are left out
      *
      * @return list<EntryInterface>
@@ -123,6 +148,8 @@ interface EntryRepositoryInterface
      * and those never published, which are their own working copy. The one edited last first, which the Overview's
      * Drafts in progress lists
      *
+     * @internal
+     *
      * @param list<string> $hiddenContentTypes the codes of the content types switched off, whose entries are left out
      *
      * @return list<EntryInterface>
@@ -132,6 +159,8 @@ interface EntryRepositoryInterface
     /**
      * The entries the lists' Needs attention filter finds, those with an error or a warning by the counts stored with
      * each, the one edited last first, which the Overview's Needs attention pages through
+     *
+     * @internal
      *
      * @param list<string> $hiddenContentTypes the codes of the content types switched off, whose entries are left out
      *
@@ -143,6 +172,8 @@ interface EntryRepositoryInterface
      * The entries that may name one of the customer groups in their audience or in a customer group condition, in
      * their rows or their draft. As a draft is JSON, it's the entries whose rows or draft hold a code anywhere, which
      * can be more than those that name it
+     *
+     * @internal
      *
      * @param list<string> $codes
      *

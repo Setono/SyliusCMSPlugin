@@ -31,6 +31,8 @@ use Symfony\Component\DependencyInjection\Reference;
  * This pass finds them in the registered resources and hands them to the content type registry, the Doctrine listeners
  * that map them and the create action's factory locator, and decorates their factories.
  * It hands the registry the URL prefixes set in setono_sylius_cms.content_types too, which override the attribute's
+ *
+ * @internal
  */
 final class RegisterContentTypesPass implements CompilerPassInterface
 {

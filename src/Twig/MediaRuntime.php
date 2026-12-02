@@ -11,6 +11,8 @@ use Twig\Extension\RuntimeExtensionInterface;
 /**
  * cms_media_url(): the permanent URL of a document or video, which links to it lead to, such as the Downloads block's.
  * See "Permanent URLs" in docs/spec/media.md
+ *
+ * @internal
  */
 final readonly class MediaRuntime implements RuntimeExtensionInterface
 {

@@ -4,6 +4,8 @@
  * docs/spec/extending.md#field-controls describes. That's a public contract.
  */
 import { createElement, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { acceptedTypes, type BindablePropertyDefinition, type BindingType } from '../bindings';
+import { useOfferedProperties } from '../bindingsContext';
 import { useTranslator, type MessageKey, type Translate } from '../i18n';
 import { useMediaPicker, type MediaPicker } from '../media/picker';
 import type { MediaKind } from '../media/types';
@@ -24,6 +26,15 @@ export interface PickMediaOptions {
     multiple?: boolean;
 }
 
+/** A bindable property a field control can bind a part of its value to. */
+export interface FieldControlBindableProperty {
+    /** What the binding stores in $bind: "<context key>.<code>", such as product.name. */
+    binding: string;
+    /** Its label, in the admin user's locale. */
+    label: string;
+    type: BindingType;
+}
+
 /** What a field control reaches the builder through: its `.builder`. */
 export interface FieldControlBuilder {
     /** What of the kind matches the query, best first: product, taxon, entry, media or a link target's code. */
@@ -32,6 +43,12 @@ export interface FieldControlBuilder {
     pickMedia(options?: PickMediaOptions): Promise<string[] | null>;
     /** A UI string in the admin user's locale, with its placeholders, such as %count%, filled in. The key when there's none. */
     trans(key: string, params?: Readonly<Record<string, string | number>>): string;
+    /**
+     * The bindable properties a binding inside the field's value can show here, in the registry's order: of the binding
+     * types asked for that the field accepts (all it accepts when left out), whose context the entry provides or the
+     * snippet declares, and without parameters, which a field control has no way to fill in.
+     */
+    bindableProperties(types?: readonly BindingType[]): FieldControlBindableProperty[];
 }
 
 /** The properties the builder sets on a field control. */
@@ -62,7 +79,7 @@ export function CustomElementControl(props: FieldControlProps) {
 
 function CustomElementHost({ tag, id, value, onChange, schema, locale, describedBy }: FieldControlProps & { tag: string }) {
     const defined = useDefined(tag);
-    const builder = useFieldControlBuilder();
+    const builder = useFieldControlBuilder(schema);
     const ref = useRef<FieldControlElement | null>(null);
     const latestOnChange = useRef(onChange);
     // The value the element's last cms-change gave, as JSON, which isn't set back on it, so it keeps its own state
@@ -157,12 +174,14 @@ function useDefined(tag: string): boolean {
     return defined;
 }
 
-function useFieldControlBuilder(): FieldControlBuilder {
+function useFieldControlBuilder(schema: FieldSchema): FieldControlBuilder {
     const search = useSearch();
     const picker = useMediaPicker();
     const translate = useTranslator();
+    // A new builder when they change, such as when a snippet declares another context, which the element is given again
+    const offered = useOfferedProperties(useMemo(() => acceptedTypes(schema), [schema]));
 
-    return useMemo(() => createFieldControlBuilder(search?.api ?? null, picker, translate), [search, picker, translate]);
+    return useMemo(() => createFieldControlBuilder(search?.api ?? null, picker, translate, offered), [search, picker, translate, offered]);
 }
 
 const MEDIA_KINDS: readonly string[] = ['image', 'video', 'document'] satisfies MediaKind[];
@@ -173,10 +192,11 @@ function isMediaKind(kind: unknown): kind is MediaKind {
 }
 
 /**
- * The builder a field control gets: the search pickers search with, the media picker and the UI strings. Without a
- * search nothing is found, and without a media picker nothing is picked.
+ * The builder a field control gets: the search pickers search with, the media picker, the UI strings and the bindable
+ * properties the field's value can show here. Without a search nothing is found, and without a media picker nothing is
+ * picked.
  */
-export function createFieldControlBuilder(search: SearchApi | null, picker: MediaPicker | null, translate: Translate): FieldControlBuilder {
+export function createFieldControlBuilder(search: SearchApi | null, picker: MediaPicker | null, translate: Translate, offered: readonly BindablePropertyDefinition[] = []): FieldControlBuilder {
     return {
         search: async (kind, query) => (search === null ? [] : search.search(kind, query)),
         pickMedia: async ({ kinds = ['image'], multiple = false } = {}) => {
@@ -185,5 +205,9 @@ export function createFieldControlBuilder(search: SearchApi | null, picker: Medi
             return picked === undefined || picked === null ? null : picked.map((item) => item.uuid);
         },
         trans: (key, params = {}) => translate(key as MessageKey, Object.fromEntries(Object.entries(params).map(([placeholder, text]) => [placeholder, String(text)]))),
+        bindableProperties: (types) =>
+            offered
+                .filter(({ type, fields }) => fields.length === 0 && (types === undefined || types.includes(type)))
+                .map(({ binding, label, type }) => ({ binding, label, type })),
     };
 }

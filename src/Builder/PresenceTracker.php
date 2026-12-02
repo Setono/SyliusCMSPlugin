@@ -10,6 +10,9 @@ use Setono\SyliusCMSPlugin\Repository\EntryPresenceRepositoryInterface;
 use Setono\SyliusCMSPlugin\Security\EditorName;
 use Symfony\Component\Security\Core\User\UserInterface;
 
+/**
+ * @internal
+ */
 final readonly class PresenceTracker implements PresenceTrackerInterface
 {
     /**

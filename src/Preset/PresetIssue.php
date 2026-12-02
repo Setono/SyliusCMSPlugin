@@ -8,6 +8,8 @@ use Symfony\Component\Translation\TranslatableMessage;
 
 /**
  * One thing wrong with a preset, which setono:cms:preset:validate reports and the Presets tab marks the preset for
+ *
+ * @internal
  */
 final readonly class PresetIssue
 {

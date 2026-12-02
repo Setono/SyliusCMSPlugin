@@ -106,9 +106,8 @@ Autoconfiguration registers it, and autowiring gives it its dependencies, as for
   editors choose.
 
 An entry source that lists one content type orders it as the content type's `order` says, with
-`$contentTypes->get('store_location')->order->applyTo($queryBuilder, 'entry')`, where `$contentTypes` is the
-`Setono\SyliusCMSPlugin\Registry\ContentTypeRegistryInterface` service. The full contract is in
-[Sources](../spec/sources.md).
+`$this->entryOrder->applyTo($queryBuilder, 'store_location')`, where `entryOrder` is the
+`Setono\SyliusCMSPlugin\Query\EntryOrderInterface` service. The full contract is in [Sources](../spec/sources.md).
 
 ## Labels
 

@@ -11,6 +11,8 @@ use Setono\SyliusCMSPlugin\Publishing\LoadedWorkingCopy;
 /**
  * Restores the revision's content, upgraded, through autosave, so it's saved like any change to the working copy and
  * builders that have the entry open pull it in. Autosave refuses it while a scheduled publish locks the draft
+ *
+ * @internal
  */
 final readonly class RevisionRestorer implements RevisionRestorerInterface
 {

@@ -12,6 +12,8 @@ use Symfony\Component\HttpFoundation\Request;
 /**
  * The slug Sylius's slug generator makes of a title, which the create dialog fills the slug from while the editor types
  * the title, until the editor changes the slug. See "Slugs" in docs/spec/urls-and-seo.md
+ *
+ * @internal
  */
 final readonly class SlugAction
 {

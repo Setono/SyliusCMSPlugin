@@ -12,6 +12,8 @@ use Symfony\Contracts\Translation\TranslatorInterface;
  * Resolves a translation key with the translator, when the locale's catalogue has it, or the catalogue of its language,
  * such as en for en_US, which is where translation files usually put it. The catalogues the translator falls back to
  * after that, such as the store's fallback locale's, don't count
+ *
+ * @internal
  */
 final readonly class TranslationKeyResolver implements TranslationKeyResolverInterface
 {

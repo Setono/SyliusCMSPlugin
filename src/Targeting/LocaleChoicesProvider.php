@@ -12,6 +12,9 @@ use Symfony\Contracts\Service\ResetInterface;
 /**
  * The store's locales, by code, with their names in the locale asked for, for a Choice field such as the locale
  * condition's locales. They're read once per request
+ *
+ * Its class name is promised, so a project's Choice field can name it in choicesProvider. Its constructor is internal.
+ * See "Dynamic choices" in docs/spec/extending.md
  */
 final class LocaleChoicesProvider implements RecordChoicesProviderInterface, ResetInterface
 {
@@ -19,6 +22,8 @@ final class LocaleChoicesProvider implements RecordChoicesProviderInterface, Res
     private ?array $locales = null;
 
     /**
+     * @internal
+     *
      * @param RepositoryInterface<LocaleInterface> $localeRepository
      */
     public function __construct(private readonly RepositoryInterface $localeRepository)
@@ -40,6 +45,9 @@ final class LocaleChoicesProvider implements RecordChoicesProviderInterface, Res
         return $choices;
     }
 
+    /**
+     * @internal
+     */
     public function reset(): void
     {
         $this->locales = null;

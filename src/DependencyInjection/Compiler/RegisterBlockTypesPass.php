@@ -16,6 +16,8 @@ use Symfony\Component\DependencyInjection\ContainerBuilder;
  * Block types are metadata, not shared services, so their service definitions are removed. Two block types
  * with the same code fail the container build, and so do block styles added in config to a block type that doesn't
  * exist, and a block type that needs a context key the config doesn't declare
+ *
+ * @internal
  */
 final class RegisterBlockTypesPass implements CompilerPassInterface
 {

@@ -39,7 +39,7 @@ SetonoSyliusCMSExtension loads this file in debug only. See "Profiler panel" in 
         <service id="Setono\SyliusCMSPlugin\Profiler\CMSDataCollector" class="Setono\SyliusCMSPlugin\Profiler\CMSDataCollector">
             <argument type="service" id="Setono\SyliusCMSPlugin\Profiler\RenderedSlots"/>
             <argument type="service" id="Setono\SyliusCMSPlugin\Registry\SlotRegistryInterface"/>
-            <argument type="service" id="Setono\SyliusCMSPlugin\Query\VisibleEntriesQueryInterface"/>
+            <argument type="service" id="Setono\SyliusCMSPlugin\Query\NotVisibleReasonsInterface"/>
             <argument type="service" id="Setono\SyliusCMSPlugin\Repository\EntryRepositoryInterface"/>
             <argument type="service" id="Setono\SyliusCMSPlugin\Repository\PlacementRepositoryInterface"/>
             <argument type="service" id="sylius.context.channel"/>

@@ -9,6 +9,8 @@ use Symfony\Component\OptionsResolver\OptionsResolver;
 
 /**
  * The options of cms_image(), with their defaults. See "The image helper" in docs/spec/media.md
+ *
+ * @internal
  */
 final readonly class ImageOptions
 {

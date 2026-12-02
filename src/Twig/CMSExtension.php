@@ -9,6 +9,8 @@ use Twig\TwigFunction;
 
 /**
  * The cms_* Twig functions. See "Twig" in docs/spec/extending.md
+ *
+ * @internal
  */
 final class CMSExtension extends AbstractExtension
 {

@@ -13,6 +13,9 @@ use Symfony\Contracts\Service\ResetInterface;
 /**
  * The store's association types, by code, with their names in the locale asked for, or their codes where they have no
  * name in it, ordered by that name, for the Associations source's association type. They're read once per request
+ *
+ * Its class name is promised, so a project's Choice field can name it in choicesProvider. Its constructor is internal.
+ * See "Dynamic choices" in docs/spec/extending.md
  */
 final class ProductAssociationTypeChoicesProvider implements ChoicesProviderInterface, ResetInterface
 {
@@ -20,6 +23,8 @@ final class ProductAssociationTypeChoicesProvider implements ChoicesProviderInte
     private ?array $types = null;
 
     /**
+     * @internal
+     *
      * @param RepositoryInterface<ProductAssociationTypeInterface> $associationTypeRepository
      */
     public function __construct(private readonly RepositoryInterface $associationTypeRepository)
@@ -43,6 +48,9 @@ final class ProductAssociationTypeChoicesProvider implements ChoicesProviderInte
         return $choices;
     }
 
+    /**
+     * @internal
+     */
     public function reset(): void
     {
         $this->types = null;

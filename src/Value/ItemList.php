@@ -54,6 +54,8 @@ final class ItemList implements \IteratorAggregate, \Countable
     }
 
     /**
+     * A list without items
+     *
      * @return self<never>
      */
     public static function empty(): self
@@ -70,6 +72,8 @@ final class ItemList implements \IteratorAggregate, \Countable
      * @param int<1, max> $limit
      *
      * @return self<I>
+     *
+     * @internal
      */
     public static function lazy(\Closure $adapter, int $limit): self
     {

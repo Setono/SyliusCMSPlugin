@@ -26,6 +26,8 @@ use Symfony\Component\Translation\TranslatableMessage;
  * so one fits a translatable text field, and not a shared one. setono:cms:preset:validate refuses a file for every kind
  * of issue but a disabled block type, and the Presets tab marks a preset for each. See "Code presets" and "Presets with
  * invalid blocks" in docs/spec/layouts-and-presets.md
+ *
+ * @internal
  */
 final readonly class PresetCheck
 {

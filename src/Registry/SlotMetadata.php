@@ -7,14 +7,23 @@ namespace Setono\SyliusCMSPlugin\Registry;
 /**
  * A slot as the code declares it under setono_sylius_cms.slots: its own identifier, never a template event's name
  * (ADR 0004), its label, the context keys it provides, its cap, and the template event it renders in, if it's tied to
- * one. See "Slots" in docs/spec/slots.md
+ * one. Its properties are promised, as HostPageUrlGeneratorInterface::generate() takes it, and its constants and
+ * methods are internal. See "Rendering services" in docs/spec/extending.md and "Slots" in docs/spec/slots.md
  */
 final readonly class SlotMetadata
 {
-    /** Codes joined by dots, such as product.after_price */
+    /**
+     * Codes joined by dots, such as product.after_price
+     *
+     * @internal
+     */
     public const IDENTIFIER_PATTERN = '/^[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*)*$/';
 
-    /** The template event of Sylius's own homepage, such as store_homepage's, which a CMS homepage doesn't render */
+    /**
+     * The template event of Sylius's own homepage, such as store_homepage's, which a CMS homepage doesn't render
+     *
+     * @internal
+     */
     public const STORE_HOMEPAGE_EVENT = 'sylius.shop.homepage';
 
     /**
@@ -34,6 +43,9 @@ final readonly class SlotMetadata
     ) {
     }
 
+    /**
+     * @internal
+     */
     public static function isIdentifier(string $identifier): bool
     {
         return 1 === preg_match(self::IDENTIFIER_PATTERN, $identifier);
@@ -42,6 +54,8 @@ final readonly class SlotMetadata
     /**
      * The classes of the wrapper a slot with something to show prints: cms-slot, and a modifier of its identifier with
      * its dots and underscores turned into hyphens, such as cms-slot--product-after-price
+     *
+     * @internal
      */
     public function wrapperClass(): string
     {
@@ -51,6 +65,8 @@ final readonly class SlotMetadata
     /**
      * Whether it's tied to the template event of Sylius's own homepage, such as the stock slot store_homepage: a channel
      * whose homepage is a CMS page doesn't render it. See "Rendering the homepage" in docs/spec/urls-and-seo.md
+     *
+     * @internal
      */
     public function isOnStoreHomepage(): bool
     {
@@ -59,6 +75,8 @@ final readonly class SlotMetadata
 
     /**
      * Whether a placement that matches still wins when this many above it already won: always in a slot without a cap
+     *
+     * @internal
      */
     public function hasSeatFor(int $won): bool
     {
@@ -69,6 +87,8 @@ final readonly class SlotMetadata
      * Whether it provides every one of these context keys, which a snippet that needs them must find where it's placed
      *
      * @param list<string> $keys
+     *
+     * @internal
      */
     public function providesAll(array $keys): bool
     {
@@ -81,6 +101,8 @@ final readonly class SlotMetadata
      * @param list<string> $keys
      *
      * @return list<string>
+     *
+     * @internal
      */
     public function unprovided(array $keys): array
     {
@@ -90,6 +112,8 @@ final readonly class SlotMetadata
     /**
      * Whether the page scope of a placement in it may hold a condition of the kind: one that reads the host page, and
      * needs only what it provides. See "Page scopes" in docs/spec/slots.md
+     *
+     * @internal
      */
     public function canScopeWith(ConditionKindMetadata $kind): bool
     {

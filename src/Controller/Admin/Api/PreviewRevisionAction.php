@@ -16,6 +16,8 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
  * Creates a read-only preview token for a revision, and answers with the URL of its page in the shop. The body can name
  * the channel and the locale, `{channel, locale}`. Without them, the preview is in the entry's first channel and the
  * first of its locales the revision has a URL in. See "Revisions" in docs/spec/publishing.md
+ *
+ * @internal
  */
 final readonly class PreviewRevisionAction
 {

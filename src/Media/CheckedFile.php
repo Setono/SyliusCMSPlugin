@@ -11,6 +11,8 @@ use Setono\SyliusCMSPlugin\Model\MediaItemInterface;
  * A file that passed the checks, ready to store: what was read from it, and where its content is. An image's content is
  * the sanitised or stripped copy, in a temporary file that cleanUp() removes. A video's or a document's is the file as
  * it came
+ *
+ * @internal
  */
 final class CheckedFile
 {

@@ -8,37 +8,52 @@ use Setono\SyliusCMSPlugin\Preview\SampleObject;
 
 class ShareLink implements ShareLinkInterface
 {
+    /** @internal */
     protected ?int $id = null;
 
     /**
      * Set as soon as the share link is created
+     *
+     * @internal
      */
     protected EntryInterface $entry;
 
+    /** @internal */
     protected string $token = '';
 
+    /** @internal */
     protected string $channelCode = '';
 
+    /** @internal */
     protected string $localeCode = '';
 
+    /** @internal */
     protected string $shownTo = '';
 
     /**
      * The column holds UTC
+     *
+     * @internal
      */
     protected ?\DateTimeImmutable $date = null;
 
     /**
      * Set as soon as the share link is created. The column holds UTC
+     *
+     * @internal
      */
     protected \DateTimeImmutable $createdAt;
 
+    /** @internal */
     protected ?string $createdBy = null;
 
+    /** @internal */
     protected ?PlacementInterface $placement = null;
 
+    /** @internal */
     protected ?string $sampleKey = null;
 
+    /** @internal */
     protected ?string $sampleRef = null;
 
     public function getId(): ?int
@@ -51,6 +66,9 @@ class ShareLink implements ShareLinkInterface
         return $this->entry;
     }
 
+    /**
+     * @internal
+     */
     public function setEntry(EntryInterface $entry): void
     {
         $this->entry = $entry;
@@ -61,6 +79,9 @@ class ShareLink implements ShareLinkInterface
         return $this->token;
     }
 
+    /**
+     * @internal
+     */
     public function setToken(string $token): void
     {
         $this->token = $token;
@@ -71,6 +92,9 @@ class ShareLink implements ShareLinkInterface
         return $this->channelCode;
     }
 
+    /**
+     * @internal
+     */
     public function setChannelCode(string $channelCode): void
     {
         $this->channelCode = $channelCode;
@@ -81,6 +105,9 @@ class ShareLink implements ShareLinkInterface
         return $this->localeCode;
     }
 
+    /**
+     * @internal
+     */
     public function setLocaleCode(string $localeCode): void
     {
         $this->localeCode = $localeCode;
@@ -91,6 +118,9 @@ class ShareLink implements ShareLinkInterface
         return $this->shownTo;
     }
 
+    /**
+     * @internal
+     */
     public function setShownTo(string $shownTo): void
     {
         $this->shownTo = $shownTo;
@@ -104,6 +134,9 @@ class ShareLink implements ShareLinkInterface
         return UtcColumn::read($this->date);
     }
 
+    /**
+     * @internal
+     */
     public function setDate(?\DateTimeImmutable $date): void
     {
         $this->date = $date?->setTimezone(new \DateTimeZone('UTC'));
@@ -117,6 +150,9 @@ class ShareLink implements ShareLinkInterface
         return UtcColumn::read($this->createdAt);
     }
 
+    /**
+     * @internal
+     */
     public function setCreatedAt(\DateTimeImmutable $createdAt): void
     {
         $this->createdAt = $createdAt->setTimezone(new \DateTimeZone('UTC'));
@@ -127,6 +163,9 @@ class ShareLink implements ShareLinkInterface
         return $this->createdBy;
     }
 
+    /**
+     * @internal
+     */
     public function setCreatedBy(?string $createdBy): void
     {
         $this->createdBy = $createdBy;
@@ -137,6 +176,9 @@ class ShareLink implements ShareLinkInterface
         return $this->placement;
     }
 
+    /**
+     * @internal
+     */
     public function setPlacement(?PlacementInterface $placement): void
     {
         $this->placement = $placement;
@@ -147,6 +189,9 @@ class ShareLink implements ShareLinkInterface
         return null === $this->sampleKey || null === $this->sampleRef ? null : new SampleObject($this->sampleKey, $this->sampleRef);
     }
 
+    /**
+     * @internal
+     */
     public function setSample(?SampleObject $sample): void
     {
         $this->sampleKey = $sample?->key;

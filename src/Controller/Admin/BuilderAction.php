@@ -33,6 +33,8 @@ use Twig\Environment;
 
 /**
  * The builder's full-screen page, which loads the prebuilt builder app with its config. See docs/spec/builder.md
+ *
+ * @internal
  */
 final readonly class BuilderAction
 {

@@ -14,14 +14,16 @@ use Setono\SyliusCMSPlugin\Model\EntryInterface;
 use Setono\SyliusCMSPlugin\Model\EntryTranslationInterface;
 use Setono\SyliusCMSPlugin\Rendering\ReferenceTypeLoaderInterface;
 use Setono\SyliusCMSPlugin\Rendering\RenderContext;
-use Setono\SyliusCMSPlugin\Seo\CanonicalUrlGeneratorInterface;
-use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
+use Setono\SyliusCMSPlugin\Routing\EntryUrlGeneratorInterface;
 use Symfony\Component\Uid\Uuid;
 
 /**
  * An entry with a URL of its own, by its UUID. It leads to the entry's path in the channel and locale, the channel's
  * root for a channel's homepage, named by its title, while the shopper may see the entry there ("References to
- * unavailable entries" in docs/spec/localization.md). See "Link targets" in docs/spec/extending.md
+ * unavailable entries" in docs/spec/localization.md). The URL comes from EntryUrlGeneratorInterface, as cms_url()'s does,
+ * so a project that decorates it moves the links too. See "Link targets" in docs/spec/extending.md
+ *
+ * @internal
  */
 #[AsLinkTarget(code: 'entry', label: 'setono_sylius_cms.link_target.entry')]
 final readonly class EntryLinkTarget implements ReferencingLinkTargetInterface
@@ -31,7 +33,7 @@ final readonly class EntryLinkTarget implements ReferencingLinkTargetInterface
      */
     public function __construct(
         private ReferenceTypeLoaderInterface $entries,
-        private CanonicalUrlGeneratorInterface $urlGenerator,
+        private EntryUrlGeneratorInterface $urlGenerator,
         private SearchInterface $search,
     ) {
     }
@@ -62,7 +64,7 @@ final readonly class EntryLinkTarget implements ReferencingLinkTargetInterface
             return null;
         }
 
-        $url = $this->urlGenerator->generate($record, $context->channel, $context->localeCode, UrlGeneratorInterface::ABSOLUTE_PATH);
+        $url = $this->urlGenerator->generate($record, $context);
         if (null === $url) {
             return null;
         }

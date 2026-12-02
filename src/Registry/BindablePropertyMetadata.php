@@ -10,6 +10,8 @@ use Setono\SyliusCMSPlugin\Binding\BindingType;
 /**
  * A bindable property as its #[AsBindableProperty], or the bindable_properties config, declares it, with the fields of
  * its parameters class
+ *
+ * @internal
  */
 final readonly class BindablePropertyMetadata
 {

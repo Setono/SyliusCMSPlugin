@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Setono\SyliusCMSPlugin\Rendering;
 
-use Setono\SyliusCMSPlugin\Binding\BindingResolver;
+use Setono\SyliusCMSPlugin\Binding\BindingResolverInterface;
 use Setono\SyliusCMSPlugin\Binding\BoundValue;
 use Setono\SyliusCMSPlugin\Field\FieldHandlerLocator;
 use Setono\SyliusCMSPlugin\Field\HydrationContext;
@@ -17,13 +17,15 @@ use Setono\SyliusCMSPlugin\Validation\FieldConstraints;
 /**
  * Turns a stored block into its block type object, and a tree's layout into its layout object, whose properties hold
  * hydrated values in the current locale. See "Hydration" in docs/spec/rendering.md
+ *
+ * @internal
  */
 final readonly class BlockHydrator
 {
     public function __construct(
         private FieldHandlerLocator $fieldHandlers,
         private FallbackValues $fallbackValues,
-        private BindingResolver $bindings,
+        private BindingResolverInterface $bindings,
         private FieldConstraints $constraints,
     ) {
     }

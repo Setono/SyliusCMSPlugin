@@ -13,6 +13,8 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 /**
  * The overview page's Revoke of one of the entry's share links, which deletes it, as the builder's share_link_revoke
  * does, so its token answers as for a shopper. See "Entry overview page" in docs/spec/admin.md
+ *
+ * @internal
  */
 final readonly class RevokeShareLinkAction
 {

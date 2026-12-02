@@ -18,6 +18,8 @@ use Symfony\Component\DependencyInjection\Reference;
  * and else in the order they're defined in. Two sources with the same code fail the container build, and so does a
  * source that doesn't implement SourceInterface, that lists a class that doesn't exist or whose parameters class
  * doesn't exist, or that needs a context key the config doesn't declare. See "Sources" in docs/spec/extending.md
+ *
+ * @internal
  */
 final class RegisterSourcesPass implements CompilerPassInterface
 {

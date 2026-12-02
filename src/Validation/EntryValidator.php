@@ -23,6 +23,8 @@ use Symfony\Component\Validator\Validator\ValidatorInterface;
  * validated, unless the entry has none with a title. What needs host-page context the entry doesn't provide, or a
  * snippet doesn't declare, is refused too, as is a snippet's placement in a slot that doesn't provide what it declares,
  * a snippet's Snippet block that leads back to it, and a paginated Entries block where none may paginate
+ *
+ * @internal
  */
 final readonly class EntryValidator implements EntryValidatorInterface
 {

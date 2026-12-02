@@ -14,6 +14,8 @@ use Setono\SyliusCMSPlugin\Translation\TranslatableValues;
  * entry lists and the Translations section of the overview page show through cms_admin_translation_chips(). They're
  * the working copy's (ADR 0009), read from the draft the row was loaded with. See "Translation chips" in
  * docs/spec/admin.md
+ *
+ * @internal
  */
 final readonly class TranslationChips
 {

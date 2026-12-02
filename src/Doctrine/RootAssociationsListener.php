@@ -15,6 +15,8 @@ use Setono\SyliusCMSPlugin\Model\EntryTranslation;
  * inherits from the entity root included, so the subclass would lose the entry's channels, audience groups and
  * translations. This puts the root's associations a content type's model or translation model lacks back on it, as
  * Doctrine inherits them from the root. See "Content types" in docs/spec/extending.md
+ *
+ * @internal
  */
 final readonly class RootAssociationsListener
 {

@@ -8,6 +8,9 @@ use Setono\SyliusCMSPlugin\Model\PlacementInterface;
 use Setono\SyliusCMSPlugin\Model\SnippetInterface;
 use Sylius\Resource\Exception\UnsupportedMethodException;
 
+/**
+ * @internal
+ */
 final readonly class PlacementFactory implements PlacementFactoryInterface
 {
     /**

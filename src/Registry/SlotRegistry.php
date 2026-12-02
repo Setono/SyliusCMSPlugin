@@ -6,6 +6,8 @@ namespace Setono\SyliusCMSPlugin\Registry;
 
 /**
  * Slots are data, declared in config, which the container hands this registry as the config holds them
+ *
+ * @internal
  */
 final class SlotRegistry implements SlotRegistryInterface
 {

@@ -13,6 +13,8 @@ use Setono\SyliusCMSPlugin\Rendering\RenderContext;
  * In a snippet's preview and on its share links, lets the placement they show win in its slot with the snippet's draft,
  * as if it won for shoppers, whatever its page scope, its cap and the snippet's own visibility. Every other slot, and
  * the slot's other placements, pick as for shoppers. See "Preview mode and share links" in docs/spec/rendering.md
+ *
+ * @internal
  */
 final readonly class PreviewPlacementPicker implements PlacementPickerInterface
 {

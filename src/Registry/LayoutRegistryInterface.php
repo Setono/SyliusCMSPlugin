@@ -7,6 +7,8 @@ namespace Setono\SyliusCMSPlugin\Registry;
 /**
  * The layouts of each content type. A layout's code is unique only within its content type.
  * See "Layouts" in docs/spec/layouts-and-presets.md
+ *
+ * @internal
  */
 interface LayoutRegistryInterface
 {

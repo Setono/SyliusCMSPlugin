@@ -8,6 +8,8 @@ use Setono\SyliusCMSPlugin\Model\HomepageInterface;
 
 /**
  * The channels pages are the homepages of. See "Homepage" in docs/spec/urls-and-seo.md
+ *
+ * @internal
  */
 interface HomepageRepositoryInterface
 {

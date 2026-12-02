@@ -11,6 +11,8 @@ use Setono\SyliusCMSPlugin\Registry\ContentTypeRegistryInterface;
 /**
  * Turns each of the entry's slugs into its URL, with its content type's prefix, and asks for the entries that have that
  * URL by the slug it holds for each content type. Those in a channel the entry is in clash with it
+ *
+ * @internal
  */
 final readonly class UrlClashFinder implements UrlClashFinderInterface
 {

@@ -16,6 +16,8 @@ use Setono\SyliusCMSPlugin\Tree\InvalidStoredTreeException;
  * A kind that fails on an entry is logged, and the entry keeps the counts it had, so a project's kind never fails a
  * save, nor the admin page that counts stale entries again. The working copies it reads go on to the other counts
  * stored with each entry, such as the locales it's complete in
+ *
+ * @internal
  */
 final readonly class ProblemCountUpdater implements ProblemCountUpdaterInterface
 {

@@ -9,6 +9,8 @@ use Setono\SyliusCMSPlugin\Publishing\EntrySettings;
 /**
  * An export's entries/<uuid>.json: an entry in the entry format, with what travels beside it, its on-save settings and a
  * snippet's placements, and when it last changed. See "entries/<uuid>.json" in docs/spec/transfer.md
+ *
+ * @internal
  */
 final readonly class ExportedEntry
 {

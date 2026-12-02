@@ -24,6 +24,8 @@ use Symfony\Component\Translation\TranslatableMessage;
  * disabling it, or deleting it, may give or take a slot its catch-all, so it has every snippet placed in a capped slot
  * counted again. A project may cap a slot on purpose, so setono:cms:lint doesn't report it. See "Capped slots" in
  * docs/spec/targeting.md and "Problems" in docs/spec/admin.md
+ *
+ * @internal
  */
 final readonly class CappedSlotWithoutCatchAll implements ReferenceProblemKindInterface
 {

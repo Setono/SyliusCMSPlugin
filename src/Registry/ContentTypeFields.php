@@ -16,6 +16,8 @@ use Setono\SyliusCMSPlugin\Model\UtcColumn;
  * properties hold as Doctrine maps them, such as a Date field's DateTimeImmutable or a Media field's UUID string.
  * A value that doesn't fit its property counts as missing ("Values that don't fit" in docs/spec/content-model.md).
  * See "Content types" in docs/spec/extending.md
+ *
+ * @internal
  */
 final class ContentTypeFields
 {

@@ -8,6 +8,8 @@ use Setono\SyliusCMSPlugin\Model\MediaUsageInterface;
 
 /**
  * A media item can't be deleted while the usage index lists a use
+ *
+ * @internal
  */
 final class MediaItemInUseException extends \RuntimeException
 {

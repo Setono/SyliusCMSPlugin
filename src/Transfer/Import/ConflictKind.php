@@ -7,6 +7,8 @@ namespace Setono\SyliusCMSPlugin\Transfer\Import;
 /**
  * What stops an import until someone overwrites the records or fixes the clash. See "Conflicts" in
  * docs/spec/transfer.md
+ *
+ * @internal
  */
 enum ConflictKind: string
 {

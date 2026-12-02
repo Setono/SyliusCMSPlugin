@@ -20,6 +20,8 @@ use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
  * channel and the first of its locales the revision has a URL in. It signs a new preview token on every click, so the
  * link never expires. It changes nothing, so it needs no CSRF token. When the revision has no page to show, it goes back
  * to the overview page and says why. See "Entry overview page" in docs/spec/admin.md
+ *
+ * @internal
  */
 final readonly class PreviewRevisionAction
 {

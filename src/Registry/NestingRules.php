@@ -10,6 +10,8 @@ use Setono\SyliusCMSPlugin\Attribute\Allow;
  * Resolves the Allow lists of block types and content types into the block types each spot may hold.
  * A block type fits a spot when the spot allows it, by its class or by '*', and its "parents" allow the spot:
  * a block type that limits its parents is never allowed elsewhere, and so never at the top level
+ *
+ * @internal
  */
 final readonly class NestingRules implements NestingRulesInterface
 {

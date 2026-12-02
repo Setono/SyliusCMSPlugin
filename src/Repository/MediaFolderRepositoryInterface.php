@@ -8,6 +8,8 @@ use Setono\SyliusCMSPlugin\Model\MediaFolderInterface;
 
 /**
  * The folders of the media library. See "Folders" in docs/spec/media.md
+ *
+ * @internal
  */
 interface MediaFolderRepositoryInterface
 {

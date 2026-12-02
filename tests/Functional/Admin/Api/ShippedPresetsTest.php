@@ -37,7 +37,7 @@ final class ShippedPresetsTest extends BuilderApiTestCase
         self::bootKernel();
         $tester = new CommandTester((new Application(self::$kernel))->find('setono:cms:preset:validate'));
 
-        $tester->execute(['paths' => [self::DIRECTORY]], ['decorated' => false]);
+        $tester->execute(['path' => [self::DIRECTORY]], ['decorated' => false]);
 
         self::assertSame(Command::SUCCESS, $tester->getStatusCode(), $tester->getDisplay());
         self::assertStringContainsString('[OK] 16 preset files are valid.', (string) preg_replace('/\s+/', ' ', $tester->getDisplay()));

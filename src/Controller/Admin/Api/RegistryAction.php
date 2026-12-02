@@ -8,6 +8,9 @@ use Setono\SyliusCMSPlugin\Builder\RegistryExporter;
 use Setono\SyliusCMSPlugin\Security\AdminAccessChecker;
 use Symfony\Component\HttpFoundation\JsonResponse;
 
+/**
+ * @internal
+ */
 final readonly class RegistryAction
 {
     public function __construct(

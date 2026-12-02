@@ -103,6 +103,9 @@ use Symfony\Component\Config\Definition\Builder\ArrayNodeDefinition;
 use Symfony\Component\Config\Definition\Builder\TreeBuilder;
 use Symfony\Component\Config\Definition\ConfigurationInterface;
 
+/**
+ * @internal
+ */
 final class Configuration implements ConfigurationInterface
 {
     private const MIME_TYPE = '#^[a-z0-9][a-z0-9!\#$&^_.+-]*/[a-z0-9][a-z0-9!\#$&^_.+-]*$#i';
@@ -773,7 +776,10 @@ final class Configuration implements ConfigurationInterface
      * A project extends a shipped content type the way it extends any Sylius model:
      * by overriding classes.model, and translation.classes.model, with its own subclasses.
      * The channel and audience group rows always belong to an entry, and the homepage rows to a page, so their
-     * factories create them for one. The share link factory gives each new share link its random token
+     * factories create them for one. The share link factory gives each new share link its random token.
+     * Each resource's name and model interface are promised, and a project overrides any resource's model as it
+     * extends a shipped content type, though the bookkeeping methods are @internal. See "Resources" in
+     * docs/spec/extending.md
      */
     private function addResourcesSection(ArrayNodeDefinition $node): void
     {

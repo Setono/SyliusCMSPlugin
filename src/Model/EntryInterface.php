@@ -15,6 +15,11 @@ use Sylius\Resource\Model\TranslatableInterface;
 /**
  * A single piece of content of one content type. See "Entries" in docs/spec/content-model.md
  *
+ * Its methods marked @internal are the plugin's bookkeeping, which only its services call: the UUID and the time it was
+ * created that an import keeps, when it last changed, was edited and was published, and the block tree as it's stored.
+ * Its setters change the model only: EntrySettingsSaverInterface saves the on-save settings with changedAt and
+ * EntrySettingsChanged, as the admin does. See "Entries" under "Resources" in docs/spec/extending.md
+ *
  * @method EntryTranslationInterface getTranslation(?string $locale = null)
  * @method Collection<string, EntryTranslationInterface> getTranslations() indexed by locale
  */
@@ -29,6 +34,8 @@ interface EntryInterface extends ResourceInterface, TranslatableInterface
 
     /**
      * For an entry an import creates, which keeps the UUID it has in the export (docs/spec/transfer.md)
+     *
+     * @internal
      */
     public function setUuid(string $uuid): void;
 
@@ -39,6 +46,8 @@ interface EntryInterface extends ResourceInterface, TranslatableInterface
 
     /**
      * For an entry an import creates, which keeps the time it was created in the export (docs/spec/transfer.md)
+     *
+     * @internal
      */
     public function setCreatedAt(\DateTimeImmutable $createdAt): void;
 
@@ -49,6 +58,8 @@ interface EntryInterface extends ResourceInterface, TranslatableInterface
 
     /**
      * Saving an on-save setting bumps it, as publishing does
+     *
+     * @internal
      */
     public function setChangedAt(\DateTimeImmutable $changedAt): void;
 
@@ -64,6 +75,9 @@ interface EntryInterface extends ResourceInterface, TranslatableInterface
      */
     public function getLastEditedBy(): ?string;
 
+    /**
+     * @internal
+     */
     public function setLastEdited(\DateTimeImmutable $at, ?string $by): void;
 
     /**
@@ -88,8 +102,8 @@ interface EntryInterface extends ResourceInterface, TranslatableInterface
     public function getChannelCodes(): array;
 
     /**
-     * Its channel rows. Change them through ChannelsAndAudienceModifierInterface, which creates rows through the
-     * entry_channel resource's factory
+     * Its channel rows. Change them through EntrySettingsSaverInterface, or add a row the entry_channel resource's
+     * factory creates, EntryChannelFactoryInterface::createForEntry()
      *
      * @return Collection<array-key, EntryChannelInterface>
      */
@@ -110,13 +124,13 @@ interface EntryInterface extends ResourceInterface, TranslatableInterface
     public function getAudience(): Audience;
 
     /**
-     * Change the audience through ChannelsAndAudienceModifierInterface, which changes the mode and the groups together
+     * Change the audience through EntrySettingsSaverInterface, which changes the mode and the groups together
      */
     public function setAudienceMode(AudienceMode $mode): void;
 
     /**
-     * The rows of the groups its audience mode applies to. Change them through ChannelsAndAudienceModifierInterface,
-     * which creates rows through the entry_audience_group resource's factory
+     * The rows of the groups its audience mode applies to. Change them through EntrySettingsSaverInterface, or add a row
+     * the entry_audience_group resource's factory creates, EntryAudienceGroupFactoryInterface::createForEntry()
      *
      * @return Collection<array-key, EntryAudienceGroupInterface>
      */
@@ -136,19 +150,27 @@ interface EntryInterface extends ResourceInterface, TranslatableInterface
     /**
      * Marks the entry published at $at. Until drafts arrive, saves write straight to the rows,
      * so publishing only records that the rows are now live
+     *
+     * @internal
      */
     public function publish(\DateTimeImmutable $at): void;
 
     /**
-     * One block tree for all translations, as it's stored, without upgrading it. Read the rows' tree through
-     * StoredDataUpgraderInterface::readBlockTree(), or the working copy's through WorkingCopyProviderInterface
+     * One block tree for all translations, as it's stored, without upgrading it. The entry a problem kind's findIn()
+     * gets has it upgraded. Read the rows' tree through StoredDataUpgraderInterface::readBlockTree(), or the working
+     * copy's through WorkingCopyProviderInterface
      */
     public function getBlockTree(): StoredTree;
 
+    /**
+     * @internal
+     */
     public function setBlockTree(StoredTree $tree): void;
 
     /**
      * The block tree as it's stored: canonical JSON
+     *
+     * @internal
      */
     public function getBlockTreeJson(): string;
 

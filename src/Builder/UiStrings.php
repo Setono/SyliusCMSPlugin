@@ -10,6 +10,8 @@ use Symfony\Contracts\Translation\TranslatorInterface;
 /**
  * The UI strings the builder app shows, translated in the current locale, which in the admin is the admin user's locale:
  * every message whose key starts with a prefix, from the locale's catalogue and its fallbacks
+ *
+ * @internal
  */
 final readonly class UiStrings
 {

@@ -7,6 +7,9 @@ namespace Setono\SyliusCMSPlugin\Condition\Kind;
 use Setono\SyliusCMSPlugin\Field\Choice;
 use Setono\SyliusCMSPlugin\Targeting\ChannelChoicesProvider;
 
+/**
+ * @internal
+ */
 final class ChannelParams
 {
     /** @var list<string> channel codes */

@@ -9,7 +9,7 @@ use Setono\SyliusCMSPlugin\Preset\Preset;
 
 /**
  * Where a problem is fixed: a link to an admin page, such as the builder at the block. The admin turns it into a URL
- * with the route and its parameters, so a problem kind needs no router
+ * with the route and its parameters, so a problem kind needs no router. See "Problem kinds" in docs/spec/extending.md
  */
 final readonly class Fix
 {

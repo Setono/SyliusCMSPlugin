@@ -10,6 +10,8 @@ use Setono\SyliusCMSPlugin\Tree\StoredTreeSerializer;
 /**
  * Sets where a layout field's translatable value in one locale was translated from, as SetTranslated does for a block's.
  * See "Translation state" in docs/spec/content-model.md
+ *
+ * @internal
  */
 final readonly class SetLayoutTranslated implements Change
 {

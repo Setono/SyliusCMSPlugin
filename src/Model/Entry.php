@@ -25,28 +25,47 @@ abstract class Entry implements EntryInterface
         getTranslation as private doGetTranslation;
     }
 
+    /** @internal */
     protected ?int $id = null;
 
+    /** @internal */
     protected string $uuid;
 
     /**
      * The block tree in canonical JSON. Kept as text, not as a database JSON type, because MySQL's JSON type reorders keys
+     *
+     * @internal
      */
     protected string $blockTree;
 
+    /** @internal */
     protected \DateTimeImmutable $createdAt;
 
+    /** @internal */
     protected \DateTimeImmutable $changedAt;
 
+    /** @internal */
     protected ?\DateTimeImmutable $lastPublishedAt = null;
 
-    /** In UTC. Every save records it, for the admin's "Last edited" */
+    /**
+     * In UTC. Every save records it, for the admin's "Last edited"
+     *
+     * @internal
+     */
     protected \DateTimeImmutable $lastEditedAt;
 
-    /** The name of the admin user who saved last, or null when no one it knows did */
+    /**
+     * The name of the admin user who saved last, or null when no one it knows did
+     *
+     * @internal
+     */
     protected ?string $lastEditedBy = null;
 
-    /** "Hide from search engines", for a content type with its own URL. Shared by all translations, and drafted */
+    /**
+     * "Hide from search engines", for a content type with its own URL. Shared by all translations, and drafted
+     *
+     * @internal
+     */
     protected bool $noindex = false;
 
     /*
@@ -54,24 +73,49 @@ abstract class Entry implements EntryInterface
      * They're columns and rows beside the entry, so the visible-entries query filters on them in SQL
      */
 
+    /** @internal */
     protected bool $enabled = true;
 
-    /** In UTC */
+    /**
+     * In UTC
+     *
+     * @internal
+     */
     protected ?\DateTimeImmutable $showFrom = null;
 
-    /** In UTC */
+    /**
+     * In UTC
+     *
+     * @internal
+     */
     protected ?\DateTimeImmutable $showUntil = null;
 
-    /** @var Collection<array-key, EntryChannelInterface> */
+    /**
+     * @internal
+     *
+     * @var Collection<array-key, EntryChannelInterface>
+     */
     protected Collection $channels;
 
-    /** @see AudienceMode */
+    /**
+     * @internal
+     *
+     * @see AudienceMode
+     */
     protected string $audienceMode = 'everyone';
 
-    /** For a content type ordered by position, where it sits among its entries, the first first */
+    /**
+     * For a content type ordered by position, where it sits among its entries, the first first
+     *
+     * @internal
+     */
     protected ?int $position = null;
 
-    /** @var Collection<array-key, EntryAudienceGroupInterface> */
+    /**
+     * @internal
+     *
+     * @var Collection<array-key, EntryAudienceGroupInterface>
+     */
     protected Collection $audienceGroups;
 
     /*
@@ -80,10 +124,13 @@ abstract class Entry implements EntryInterface
      * Problem\ProblemCountProvider), never through the entry, so what an entry holds here can be out of date
      */
 
+    /** @internal */
     protected int $problemErrors = 0;
 
+    /** @internal */
     protected int $problemWarnings = 0;
 
+    /** @internal */
     protected ?string $problemsCountedWith = null;
 
     /*
@@ -91,6 +138,7 @@ abstract class Entry implements EntryInterface
      * written and read in SQL (Query\CompletenessQuery), never through the entry
      */
 
+    /** @internal */
     protected ?string $completeLocales = null;
 
     public function __construct()
@@ -136,6 +184,9 @@ abstract class Entry implements EntryInterface
         return $this->uuid;
     }
 
+    /**
+     * @internal
+     */
     public function setUuid(string $uuid): void
     {
         $this->uuid = $uuid;
@@ -146,6 +197,9 @@ abstract class Entry implements EntryInterface
         return $this->createdAt;
     }
 
+    /**
+     * @internal
+     */
     public function setCreatedAt(\DateTimeImmutable $createdAt): void
     {
         $this->createdAt = $createdAt;
@@ -166,11 +220,17 @@ abstract class Entry implements EntryInterface
         return null !== $this->lastPublishedAt;
     }
 
+    /**
+     * @internal
+     */
     public function publish(\DateTimeImmutable $at): void
     {
         $this->lastPublishedAt = $this->changedAt = $at;
     }
 
+    /**
+     * @internal
+     */
     public function setChangedAt(\DateTimeImmutable $changedAt): void
     {
         $this->changedAt = $changedAt;
@@ -186,6 +246,9 @@ abstract class Entry implements EntryInterface
         return $this->lastEditedBy;
     }
 
+    /**
+     * @internal
+     */
     public function setLastEdited(\DateTimeImmutable $at, ?string $by): void
     {
         $this->lastEditedAt = $at->setTimezone(new \DateTimeZone('UTC'));
@@ -285,11 +348,17 @@ abstract class Entry implements EntryInterface
         return (new StoredTreeSerializer())->fromJson($this->blockTree);
     }
 
+    /**
+     * @internal
+     */
     public function setBlockTree(StoredTree $tree): void
     {
         $this->blockTree = (new StoredTreeSerializer())->toJson($tree);
     }
 
+    /**
+     * @internal
+     */
     public function getBlockTreeJson(): string
     {
         return $this->blockTree;

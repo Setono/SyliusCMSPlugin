@@ -15,6 +15,11 @@ use Sylius\Resource\Model\TranslatableInterface;
  * its UUID (ADR 0002), and saving it takes effect at once wherever it's used (ADR 0013). Its alt text is translatable,
  * one value per locale. See "What the library holds" and "Metadata" in docs/spec/media.md
  *
+ * Its methods marked @internal are the plugin's bookkeeping, which only its services call: the UUID an import keeps,
+ * what's read from its file when it's uploaded or replaced, and when it last changed. Its setters change the model
+ * only: MediaItemSaverInterface saves its metadata with changedAt and MediaItemSaved, as the media library does. See
+ * "Media items" under "Resources" in docs/spec/extending.md
+ *
  * @method Collection<string, MediaItemTranslationInterface> getTranslations() indexed by locale
  */
 interface MediaItemInterface extends ResourceInterface, TranslatableInterface
@@ -28,11 +33,16 @@ interface MediaItemInterface extends ResourceInterface, TranslatableInterface
 
     /**
      * For a media item an import creates, which keeps the UUID it has in the export (docs/spec/transfer.md)
+     *
+     * @internal
      */
     public function setUuid(string $uuid): void;
 
     public function getKind(): MediaKind;
 
+    /**
+     * @internal
+     */
     public function setKind(MediaKind $kind): void;
 
     /**
@@ -54,6 +64,9 @@ interface MediaItemInterface extends ResourceInterface, TranslatableInterface
      */
     public function getOriginalFilename(): string;
 
+    /**
+     * @internal
+     */
     public function setOriginalFilename(string $originalFilename): void;
 
     /**
@@ -61,6 +74,9 @@ interface MediaItemInterface extends ResourceInterface, TranslatableInterface
      */
     public function getPath(): string;
 
+    /**
+     * @internal
+     */
     public function setPath(string $path): void;
 
     /**
@@ -68,6 +84,9 @@ interface MediaItemInterface extends ResourceInterface, TranslatableInterface
      */
     public function getMimeType(): string;
 
+    /**
+     * @internal
+     */
     public function setMimeType(string $mimeType): void;
 
     /**
@@ -75,6 +94,9 @@ interface MediaItemInterface extends ResourceInterface, TranslatableInterface
      */
     public function getSize(): int;
 
+    /**
+     * @internal
+     */
     public function setSize(int $size): void;
 
     /**
@@ -87,6 +109,9 @@ interface MediaItemInterface extends ResourceInterface, TranslatableInterface
      */
     public function getHeight(): ?int;
 
+    /**
+     * @internal
+     */
     public function setDimensions(?int $width, ?int $height): void;
 
     /**
@@ -133,6 +158,9 @@ interface MediaItemInterface extends ResourceInterface, TranslatableInterface
      */
     public function getChecksum(): string;
 
+    /**
+     * @internal
+     */
     public function setChecksum(string $checksum): void;
 
     /**
@@ -145,5 +173,8 @@ interface MediaItemInterface extends ResourceInterface, TranslatableInterface
      */
     public function getChangedAt(): \DateTimeImmutable;
 
+    /**
+     * @internal
+     */
     public function setChangedAt(\DateTimeImmutable $changedAt): void;
 }

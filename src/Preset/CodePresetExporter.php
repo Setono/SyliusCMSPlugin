@@ -21,6 +21,8 @@ use Symfony\Component\String\Slugger\AsciiSlugger;
  * environment's library: the block's placeholder shows in their place. Text stays as locale maps, which a plugin replaces
  * with translation keys. A block of a type the code no longer has is left as it is. See "Code presets" in
  * docs/spec/layouts-and-presets.md and ADR 0012
+ *
+ * @internal
  */
 final readonly class CodePresetExporter
 {

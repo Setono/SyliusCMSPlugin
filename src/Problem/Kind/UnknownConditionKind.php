@@ -22,6 +22,8 @@ use Symfony\Component\Translation\TranslatableMessage;
  * report it. A block of a type the code no longer has isn't shown either, which UnknownBlockType flags, so neither its
  * conditions nor those of the blocks inside it are read. A deploy that removes a kind counts every entry again
  * (ProblemCountFingerprint). See "Condition kinds" in docs/spec/targeting.md and "Problems" in docs/spec/admin.md
+ *
+ * @internal
  */
 final readonly class UnknownConditionKind implements ProblemKindInterface
 {

@@ -33,13 +33,19 @@ use Setono\SyliusCMSPlugin\Tree\StoredTree;
 )]
 class BlogPost extends Entry implements BlogPostInterface
 {
+    /** @internal */
     #[DateTime(label: 'setono_sylius_cms.field.blog_post.published_at')]
     protected ?\DateTimeImmutable $publishedAt = null;
 
+    /** @internal */
     #[Media(label: 'setono_sylius_cms.field.blog_post.featured_image')]
     protected ?string $featuredImage = null;
 
-    /** @var list<string>|null */
+    /**
+     * @internal
+     *
+     * @var list<string>|null
+     */
     #[Entries(label: 'setono_sylius_cms.field.blog_post.categories', contentType: BlogCategory::class, indexed: true, sources: false)]
     protected ?array $categories = null;
 

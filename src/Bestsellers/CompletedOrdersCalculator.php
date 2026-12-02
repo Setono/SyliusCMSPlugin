@@ -22,6 +22,8 @@ final readonly class CompletedOrdersCalculator implements BestsellersCalculatorI
     private Duration $window;
 
     /**
+     * @internal
+     *
      * @param EntityManagerInterface $orderManager the manager of orders
      * @param class-string $orderClass
      * @param string $window an ISO 8601 duration, such as P30D

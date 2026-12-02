@@ -9,6 +9,8 @@ use Setono\SyliusCMSPlugin\Model\SnippetInterface;
 /**
  * The host-page context a snippet declares, which the slots it's placed in must provide. See "Snippets and their
  * context" in docs/spec/slots.md
+ *
+ * @internal
  */
 interface DeclaredContextInterface
 {

@@ -7,6 +7,8 @@ namespace Setono\SyliusCMSPlugin\Admin;
 /**
  * A record as the Transfer screen's export lists it: an entry, an editor preset or a media item, named in the admin
  * user's locale. See "Transfer" in docs/spec/admin.md
+ *
+ * @internal
  */
 final readonly class ExportChoice
 {

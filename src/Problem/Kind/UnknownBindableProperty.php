@@ -21,6 +21,8 @@ use Symfony\Component\Translation\TranslatableMessage;
  * shows its fallback, and publish refuses it. It's fixed in the builder, by binding the field to another property or
  * unbinding it, or by bringing the property back. Once a field, value and property. See "Bindings" in
  * docs/spec/slots.md and "Problems" in docs/spec/admin.md
+ *
+ * @internal
  */
 final readonly class UnknownBindableProperty implements ProblemKindInterface
 {

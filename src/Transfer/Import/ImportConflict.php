@@ -9,6 +9,8 @@ use Symfony\Contracts\Translation\TranslatableInterface;
 /**
  * A conflict the plan lists: the import refuses while there's one, unless overwriting resolves it and was asked for.
  * See "Conflicts" in docs/spec/transfer.md
+ *
+ * @internal
  */
 final readonly class ImportConflict
 {

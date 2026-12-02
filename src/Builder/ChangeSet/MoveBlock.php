@@ -9,6 +9,8 @@ use Setono\SyliusCMSPlugin\Tree\StoredTreeSerializer;
 
 /**
  * Moves a block, with everything in it, to a list of blocks: the top level or another block's children
+ *
+ * @internal
  */
 final readonly class MoveBlock implements Change
 {

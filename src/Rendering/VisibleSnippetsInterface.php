@@ -9,6 +9,8 @@ use Setono\SyliusCMSPlugin\Model\SnippetInterface;
 /**
  * The snippets a slot may show: those that are visible, with the published content their rows hold. A placement of a
  * snippet that isn't visible shows nothing (ADR 0005). See "When an entry shows" in docs/spec/content-model.md
+ *
+ * @internal
  */
 interface VisibleSnippetsInterface
 {

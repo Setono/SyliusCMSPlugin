@@ -6,10 +6,13 @@ namespace Setono\SyliusCMSPlugin\Model;
 
 class EntryAudienceGroup implements EntryAudienceGroupInterface
 {
+    /** @internal */
     protected ?int $id = null;
 
     public function __construct(
+        /** @internal */
         protected EntryInterface $entry,
+        /** @internal */
         protected string $code,
     ) {
     }

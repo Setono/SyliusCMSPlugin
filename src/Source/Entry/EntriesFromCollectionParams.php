@@ -9,6 +9,9 @@ use Setono\SyliusCMSPlugin\Field\Entries;
 use Setono\SyliusCMSPlugin\Model\EntryInterface;
 use Setono\SyliusCMSPlugin\Value\ItemList;
 
+/**
+ * @internal
+ */
 final class EntriesFromCollectionParams
 {
     /** The code of the collection's content type whose entries it lists, such as blog_post. Without one, the list is empty */

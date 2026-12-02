@@ -7,6 +7,8 @@ namespace Setono\SyliusCMSPlugin\Translation;
 /**
  * How many of an entry's translatable values are untranslated and outdated in a locale. See "Completeness and outdated
  * flags" in docs/spec/localization.md
+ *
+ * @internal
  */
 final readonly class Completeness
 {

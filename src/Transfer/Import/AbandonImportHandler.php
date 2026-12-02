@@ -9,6 +9,8 @@ use Setono\SyliusCMSPlugin\Repository\ImportRepositoryInterface;
 /**
  * Abandons an import started in the admin that no one confirmed in time, deleting its zip. One that was confirmed, has
  * finished or was abandoned already is left as it is. See "Who runs it" in docs/spec/transfer.md
+ *
+ * @internal
  */
 final readonly class AbandonImportHandler
 {

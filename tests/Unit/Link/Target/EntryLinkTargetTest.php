@@ -16,10 +16,9 @@ use Setono\SyliusCMSPlugin\Model\Page;
 use Setono\SyliusCMSPlugin\Registry\AttributeReader;
 use Setono\SyliusCMSPlugin\Rendering\ReferenceTypeLoaderInterface;
 use Setono\SyliusCMSPlugin\Rendering\RenderContext;
-use Setono\SyliusCMSPlugin\Seo\CanonicalUrlGeneratorInterface;
+use Setono\SyliusCMSPlugin\Routing\EntryUrlGeneratorInterface;
 use Setono\SyliusCMSPlugin\Tests\Support\Rendering;
 use Sylius\Component\Core\Model\ChannelInterface;
-use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 
 final class EntryLinkTargetTest extends TestCase
 {
@@ -28,7 +27,7 @@ final class EntryLinkTargetTest extends TestCase
     /** @var ObjectProphecy<ReferenceTypeLoaderInterface> */
     private ObjectProphecy $entries;
 
-    /** @var ObjectProphecy<CanonicalUrlGeneratorInterface> */
+    /** @var ObjectProphecy<EntryUrlGeneratorInterface> */
     private ObjectProphecy $urlGenerator;
 
     /** @var ObjectProphecy<SearchInterface> */
@@ -39,7 +38,7 @@ final class EntryLinkTargetTest extends TestCase
     protected function setUp(): void
     {
         $this->entries = $this->prophesize(ReferenceTypeLoaderInterface::class);
-        $this->urlGenerator = $this->prophesize(CanonicalUrlGeneratorInterface::class);
+        $this->urlGenerator = $this->prophesize(EntryUrlGeneratorInterface::class);
         $this->search = $this->prophesize(SearchInterface::class);
         $this->channel = $this->prophesize(ChannelInterface::class)->reveal();
     }
@@ -63,7 +62,7 @@ final class EntryLinkTargetTest extends TestCase
         $page = self::page();
         $context = $this->context();
         $this->entries->load([$page->getUuid()], $context)->willReturn([$page->getUuid() => $page]);
-        $this->urlGenerator->generate($page, $this->channel, 'en_US', UrlGeneratorInterface::ABSOLUTE_PATH)->willReturn('/en_US/about');
+        $this->urlGenerator->generate($page, $context)->willReturn('/en_US/about');
 
         self::assertEquals(
             new ResolvedLink('entry', $page->getUuid(), '/en_US/about', 'About us'),
@@ -79,7 +78,7 @@ final class EntryLinkTargetTest extends TestCase
         $page = self::page();
         $context = $this->context();
         $this->entries->load([$page->getUuid()], $context)->willReturn([$page->getUuid() => $page]);
-        $this->urlGenerator->generate($page, $this->channel, 'en_US', UrlGeneratorInterface::ABSOLUTE_PATH)->willReturn('/en_US/about');
+        $this->urlGenerator->generate($page, $context)->willReturn('/en_US/about');
 
         self::assertSame(strtoupper($page->getUuid()), $this->target()->resolve(strtoupper($page->getUuid()), $context)?->ref);
     }
@@ -102,9 +101,25 @@ final class EntryLinkTargetTest extends TestCase
     public function it_leads_nowhere_for_an_entry_without_a_url_of_its_own(): void
     {
         $page = self::page();
-        $this->urlGenerator->generate($page, $this->channel, 'en_US', UrlGeneratorInterface::ABSOLUTE_PATH)->willReturn(null);
+        $context = $this->context();
+        $this->urlGenerator->generate($page, $context)->willReturn(null);
 
-        self::assertNull($this->target()->link($page, $page->getUuid(), $this->context()));
+        self::assertNull($this->target()->link($page, $page->getUuid(), $context));
+    }
+
+    /**
+     * The URL comes from EntryUrlGeneratorInterface, as cms_url()'s does, so a project that decorates it moves the entry's
+     * links too
+     *
+     * @test
+     */
+    public function it_links_a_loaded_entry_to_the_url_the_entry_url_generator_gives(): void
+    {
+        $page = self::page();
+        $context = $this->context();
+        $this->urlGenerator->generate($page, $context)->willReturn('/en_US/somewhere-else');
+
+        self::assertEquals(new ResolvedLink('entry', $page->getUuid(), '/en_US/somewhere-else', 'About us'), $this->target()->link($page, $page->getUuid(), $context));
     }
 
     /**

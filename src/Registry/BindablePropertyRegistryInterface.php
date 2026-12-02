@@ -6,6 +6,8 @@ namespace Setono\SyliusCMSPlugin\Registry;
 
 /**
  * The bindable properties the code declares, by what a binding stores: "<context key>.<code>"
+ *
+ * @internal
  */
 interface BindablePropertyRegistryInterface
 {

@@ -6,6 +6,8 @@ namespace Setono\SyliusCMSPlugin\Publishing;
 
 /**
  * Thrown when a publish is scheduled for a time that isn't in the future
+ *
+ * @internal
  */
 final class ScheduledPublishInThePastException extends \InvalidArgumentException
 {

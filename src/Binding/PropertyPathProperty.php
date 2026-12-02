@@ -15,6 +15,8 @@ use Symfony\Component\PropertyAccess\PropertyAccessorInterface;
  * setono_sylius_cms.bindable_properties. A path that doesn't reach a value, such as through a product without a brand,
  * is empty, and so is a value that isn't a string or a number. See "Bindable properties" in
  * docs/spec/extending.md
+ *
+ * @internal
  */
 final readonly class PropertyPathProperty implements BindablePropertyInterface
 {

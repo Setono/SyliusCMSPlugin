@@ -17,6 +17,8 @@ use Symfony\Contracts\Service\ResetInterface;
  * It looks the URL up by the channel from Sylius's channel context, the locale from the URL and the path,
  * memoised within the request so the condition and the controller share one lookup. In the builder's preview, the edited
  * entry's working copy claims its own URL first. See "Routing" in docs/spec/urls-and-seo.md
+ *
+ * @internal
  */
 final class EntryUrlMatcher implements ResetInterface
 {

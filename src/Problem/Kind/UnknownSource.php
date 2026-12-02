@@ -22,6 +22,8 @@ use Symfony\Component\Translation\TranslatableMessage;
  * nothing, and publish refuses it. It's fixed in the builder, by filling the list another way or bringing the source
  * back. A disabled source isn't a problem: the lists it fills keep resolving through it. See "The contract" in
  * docs/spec/sources.md and "Problems" in docs/spec/admin.md
+ *
+ * @internal
  */
 final readonly class UnknownSource implements ProblemKindInterface
 {

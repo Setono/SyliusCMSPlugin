@@ -16,6 +16,8 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
  * The overview page's Restore, which copies one of the entry's revisions into its draft, as the builder's restore does,
  * so builders that have the entry open pull it in. It's refused while a scheduled publish locks the draft. See
  * "Entry overview page" in docs/spec/admin.md
+ *
+ * @internal
  */
 final readonly class RestoreRevisionAction
 {

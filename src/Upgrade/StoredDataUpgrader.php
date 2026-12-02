@@ -15,6 +15,8 @@ use Setono\SyliusCMSPlugin\Tree\StoredTreeSerializer;
 
 /**
  * The upgrade service. See "Schema changes" in docs/spec/content-model.md and "Upgraders" in docs/spec/extending.md
+ *
+ * @internal
  */
 final readonly class StoredDataUpgrader implements StoredDataUpgraderInterface
 {

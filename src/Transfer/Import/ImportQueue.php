@@ -13,6 +13,9 @@ use Sylius\Resource\Factory\FactoryInterface;
 use Symfony\Component\Messenger\MessageBusInterface;
 use Symfony\Component\Messenger\Stamp\DelayStamp;
 
+/**
+ * @internal
+ */
 final readonly class ImportQueue implements ImportQueueInterface
 {
     /**

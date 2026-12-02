@@ -21,6 +21,8 @@ use Symfony\Contracts\Translation\TranslatorInterface;
  * content type, with its layout and the layout's field values. The name is required, and the category and description
  * are optional. Answers 201 with the preset. See "Editor presets" in docs/spec/layouts-and-presets.md and "JSON
  * endpoints" in docs/spec/builder.md
+ *
+ * @internal
  */
 final readonly class CreatePresetAction
 {

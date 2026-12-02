@@ -37,6 +37,8 @@ use Symfony\Component\Translation\TranslatableMessage;
  * file that fails the checks an upload goes through (ImportedFileChecker), naming the media item. A zip that unpacks to
  * more than it may, or a JSON file over the cap on each, stops the read (ExportTooBigException). See "What an import
  * does", "Code the target must have" and "Media files" in docs/spec/transfer.md
+ *
+ * @internal
  */
 final readonly class ExportReader
 {

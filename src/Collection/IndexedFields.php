@@ -18,6 +18,8 @@ use Symfony\Component\Uid\Uuid;
  * and the one of them that holds the entry's categories in a collection with categories: the one whose contentType is
  * the collection's categoryType. The values are read as the entry holds them, so on the rows, its published content,
  * and on a working copy, what the builder edits. See "Categories" in docs/spec/collections.md
+ *
+ * @internal
  */
 final readonly class IndexedFields
 {

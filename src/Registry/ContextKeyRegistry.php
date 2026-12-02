@@ -8,6 +8,8 @@ use Symfony\Component\Translation\TranslatableMessage;
 
 /**
  * Context keys are data, declared in config, which the container hands this registry as the config holds them
+ *
+ * @internal
  */
 final class ContextKeyRegistry implements ContextKeyRegistryInterface
 {

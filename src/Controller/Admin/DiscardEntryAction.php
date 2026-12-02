@@ -14,6 +14,8 @@ use Symfony\Component\HttpFoundation\Request;
  * The overview page's Discard changes, which discards the draft as the builder's does, so builders that have the entry
  * open pull the published content in. It's refused while a scheduled publish locks the draft. See
  * "Entry overview page" in docs/spec/admin.md
+ *
+ * @internal
  */
 final readonly class DiscardEntryAction
 {

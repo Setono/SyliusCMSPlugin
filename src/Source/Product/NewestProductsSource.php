@@ -15,6 +15,8 @@ use Sylius\Component\Core\Model\ProductInterface;
 /**
  * "Newest": the products the shopper may see, newest first, then by their ID. See "Product sources" in
  * docs/spec/sources.md
+ *
+ * @internal
  */
 #[AsSource(code: self::CODE, label: 'setono_sylius_cms.source.newest_products', of: ProductInterface::class)]
 final readonly class NewestProductsSource implements SourceInterface

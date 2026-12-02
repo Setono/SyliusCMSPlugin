@@ -8,6 +8,9 @@ use Setono\SyliusCMSPlugin\Model\EntryChannelInterface;
 use Setono\SyliusCMSPlugin\Model\EntryInterface;
 use Sylius\Resource\Exception\UnsupportedMethodException;
 
+/**
+ * @internal
+ */
 final readonly class EntryChannelFactory implements EntryChannelFactoryInterface
 {
     /**

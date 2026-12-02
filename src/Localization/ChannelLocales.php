@@ -13,6 +13,8 @@ use Symfony\Contracts\Service\ResetInterface;
  * The locales of the store's channels, in the order the admin offers them: a channel's default locale first, and then
  * its others by code. The admin offers a translation for each locale of the entry's channels. See "Which locales an
  * entry has" in docs/spec/localization.md
+ *
+ * @internal
  */
 final class ChannelLocales implements ResetInterface
 {

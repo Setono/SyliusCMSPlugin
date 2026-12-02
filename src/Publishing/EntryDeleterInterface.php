@@ -8,6 +8,8 @@ use Setono\SyliusCMSPlugin\Model\EntryInterface;
 
 /**
  * Deletes an entry, with its translations, draft and on-save settings. See "Events" in docs/spec/publishing.md
+ *
+ * @internal
  */
 interface EntryDeleterInterface
 {

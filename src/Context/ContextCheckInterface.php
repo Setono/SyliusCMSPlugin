@@ -10,6 +10,8 @@ use Setono\SyliusCMSPlugin\Validation\ValidationError;
 /**
  * Holds what depends on host-page context against the context an entry provides or a snippet declares.
  * See "Snippets and their context" and "Mismatches" in docs/spec/slots.md
+ *
+ * @internal
  */
 interface ContextCheckInterface
 {

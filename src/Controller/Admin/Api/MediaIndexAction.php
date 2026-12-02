@@ -21,6 +21,8 @@ use Symfony\Component\Uid\Uuid;
  * locales with `missingAlt=1`, only the media items nothing uses with `unused=1`, and only the media items with the
  * UUIDs in `uuids`, which the builder's media fields look up the media items they hold with. Each comes with its usage
  * count. See "Search and filters" in docs/spec/media.md
+ *
+ * @internal
  */
 final readonly class MediaIndexAction
 {

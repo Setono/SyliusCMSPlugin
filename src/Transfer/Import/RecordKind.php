@@ -7,6 +7,8 @@ namespace Setono\SyliusCMSPlugin\Transfer\Import;
 /**
  * The kinds of record an import plans, in the order its plan lists them. The plan, its stored result, setono:cms:import
  * and the admin go through the kinds, so a kind is added here, with its translations
+ *
+ * @internal
  */
 enum RecordKind: string
 {

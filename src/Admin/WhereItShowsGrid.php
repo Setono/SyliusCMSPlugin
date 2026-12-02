@@ -10,11 +10,15 @@ namespace Setono\SyliusCMSPlugin\Admin;
 final readonly class WhereItShowsGrid
 {
     /**
+     * @internal
+     *
      * @param list<string> $localeCodes the columns: every locale of the channels, in the order the channels first have them
      * @param list<WhereItShowsChannel> $channels the rows, in the order the store lists its channels
      */
     public function __construct(
+        /** @internal */
         public array $localeCodes,
+        /** @internal */
         public array $channels,
     ) {
     }

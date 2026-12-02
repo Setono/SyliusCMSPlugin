@@ -10,6 +10,8 @@ use Setono\SyliusCMSPlugin\Transfer\Format\InvalidExportException;
  * Reads an export from a folder on disk. A path that would leave the folder, through "..", isn't one of its files, and
  * a link in it refuses an import. It reads a JSON file no further than one byte past the cap on each JSON file, as a
  * zip does. See "Media files" in docs/spec/transfer.md
+ *
+ * @internal
  */
 final readonly class DirectorySource implements ExportSourceInterface
 {

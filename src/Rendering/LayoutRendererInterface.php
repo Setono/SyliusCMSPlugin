@@ -10,6 +10,8 @@ use Setono\SyliusCMSPlugin\Model\EntryInterface;
 /**
  * Renders an entry with its own URL in its layout, as the page shoppers see at its URL. See "Rendering an entry at its
  * own URL" in docs/spec/rendering.md
+ *
+ * @internal
  */
 interface LayoutRendererInterface
 {

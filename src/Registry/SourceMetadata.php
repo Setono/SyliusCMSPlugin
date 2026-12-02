@@ -9,6 +9,8 @@ use Setono\SyliusCMSPlugin\Source\SourceInterface;
 
 /**
  * A source as its #[AsSource] declares it, with the fields of its parameters class
+ *
+ * @internal
  */
 final readonly class SourceMetadata
 {

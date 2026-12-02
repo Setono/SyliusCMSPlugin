@@ -15,6 +15,8 @@ use Psr\Log\LoggerInterface;
  * path in "imports", in case that storage is a public one. An import reads one from a local copy, as
  * Transfer\Import\ZipSource reads files, and deletes it once it finishes, fails or is abandoned. See "Who runs it" in
  * docs/spec/transfer.md
+ *
+ * @internal
  */
 final readonly class UploadedExports
 {
