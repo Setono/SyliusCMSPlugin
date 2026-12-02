@@ -21,6 +21,8 @@ use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
  * decide. The database deletes the rows beside the entry with it: its draft, saves and presence, and a snippet's
  * placements, so the slots a snippet was placed in are read before the delete, for the PlacementsChanged it dispatches
  * after EntryDeleted
+ *
+ * @internal
  */
 final readonly class EntryDeleter implements EntryDeleterInterface
 {

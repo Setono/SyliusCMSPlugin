@@ -18,6 +18,8 @@ use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
  * The check, the listeners and the delete run in one transaction. The file and its variants are deleted after it
  * commits, so a delete that rolls back keeps them. A file that can't be deleted then is logged and left, since its
  * media item is gone
+ *
+ * @internal
  */
 final readonly class MediaItemDeleter implements MediaItemDeleterInterface
 {

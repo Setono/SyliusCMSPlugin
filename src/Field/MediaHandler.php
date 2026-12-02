@@ -10,6 +10,8 @@ use Symfony\Component\Validator\Context\ExecutionContextInterface;
 /**
  * Handles Media fields: a media item's UUID, hydrated as the media item from the references loaded before rendering.
  * A broken reference, or a media item of a kind the field doesn't take, hydrates as missing, so the field is empty
+ *
+ * @internal
  */
 final class MediaHandler implements FitCheckingFieldHandlerInterface
 {

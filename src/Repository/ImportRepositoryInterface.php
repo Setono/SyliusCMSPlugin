@@ -8,6 +8,8 @@ use Setono\SyliusCMSPlugin\Model\ImportInterface;
 
 /**
  * The imports started in the admin. See "Transfer" in docs/spec/admin.md
+ *
+ * @internal
  */
 interface ImportRepositoryInterface
 {

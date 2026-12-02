@@ -13,6 +13,8 @@ use Setono\SyliusCMSPlugin\Targeting\DateWindow;
 /**
  * An entry's on-save settings: they take effect as soon as they're saved, outside the draft. See "What takes effect on
  * save" in docs/spec/publishing.md
+ *
+ * @internal
  */
 final readonly class EntrySettings
 {

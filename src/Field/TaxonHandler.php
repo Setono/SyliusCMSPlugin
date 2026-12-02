@@ -10,6 +10,8 @@ use Symfony\Component\Validator\Context\ExecutionContextInterface;
 /**
  * Handles Taxon fields: a taxon's code, hydrated as the taxon from the references loaded before rendering, which hold
  * only the taxons the shopper may see. One the shopper may not see, or that was deleted, hydrates as missing
+ *
+ * @internal
  */
 final class TaxonHandler implements FitCheckingFieldHandlerInterface
 {

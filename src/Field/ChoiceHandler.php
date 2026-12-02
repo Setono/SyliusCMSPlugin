@@ -14,6 +14,8 @@ use Symfony\Contracts\Translation\TranslatorInterface;
  * Handles Choice fields: one of the fixed choices, or of the choices its provider gives, or a list of them when multiple.
  * A value it no longer offers doesn't fit, even the code of a record the store no longer has
  * (RecordChoicesProviderInterface), which only a condition, a block's or a page scope's, keeps (keepingDeletedRecords())
+ *
+ * @internal
  */
 final readonly class ChoiceHandler implements FitCheckingFieldHandlerInterface
 {

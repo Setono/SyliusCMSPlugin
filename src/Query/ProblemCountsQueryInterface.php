@@ -11,6 +11,8 @@ use Setono\SyliusCMSPlugin\Problem\TimeDependentProblemKindInterface;
 /**
  * Reads and writes the problem counts stored with the entries, in SQL, so no admin page goes through every entry.
  * See "Problems" in docs/spec/admin.md
+ *
+ * @internal
  */
 interface ProblemCountsQueryInterface
 {

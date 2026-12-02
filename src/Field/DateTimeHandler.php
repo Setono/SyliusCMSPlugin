@@ -9,6 +9,8 @@ use Symfony\Component\Validator\Context\ExecutionContextInterface;
 /**
  * Handles DateTime fields: a date and time, always stored in UTC as "2026-11-13T09:30:00Z", to the second. A value with
  * another offset, or with fractions of a second, as JavaScript's toISOString() writes it, is saved in UTC
+ *
+ * @internal
  */
 final class DateTimeHandler implements FitCheckingFieldHandlerInterface, SanitizingFieldHandlerInterface
 {

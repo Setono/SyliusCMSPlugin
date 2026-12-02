@@ -6,6 +6,8 @@ namespace Setono\SyliusCMSPlugin\Routing;
 
 /**
  * One of an entry's URLs that another entry has too, in a locale and channels they share
+ *
+ * @internal
  */
 final readonly class UrlClash
 {

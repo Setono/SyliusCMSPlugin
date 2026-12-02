@@ -7,6 +7,9 @@ namespace Setono\SyliusCMSPlugin\Publishing;
 use Setono\SyliusCMSPlugin\Builder\ChangeSet\Clash;
 use Setono\SyliusCMSPlugin\Validation\ValidationError;
 
+/**
+ * @internal
+ */
 final readonly class SaveResult
 {
     /**

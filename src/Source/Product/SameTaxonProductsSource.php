@@ -18,6 +18,8 @@ use Sylius\Component\Core\Model\ProductInterface;
  * there, then by their ID. It leaves that product out, and yields nothing when it has no main taxon. It needs the
  * product, so it's offered only where a product is available, and yields nothing without one. See "Product sources"
  * in docs/spec/sources.md
+ *
+ * @internal
  */
 #[AsSource(code: self::CODE, label: 'setono_sylius_cms.source.same_taxon_products', of: ProductInterface::class, needs: ['product'])]
 final readonly class SameTaxonProductsSource implements SourceInterface

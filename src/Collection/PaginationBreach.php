@@ -14,6 +14,8 @@ use Setono\SyliusCMSPlugin\Tree\StoredBlock;
  * block in its own tree, so a second one breaks the rule, in tree order. Its page size is the list's $limit, so it needs
  * a source to fill it. Publish refuses a breach at the block's paginate field, and the preset fit check leaves out a
  * preset whose paginated block would break one. See "Pagination" in docs/spec/collections.md
+ *
+ * @internal
  */
 enum PaginationBreach: string
 {

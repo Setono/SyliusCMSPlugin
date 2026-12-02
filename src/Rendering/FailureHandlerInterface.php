@@ -8,6 +8,8 @@ namespace Setono\SyliusCMSPlugin\Rendering;
  * What happens when a block, a snippet in a slot, or a slot, fails while it renders for the shop: in production it
  * drops out and is logged, and in dev (kernel.debug on) the exception is thrown. The builder's preview shows a block's error on
  * the block instead (Preview\PreviewBlockRenderer). See "Failures" in docs/spec/rendering.md
+ *
+ * @internal
  */
 interface FailureHandlerInterface
 {

@@ -6,6 +6,8 @@ namespace Setono\SyliusCMSPlugin\Seo;
 
 /**
  * The hreflang value of a locale: its code with hyphens, such as en-US. See "Head tags" in docs/spec/urls-and-seo.md
+ *
+ * @internal
  */
 final class Hreflang
 {

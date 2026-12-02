@@ -22,6 +22,8 @@ use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 /**
  * Each change runs in a transaction with the entry's row locked, as autosave and publishing lock it, so a save can't
  * land between the checks and the lock, and a scheduled publish can't run halfway through a cancel
+ *
+ * @internal
  */
 final readonly class PublishScheduler implements PublishSchedulerInterface
 {

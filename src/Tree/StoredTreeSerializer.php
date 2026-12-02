@@ -12,6 +12,8 @@ use Setono\SyliusCMSPlugin\Source\StoredSource;
 /**
  * Reads and writes the stored block tree format (docs/spec/content-model.md), which is a contract:
  * every key is always present, listed keys keep the spec's order and everything is written as canonical JSON
+ *
+ * @internal
  */
 final class StoredTreeSerializer
 {

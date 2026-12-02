@@ -8,6 +8,9 @@ use Setono\SyliusCMSPlugin\Field\Taxon;
 use Setono\SyliusCMSPlugin\Field\Toggle;
 use Sylius\Component\Core\Model\TaxonInterface;
 
+/**
+ * @internal
+ */
 final class BestsellersParams
 {
     /**

@@ -10,6 +10,8 @@ use Sylius\Component\Customer\Model\CustomerInterface;
  * What conditions and audiences match a shopper by: the code of their customer group, or one of two values that no
  * Sylius code can take, because Sylius codes can't contain "@". See "Reserved customer group values"
  * in docs/spec/content-model.md
+ *
+ * @internal
  */
 final class CustomerGroupValue
 {

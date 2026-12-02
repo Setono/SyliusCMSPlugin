@@ -14,6 +14,8 @@ use Setono\SyliusCMSPlugin\Model\EntryInterface;
 /**
  * Works out which rows to add and which to remove, and keeps the rows of the codes that stay: Doctrine removes rows
  * after it inserts them, so a new row for a code that stays would clash with the old one's unique key
+ *
+ * @internal
  */
 final readonly class ChannelsAndAudienceModifier implements ChannelsAndAudienceModifierInterface
 {

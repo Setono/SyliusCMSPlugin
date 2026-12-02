@@ -20,6 +20,8 @@ use Symfony\Component\Translation\TranslatableMessage;
  * against the import's limit, its MIME type, size and dimensions read from the file, and an SVG sanitised. What the
  * JSON says of the file is never read. The file is extracted from the export into a temporary file for that, no further
  * than that limit, so an export can't fill the disk. See "Media files" in docs/spec/transfer.md
+ *
+ * @internal
  */
 final readonly class ImportedFileChecker
 {

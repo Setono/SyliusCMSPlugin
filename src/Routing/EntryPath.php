@@ -11,6 +11,8 @@ use Setono\SyliusCMSPlugin\Registry\ContentTypeMetadata;
 /**
  * The path of an entry's URL after the locale: "{prefix}/{slug}", or the slug alone for an empty prefix.
  * See "URL shape" in docs/spec/urls-and-seo.md
+ *
+ * @internal
  */
 final class EntryPath
 {

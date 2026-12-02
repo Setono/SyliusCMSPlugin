@@ -20,6 +20,8 @@ use Setono\SyliusCMSPlugin\Targeting\AudienceMode;
  * ever hold published content, so it needs no stage filter (ADR 0009). Its own parameters and aliases start with
  * "cms_visible_", so callers can add theirs. Each rule is one condition, which the visible queries require and
  * whyNotVisible() checks in order
+ *
+ * @internal
  */
 final readonly class VisibleEntriesQuery implements VisibleEntriesQueryInterface, NotVisibleReasonsInterface
 {

@@ -10,6 +10,8 @@ use Setono\SyliusCMSPlugin\Preset\TranslationKey;
 /**
  * An editor preset of the export as the import read it, its blocks and a starting point's layout upgraded to the
  * code's versions
+ *
+ * @internal
  */
 final readonly class ReadPreset implements ReadRecord
 {

@@ -16,6 +16,8 @@ use Sylius\Component\Taxonomy\Model\TaxonInterface;
  * through its main taxon too when that isn't one of its taxons. With
  * includeChildren, a product in a taxon below one of them matches too. A deleted taxon, or one the shopper may not see,
  * matches nothing. See "Condition kinds" in docs/spec/targeting.md
+ *
+ * @internal
  */
 #[AsConditionKind(code: self::CODE, label: 'setono_sylius_cms.condition_kind.product_in_taxon', needs: ['product'], reads: [Reads::HostPage], params: ProductInTaxonParams::class)]
 final class ProductInTaxonKind implements ConditionKindInterface

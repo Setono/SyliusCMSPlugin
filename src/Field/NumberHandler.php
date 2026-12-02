@@ -8,6 +8,8 @@ use Symfony\Component\Validator\Context\ExecutionContextInterface;
 
 /**
  * Handles Number fields: a number, optionally whole, between bounds and on steps
+ *
+ * @internal
  */
 final class NumberHandler implements FitCheckingFieldHandlerInterface
 {

@@ -11,6 +11,8 @@ use Setono\SyliusCMSPlugin\Rendering\RenderContext;
 
 /**
  * Matches when the shop's channel is one of the channels. See "Condition kinds" in docs/spec/targeting.md
+ *
+ * @internal
  */
 #[AsConditionKind(code: self::CODE, label: 'setono_sylius_cms.condition_kind.channel', reads: [Reads::Channel], params: ChannelParams::class)]
 final class ChannelKind implements ConditionKindInterface

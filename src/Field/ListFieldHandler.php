@@ -24,6 +24,8 @@ use Symfony\Component\Validator\Context\ExecutionContextInterface;
  * when a template first reads it, and shows its first $limit items without counting them. Its parameters' references
  * load with the tree's before rendering. Publish refuses a source the field's sources option doesn't allow, but one it
  * holds keeps resolving, as a disabled source does, so narrowing the option in the code doesn't empty what's live. See "List fields" and "The contract" in docs/spec/sources.md
+ *
+ * @internal
  */
 final readonly class ListFieldHandler implements FitCheckingFieldHandlerInterface
 {

@@ -9,6 +9,8 @@ use Setono\SyliusCMSPlugin\Repository\MediaItemRepositoryInterface;
 /**
  * Deletes the old file and its variants, unless a media item has that file again, such as when the replace ran inside a
  * project's own transaction that rolled back after the message was sent
+ *
+ * @internal
  */
 final readonly class DeleteReplacedFileHandler
 {

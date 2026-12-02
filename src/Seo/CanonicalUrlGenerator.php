@@ -12,6 +12,8 @@ use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 
 /**
  * The entry's URL, /{locale}/{prefix}/{slug}, on the host of the request, which is the channel's, or only its path
+ *
+ * @internal
  */
 final readonly class CanonicalUrlGenerator implements CanonicalUrlGeneratorInterface
 {

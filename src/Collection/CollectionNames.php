@@ -11,6 +11,8 @@ use Symfony\Contracts\Translation\TranslatorInterface;
  * How the admin and the builder name a collection, a content type's list and an Entries display, each by the first of
  * its translation keys that has a translation, or else by a label. The hub, the entry lists, From a collection's
  * choices and the Entries block's display choices all name them through here. See "Navigation" in docs/spec/admin.md
+ *
+ * @internal
  */
 final readonly class CollectionNames
 {

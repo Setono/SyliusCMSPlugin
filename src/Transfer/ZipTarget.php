@@ -9,6 +9,8 @@ namespace Setono\SyliusCMSPlugin\Transfer;
  * from a stream is copied to a temporary file first, since a zip reads the files added to it only when it's closed, so
  * large media files never sit in memory. An export that fails discards it, as ZipArchive otherwise writes what it has
  * once it's freed
+ *
+ * @internal
  */
 final class ZipTarget implements ExportTargetInterface
 {

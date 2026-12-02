@@ -9,6 +9,8 @@ use Symfony\Component\Validator\Context\ExecutionContextInterface;
 /**
  * Handles Code fields: a string kept exactly as it was entered. It's never sanitised, because what it holds is printed
  * unescaped on purpose
+ *
+ * @internal
  */
 final class CodeHandler implements FitCheckingFieldHandlerInterface
 {

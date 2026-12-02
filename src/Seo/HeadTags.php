@@ -7,6 +7,8 @@ namespace Setono\SyliusCMSPlugin\Seo;
 /**
  * What an entry shown at its own URL prints into the shop layout's head. No Open Graph tags, so they never appear twice
  * beside an SEO plugin's. See "Head tags" in docs/spec/urls-and-seo.md
+ *
+ * @internal
  */
 final readonly class HeadTags
 {

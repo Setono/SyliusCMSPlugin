@@ -13,6 +13,8 @@ use Sylius\Resource\Factory\FactoryInterface;
  * gets rows of its own class. The model extends Homepage, whose Doctrine mapping it inherits.
  * Change the channels a page is the homepage of through HomepageModifierInterface
  *
+ * @internal
+ *
  * @extends FactoryInterface<HomepageInterface>
  */
 interface HomepageFactoryInterface extends FactoryInterface

@@ -6,6 +6,8 @@ namespace Setono\SyliusCMSPlugin\Transfer;
 
 /**
  * Writes an export into a folder on disk, making the folders its files sit in
+ *
+ * @internal
  */
 final readonly class DirectoryTarget implements ExportTargetInterface
 {

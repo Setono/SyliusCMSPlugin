@@ -14,6 +14,8 @@ use Sylius\Resource\Factory\FactoryInterface;
  * whose Doctrine mapping it inherits.
  * Change an entry's channels through ChannelsAndAudienceModifierInterface
  *
+ * @internal
+ *
  * @extends FactoryInterface<EntryChannelInterface>
  */
 interface EntryChannelFactoryInterface extends FactoryInterface

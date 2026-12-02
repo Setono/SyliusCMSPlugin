@@ -8,6 +8,9 @@ use Setono\SyliusCMSPlugin\Model\HomepageInterface;
 use Setono\SyliusCMSPlugin\Model\PageInterface;
 use Sylius\Resource\Exception\UnsupportedMethodException;
 
+/**
+ * @internal
+ */
 final readonly class HomepageFactory implements HomepageFactoryInterface
 {
     /**

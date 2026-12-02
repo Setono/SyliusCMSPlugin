@@ -8,6 +8,9 @@ use Setono\SyliusCMSPlugin\Model\EntryAudienceGroupInterface;
 use Setono\SyliusCMSPlugin\Model\EntryInterface;
 use Sylius\Resource\Exception\UnsupportedMethodException;
 
+/**
+ * @internal
+ */
 final readonly class EntryAudienceGroupFactory implements EntryAudienceGroupFactoryInterface
 {
     /**

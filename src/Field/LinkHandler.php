@@ -23,6 +23,8 @@ use Symfony\Component\Validator\Context\ExecutionContextInterface;
  * it, so it's loaded before rendering with the tree's other references. A link to a URL can hold a binding of type url
  * in its ref, such as the host page's product's URL, and keeps its own label and anchor: its fallback is what the ref
  * would otherwise store. See "Links" in docs/spec/content-model.md
+ *
+ * @internal
  */
 final readonly class LinkHandler implements FitCheckingFieldHandlerInterface, EmptinessCheckingFieldHandlerInterface, InnerBindingFieldHandlerInterface
 {

@@ -13,6 +13,8 @@ use Setono\SyliusCMSPlugin\Registry\ContentTypeMetadata;
  * and to its layout's slots, and a snippet the context it declares, which the slot it shows in provides. The builder
  * offers, and publish allows, only what needs no more than that. See "Context keys" and "Snippets and their context" in
  * docs/spec/slots.md
+ *
+ * @internal
  */
 final class EntryContext
 {

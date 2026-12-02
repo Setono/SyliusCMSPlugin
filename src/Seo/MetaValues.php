@@ -14,6 +14,8 @@ use Sylius\Component\Core\Model\ChannelInterface;
  * fall back through the fallback chain first, and only when that leaves them empty to the field they name. The meta
  * title is printed exactly, and the title it falls back to with the channel's name after it. See "SEO fields" and
  * "Head tags" in docs/spec/urls-and-seo.md
+ *
+ * @internal
  */
 final readonly class MetaValues implements MetaValuesInterface
 {

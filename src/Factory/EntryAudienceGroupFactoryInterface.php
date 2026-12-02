@@ -14,6 +14,8 @@ use Sylius\Resource\Factory\FactoryInterface;
  * extending EntryAudienceGroup, whose Doctrine mapping it inherits. Change an entry's audience through
  * ChannelsAndAudienceModifierInterface
  *
+ * @internal
+ *
  * @extends FactoryInterface<EntryAudienceGroupInterface>
  */
 interface EntryAudienceGroupFactoryInterface extends FactoryInterface

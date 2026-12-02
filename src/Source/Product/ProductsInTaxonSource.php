@@ -19,6 +19,8 @@ use Sylius\Component\Core\Model\ProductInterface;
  * "In taxon": the products the shopper may see in a taxon, or in it or any taxon below it, by their position there,
  * newest first, by the lowest price of their enabled variants in the channel or by their name in the locale, then by
  * their ID. See "Product sources" in docs/spec/sources.md
+ *
+ * @internal
  */
 #[AsSource(code: self::CODE, label: 'setono_sylius_cms.source.products_in_taxon', of: ProductInterface::class, params: ProductsInTaxonParams::class)]
 final readonly class ProductsInTaxonSource implements SourceInterface

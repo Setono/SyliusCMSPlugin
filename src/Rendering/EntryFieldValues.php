@@ -17,6 +17,8 @@ use Setono\SyliusCMSPlugin\Registry\FieldMetadata;
  * by its field type, such as a Media field's media item from the UUID the property holds, with the records its value
  * refers to loaded for it, and a translatable one in the first locale of the fallback chain that has a value. A base
  * field, such as the title, is read as FallbackValues reads it. See "Content types" in docs/spec/extending.md
+ *
+ * @internal
  */
 final readonly class EntryFieldValues
 {

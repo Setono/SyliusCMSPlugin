@@ -9,6 +9,8 @@ use Symfony\Component\Translation\TranslatableMessage;
 /**
  * The context keys the code declares under setono_sylius_cms.context_keys: product, taxon and entry first, then a
  * project's. See "Context keys" in docs/spec/slots.md
+ *
+ * @internal
  */
 interface ContextKeyRegistryInterface
 {

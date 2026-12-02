@@ -6,6 +6,9 @@ namespace Setono\SyliusCMSPlugin\Source\Product;
 
 use Setono\SyliusCMSPlugin\Field\Choice;
 
+/**
+ * @internal
+ */
 final class ProductAssociationsParams
 {
     /**

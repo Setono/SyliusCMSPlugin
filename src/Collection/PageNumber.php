@@ -8,6 +8,8 @@ namespace Setono\SyliusCMSPlugin\Collection;
  * The page of a paginated Entries block that a URL asks for with ?page=N. Only a whole number of 1 or more, written
  * without a sign, spaces or leading zeros, is a page, so each page has one URL. See "Pagination" in
  * docs/spec/collections.md
+ *
+ * @internal
  */
 final class PageNumber
 {

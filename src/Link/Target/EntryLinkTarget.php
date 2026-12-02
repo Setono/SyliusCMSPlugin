@@ -22,6 +22,8 @@ use Symfony\Component\Uid\Uuid;
  * An entry with a URL of its own, by its UUID. It leads to the entry's path in the channel and locale, the channel's
  * root for a channel's homepage, named by its title, while the shopper may see the entry there ("References to
  * unavailable entries" in docs/spec/localization.md). See "Link targets" in docs/spec/extending.md
+ *
+ * @internal
  */
 #[AsLinkTarget(code: 'entry', label: 'setono_sylius_cms.link_target.entry')]
 final readonly class EntryLinkTarget implements ReferencingLinkTargetInterface

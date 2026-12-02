@@ -19,6 +19,8 @@ use Sylius\Resource\Factory\TranslatableFactoryInterface;
  * default layout, however it's created: in the admin, in a fixture, an import or a project's own code.
  * See "Channels" in docs/spec/localization.md and "Layouts" in docs/spec/layouts-and-presets.md
  *
+ * @internal
+ *
  * @template T of EntryInterface
  * @implements TranslatableFactoryInterface<T>
  */

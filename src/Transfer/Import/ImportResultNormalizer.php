@@ -12,6 +12,8 @@ use Symfony\Contracts\Translation\TranslatableInterface;
  * admin keeps its dry run's result and its own for the admin user to see (Model\ImportInterface). The plan's records are
  * keyed by their kind, as RecordKind's values. The messages are kept as their keys, parameters and domains, and
  * translated when they're shown. See "Who runs it" in docs/spec/transfer.md
+ *
+ * @internal
  */
 final readonly class ImportResultNormalizer
 {

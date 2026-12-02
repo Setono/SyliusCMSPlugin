@@ -9,6 +9,8 @@ use Sylius\Bundle\ResourceBundle\Doctrine\ORM\EntityRepository;
 
 /**
  * The homepage resource's repository
+ *
+ * @internal
  */
 class HomepageRepository extends EntityRepository implements HomepageRepositoryInterface
 {

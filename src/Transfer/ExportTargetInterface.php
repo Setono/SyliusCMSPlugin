@@ -7,6 +7,8 @@ namespace Setono\SyliusCMSPlugin\Transfer;
 /**
  * Where an export's files are written: a folder, or a zip holding the same folder at its root. Paths are relative to
  * the export's root, such as entries/<uuid>.json, as Format\ExportFormat names them
+ *
+ * @internal
  */
 interface ExportTargetInterface
 {

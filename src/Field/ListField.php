@@ -11,6 +11,8 @@ use Setono\SyliusCMSPlugin\Registry\SourceMetadata;
  * filled by a source of the same kind, stored as {"$source": …, "$params": …, "$limit": …}. Every list field is
  * handled by ListFieldHandler. See "List fields" in docs/spec/sources.md and "Shipped field types" in
  * docs/spec/extending.md
+ *
+ * @internal
  */
 abstract class ListField extends Field
 {

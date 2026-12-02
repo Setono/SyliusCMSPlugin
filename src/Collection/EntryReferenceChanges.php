@@ -9,6 +9,8 @@ use Setono\SyliusCMSPlugin\Model\EntryReferenceInterface;
 /**
  * How an entry's rows of the reference table change: the (field, UUID) pairs its indexed fields newly hold, which get a
  * row each, and the rows of the pairs they no longer hold, which go. Rows of the pairs they still hold stay
+ *
+ * @internal
  */
 final readonly class EntryReferenceChanges
 {

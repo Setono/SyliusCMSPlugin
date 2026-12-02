@@ -10,6 +10,8 @@ use Setono\SyliusCMSPlugin\Transfer\Format\InvalidExportException;
  * Where an import reads an export's files from: a folder, or a zip holding the same folder at its root. Paths are
  * relative to the export's root, such as entries/<uuid>.json, as Format\ExportFormat names them. The mirror of
  * Transfer\ExportTargetInterface
+ *
+ * @internal
  */
 interface ExportSourceInterface
 {

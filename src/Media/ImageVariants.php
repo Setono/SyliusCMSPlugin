@@ -10,6 +10,8 @@ use Setono\SyliusCMSPlugin\Model\MediaItemInterface;
  * Which media items have image variants: images whose dimensions are known, except SVG and GIF, which are served as
  * uploaded at every width. An SVG is sharp at any size, and a GIF may be animated, which a variant would freeze. See
  * "Image processing" in docs/spec/media.md
+ *
+ * @internal
  */
 final class ImageVariants
 {

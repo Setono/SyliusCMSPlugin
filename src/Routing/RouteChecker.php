@@ -15,6 +15,8 @@ use Symfony\Component\Routing\RouterInterface;
  * route, so it has whatever prefix the app imports the route under, and then matched. The entry route's condition
  * leaves the request alone (REQUEST_ATTRIBUTE), so checking a URL never looks it up: every route that matches is
  * another one. The router's context is put back afterwards
+ *
+ * @internal
  */
 final readonly class RouteChecker implements RouteCheckerInterface
 {

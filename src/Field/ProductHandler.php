@@ -10,6 +10,8 @@ use Symfony\Component\Validator\Context\ExecutionContextInterface;
 /**
  * Handles Product fields: a product's code, hydrated as the product from the references loaded before rendering, which
  * hold only the products the shopper may see. One the shopper may not see, or that was deleted, hydrates as missing
+ *
+ * @internal
  */
 final class ProductHandler implements FitCheckingFieldHandlerInterface
 {

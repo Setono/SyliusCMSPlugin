@@ -9,6 +9,8 @@ use Setono\SyliusCMSPlugin\Model\EntryInterface;
 /**
  * The content types the code has, the disabled ones included, whose entries keep being read. A disabled content type
  * is hidden from the admin, the builder, sources and routing, which go by enabled() and isEnabled()
+ *
+ * @internal
  */
 interface ContentTypeRegistryInterface
 {

@@ -9,6 +9,8 @@ use Setono\SyliusCMSPlugin\Model\RevisionInterface;
 
 /**
  * The revisions of entries, which every publish stores. See "Revisions" in docs/spec/publishing.md
+ *
+ * @internal
  */
 interface RevisionRepositoryInterface
 {

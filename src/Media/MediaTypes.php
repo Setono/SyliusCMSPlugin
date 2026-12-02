@@ -7,6 +7,8 @@ namespace Setono\SyliusCMSPlugin\Media;
 /**
  * The MIME types each kind of media item allows, from media.types. A MIME type is in one kind at most.
  * See "What the library holds" in docs/spec/media.md
+ *
+ * @internal
  */
 final readonly class MediaTypes
 {

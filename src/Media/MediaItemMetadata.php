@@ -10,6 +10,8 @@ use Setono\SyliusCMSPlugin\Model\MediaItemInterface;
 /**
  * What editors change about a media item: its name, folder, credit, alt text per locale, focal point and poster. The
  * library saves it at once. See "Metadata" in docs/spec/media.md
+ *
+ * @internal
  */
 final readonly class MediaItemMetadata
 {

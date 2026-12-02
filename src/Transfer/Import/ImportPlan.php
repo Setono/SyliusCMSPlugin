@@ -8,6 +8,8 @@ namespace Setono\SyliusCMSPlugin\Transfer\Import;
  * What an import would do, which a dry run shows and the admin renders before an import is confirmed: what's created,
  * updated, unchanged or left alone, by kind of record, the conflicts, the reasons it refuses, the homepage changes and
  * the references that don't resolve. See "What an import does" in docs/spec/transfer.md
+ *
+ * @internal
  */
 final readonly class ImportPlan
 {

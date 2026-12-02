@@ -13,6 +13,9 @@ use Setono\SyliusCMSPlugin\Twig\CMSRuntime;
 use Setono\SyliusCMSPlugin\Upgrade\StoredDataUpgraderInterface;
 use Twig\Environment;
 
+/**
+ * @internal
+ */
 final readonly class LayoutRenderer implements LayoutRendererInterface
 {
     public function __construct(

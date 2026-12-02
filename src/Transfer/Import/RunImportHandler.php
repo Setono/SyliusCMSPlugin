@@ -21,6 +21,8 @@ use Setono\SyliusCMSPlugin\Transfer\Format\InvalidExportException;
  * retries, so it fails rather than running again, and the message is handled. An unexpected error has it wait for the
  * worker again first, so Messenger's retry runs it. The zip is deleted once the import finishes. See "Who runs it" in
  * docs/spec/transfer.md
+ *
+ * @internal
  */
 final readonly class RunImportHandler
 {

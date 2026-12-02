@@ -9,6 +9,8 @@ use Setono\SyliusCMSPlugin\Model\MediaItemInterface;
 /**
  * Replaces a media item's file, which takes effect at once wherever it's used (ADR 0013). See "Replacing a file" in
  * docs/spec/media.md
+ *
+ * @internal
  */
 interface MediaFileReplacerInterface
 {

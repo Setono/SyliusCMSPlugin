@@ -10,6 +10,8 @@ use Setono\SyliusCMSPlugin\Model\EntryReferenceInterface;
 /**
  * Reads the reference table, which publishing writes through Collection\EntryReferenceIndexerInterface. Listings filter
  * on it with Collection\ReferenceTable::holding()
+ *
+ * @internal
  */
 interface EntryReferenceRepositoryInterface
 {

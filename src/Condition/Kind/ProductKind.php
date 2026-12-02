@@ -14,6 +14,8 @@ use Sylius\Component\Core\Model\ProductInterface;
  * Matches when the page's product is one of the products. A deleted product, or one the shopper may not see, matches
  * nothing. It works in page scopes, and in visibility conditions where the product is in the context. See "Condition
  * kinds" in docs/spec/targeting.md
+ *
+ * @internal
  */
 #[AsConditionKind(code: self::CODE, label: 'setono_sylius_cms.condition_kind.product', needs: ['product'], reads: [Reads::HostPage], params: ProductParams::class)]
 final class ProductKind implements ConditionKindInterface

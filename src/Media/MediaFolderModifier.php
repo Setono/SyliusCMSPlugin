@@ -10,6 +10,9 @@ use Setono\SyliusCMSPlugin\Model\MediaFolderInterface;
 use Setono\SyliusCMSPlugin\Repository\MediaFolderRepositoryInterface;
 use Sylius\Resource\Factory\FactoryInterface;
 
+/**
+ * @internal
+ */
 final readonly class MediaFolderModifier implements MediaFolderModifierInterface
 {
     private const MAX_LENGTH = 255;

@@ -13,6 +13,8 @@ use Symfony\Contracts\Translation\TranslatorInterface;
  * BeforeEntryPublish listener stops isn't retried: the scheduled publish is flagged as failed with the reason, in the
  * store's default locale, and the message is done. Anything else that goes wrong is left to Messenger's retries, and
  * a scheduled publish that never runs shows as overdue. See "Failed scheduled publishes" in docs/spec/publishing.md
+ *
+ * @internal
  */
 final readonly class ScheduledPublishDueHandler
 {

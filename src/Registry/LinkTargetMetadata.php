@@ -8,6 +8,8 @@ use Setono\SyliusCMSPlugin\Link\LinkTargetInterface;
 
 /**
  * A link target as its #[AsLinkTarget] declares it
+ *
+ * @internal
  */
 final readonly class LinkTargetMetadata
 {

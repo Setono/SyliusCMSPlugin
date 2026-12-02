@@ -10,6 +10,8 @@ use Symfony\Component\Mime\MimeTypesInterface;
  * Reads a file's MIME type from its content, never from its name. libmagic names an SVG in several ways, depending on
  * its version and on how the SVG starts, so an XML or text file whose root element is <svg> is an SVG.
  * See "Uploading" in docs/spec/media.md
+ *
+ * @internal
  */
 final readonly class MimeTypeDetector
 {

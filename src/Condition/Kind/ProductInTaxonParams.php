@@ -9,6 +9,9 @@ use Setono\SyliusCMSPlugin\Field\Toggle;
 use Setono\SyliusCMSPlugin\Value\ItemList;
 use Sylius\Component\Core\Model\TaxonInterface;
 
+/**
+ * @internal
+ */
 final class ProductInTaxonParams
 {
     /** @var ItemList<TaxonInterface>|null the picked taxons the shopper may see, stored as taxon codes */

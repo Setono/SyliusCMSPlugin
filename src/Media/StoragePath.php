@@ -11,6 +11,8 @@ use Symfony\Component\String\Slugger\AsciiSlugger;
  * it gets, so a replaced file never keeps an old URL that caches may hold, then the original filename as a slug with the
  * extension of its MIME type, so a downloaded document keeps a readable name. Folders exist only in the library, so
  * moving a media item or renaming a folder never moves a file. See "Folders" and "Replacing a file" in docs/spec/media.md
+ *
+ * @internal
  */
 final class StoragePath
 {

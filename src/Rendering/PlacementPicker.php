@@ -10,6 +10,8 @@ use Setono\SyliusCMSPlugin\Registry\SlotMetadata;
  * Checks the placements in the order of "Rendering a slot" in docs/spec/rendering.md: their page scopes, then for those
  * that match, with one query, whether their snippets are visible, and whether a snippet's published content needs more
  * context than the slot provides, then the slot's cap
+ *
+ * @internal
  */
 final readonly class PlacementPicker implements PlacementPickerInterface
 {

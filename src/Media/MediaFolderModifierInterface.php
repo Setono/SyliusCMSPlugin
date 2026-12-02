@@ -9,6 +9,8 @@ use Setono\SyliusCMSPlugin\Model\MediaFolderInterface;
 /**
  * Creates, renames and moves the folders of the media library. Folders exist only in the library, so none of it moves a
  * file or changes a URL. See "Folders" in docs/spec/media.md
+ *
+ * @internal
  */
 interface MediaFolderModifierInterface
 {

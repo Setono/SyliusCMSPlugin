@@ -11,6 +11,8 @@ use Setono\SyliusCMSPlugin\Field\Reference;
  * Groups references by type and loads each type's together, each id once, through the type's loader: one query per
  * type. What a type's loader doesn't return is left out of the map, so it renders as a broken reference. See "Rendering
  * a block tree" in docs/spec/rendering.md
+ *
+ * @internal
  */
 final readonly class ReferenceLoader implements ReferenceLoaderInterface
 {

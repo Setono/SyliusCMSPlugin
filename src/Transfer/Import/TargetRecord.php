@@ -6,6 +6,8 @@ namespace Setono\SyliusCMSPlugin\Transfer\Import;
 
 /**
  * What the target holds of a record of the export, matched by UUID
+ *
+ * @internal
  */
 final readonly class TargetRecord
 {

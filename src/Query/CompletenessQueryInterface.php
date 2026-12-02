@@ -10,6 +10,8 @@ use Doctrine\ORM\QueryBuilder;
  * Reads and writes the locales each entry's working copy is complete in, which are stored with the entry, so the
  * Overview's Translations and the lists' translation filter go through no entry. An entry not counted yet is complete
  * in no locale. See "Overview" in docs/spec/admin.md and "Completeness and outdated flags" in docs/spec/localization.md
+ *
+ * @internal
  */
 interface CompletenessQueryInterface
 {

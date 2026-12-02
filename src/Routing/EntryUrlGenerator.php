@@ -13,6 +13,8 @@ use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 /**
  * Loads the entry as the shopper may see it, with one query, and gives the URL of what's published: a working copy, such
  * as the builder previews, leads to where shoppers reach the entry
+ *
+ * @internal
  */
 final readonly class EntryUrlGenerator implements EntryUrlGeneratorInterface
 {

@@ -8,6 +8,8 @@ namespace Setono\SyliusCMSPlugin\Rendering;
  * Decides which of a slot's placements show on the page by their page scopes, before anything renders, so it also
  * picks a capped slot's winners. See "Page scopes" in docs/spec/slots.md and "Rendering a slot" in
  * docs/spec/rendering.md
+ *
+ * @internal
  */
 interface PageScopeMatcherInterface
 {

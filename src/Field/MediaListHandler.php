@@ -12,6 +12,8 @@ use Symfony\Component\Validator\Context\ExecutionContextInterface;
  * Handles Media list fields: an array of media item UUIDs, hydrated as a list of the media items from the references
  * loaded before rendering, in their order. A broken reference, or a media item of a kind the field doesn't take, is left
  * out of the list
+ *
+ * @internal
  */
 final class MediaListHandler implements FitCheckingFieldHandlerInterface
 {

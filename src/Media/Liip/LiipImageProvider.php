@@ -20,6 +20,8 @@ use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
  * redirects to it. The file's path and the focal point are part of both URLs, so a replaced file or a moved focal point
  * gives every variant a new URL. SVG and GIF are served as uploaded. See "Image processing" in docs/spec/media.md and
  * ADR 0014
+ *
+ * @internal
  */
 final readonly class LiipImageProvider implements ImageProviderInterface
 {

@@ -8,6 +8,8 @@ namespace Setono\SyliusCMSPlugin\Transfer\Format;
  * A snippet's placement in an export: its slot, its page scope and the placements before it in the source slot,
  * nearest first. It has no changedAt of its own: changing one bumps its snippet's. See "entries/<uuid>.json" and
  * "Placements" in docs/spec/transfer.md
+ *
+ * @internal
  */
 final readonly class ExportedPlacement
 {

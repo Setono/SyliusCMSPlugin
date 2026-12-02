@@ -8,6 +8,9 @@ use Setono\SyliusCMSPlugin\Field\Entries;
 use Setono\SyliusCMSPlugin\Model\EntryInterface;
 use Setono\SyliusCMSPlugin\Value\ItemList;
 
+/**
+ * @internal
+ */
 final class EntryInCategoryParams
 {
     /** @var ItemList<EntryInterface>|null the picked categories the shopper may see, stored as entry UUIDs */

@@ -12,6 +12,8 @@ use Setono\SyliusCMSPlugin\Transfer\Format\InvalidExportException;
  * Transfer screen. A zip unpacks to no more than transfer.max_unpacked_size (ZipSource), while a folder, which isn't
  * unpacked, has no such limit. Either reads each JSON file no further than one byte past MAX_JSON_FILE_SIZE, which
  * refuses the import, as a JSON file is read whole into memory. See "Media files" in docs/spec/transfer.md
+ *
+ * @internal
  */
 final readonly class ExportSources
 {

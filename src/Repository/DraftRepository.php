@@ -10,6 +10,8 @@ use Sylius\Bundle\ResourceBundle\Doctrine\ORM\EntityRepository;
 
 /**
  * The draft resource's repository
+ *
+ * @internal
  */
 class DraftRepository extends EntityRepository implements DraftRepositoryInterface
 {

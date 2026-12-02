@@ -16,6 +16,8 @@ use Setono\SyliusCMSPlugin\Rendering\RenderContext;
  * categories and is in any of the categories. Its categories are read from the entry as it's shown, its published
  * content or, in a preview, its working copy. A deleted category, or one the shopper may not see, matches nothing.
  * See "Condition kinds" in docs/spec/targeting.md
+ *
+ * @internal
  */
 #[AsConditionKind(code: self::CODE, label: 'setono_sylius_cms.condition_kind.entry_in_category', needs: ['entry'], reads: [Reads::HostPage], params: EntryInCategoryParams::class)]
 final readonly class EntryInCategoryKind implements ConditionKindInterface

@@ -6,6 +6,8 @@ namespace Setono\SyliusCMSPlugin\Registry;
 
 /**
  * The sources the code has, the disabled ones included, which keep resolving the lists they fill
+ *
+ * @internal
  */
 interface SourceRegistryInterface
 {

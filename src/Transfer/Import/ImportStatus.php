@@ -6,6 +6,8 @@ namespace Setono\SyliusCMSPlugin\Transfer\Import;
 
 /**
  * How an import ended. See "Commands" in docs/spec/transfer.md
+ *
+ * @internal
  */
 enum ImportStatus: string
 {

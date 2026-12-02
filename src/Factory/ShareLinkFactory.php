@@ -12,6 +12,8 @@ use Sylius\Resource\Factory\FactoryInterface;
  * which alone decides what the link shows. A token is 32 random bytes in base64url without padding, so it goes into a
  * URL's query string as it is. See "Share links" in docs/spec/publishing.md
  *
+ * @internal
+ *
  * @implements FactoryInterface<ShareLinkInterface>
  */
 final readonly class ShareLinkFactory implements FactoryInterface

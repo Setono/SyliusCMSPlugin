@@ -7,6 +7,8 @@ namespace Setono\SyliusCMSPlugin\Transfer\Format;
 /**
  * An export's manifest.json: the format's version, the plugin version that wrote it, when, and the UUIDs of the picked
  * records. Every other record in the export is a dependency. See "manifest.json" in docs/spec/transfer.md
+ *
+ * @internal
  */
 final readonly class Manifest
 {

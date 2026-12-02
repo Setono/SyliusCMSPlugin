@@ -29,6 +29,8 @@ use Setono\SyliusCMSPlugin\Upgrade\StoredDataUpgraderInterface;
  * field handler or a condition kind, throws while it renders: it goes to the failure handler, and in production it gets
  * no view and its neighbours still do. The builder's preview gets the exception. See "Failures" in
  * docs/spec/rendering.md
+ *
+ * @internal
  */
 final readonly class BlockViewBuilder
 {

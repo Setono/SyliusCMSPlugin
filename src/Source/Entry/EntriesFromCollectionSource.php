@@ -21,6 +21,8 @@ use Setono\SyliusCMSPlugin\Source\SourceInterface;
  * "From a collection": the entries of one collection the shopper may see, such as the blog's posts, optionally only
  * those in any of the chosen categories, in the content type's order, then by their ID. The category filter is an
  * EXISTS on the reference table, so it pages in SQL. See "Entry sources" in docs/spec/sources.md
+ *
+ * @internal
  */
 #[AsSource(code: self::CODE, label: 'setono_sylius_cms.source.entries_from_collection', of: EntryInterface::class, params: EntriesFromCollectionParams::class)]
 final readonly class EntriesFromCollectionSource implements SourceInterface, ListedContentTypeAwareInterface

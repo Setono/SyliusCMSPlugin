@@ -13,6 +13,8 @@ use Setono\SyliusCMSPlugin\Model\MediaItemInterface;
  * picked records use them, their dependencies. A record that's picked is never also listed as a dependency. Every list
  * is sorted by UUID, so exports of the same records come out the same. See "What a transfer moves" in
  * docs/spec/transfer.md
+ *
+ * @internal
  */
 final readonly class ExportPlan
 {

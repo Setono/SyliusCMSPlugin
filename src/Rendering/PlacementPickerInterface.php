@@ -13,6 +13,8 @@ use Setono\SyliusCMSPlugin\Registry\SlotMetadata;
  * answers every placement with its outcome, not only the winners, so a preview can say which snippet wins in place of
  * the previewed one, and a profiler why a placement didn't show. See "Rendering a slot" in docs/spec/rendering.md and
  * "Capped slots" in docs/spec/targeting.md
+ *
+ * @internal
  */
 interface PlacementPickerInterface
 {

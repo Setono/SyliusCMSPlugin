@@ -20,6 +20,8 @@ use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
  * two replaces of one media item each delete the file the other replaced. A new file whose media item couldn't be saved
  * is deleted again, and the old one is kept. The old file is deleted only by a message sent after the transaction
  * commits, so a replace that rolls back never deletes the file that's still in use
+ *
+ * @internal
  */
 final readonly class MediaFileReplacer implements MediaFileReplacerInterface
 {

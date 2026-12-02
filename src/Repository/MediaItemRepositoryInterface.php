@@ -11,6 +11,8 @@ use Setono\SyliusCMSPlugin\Model\MediaItemInterface;
 
 /**
  * The media items of the media library. See docs/spec/media.md
+ *
+ * @internal
  */
 interface MediaItemRepositoryInterface
 {

@@ -14,6 +14,8 @@ use Sylius\Component\Core\Model\TaxonInterface;
  * Matches when the page's taxon, such as the taxon page's, is one of the taxons. A taxon below one of them is a page of
  * its own, so it doesn't match. A deleted taxon, or one the shopper may not see, matches nothing. See "Condition kinds"
  * in docs/spec/targeting.md
+ *
+ * @internal
  */
 #[AsConditionKind(code: self::CODE, label: 'setono_sylius_cms.condition_kind.taxon', needs: ['taxon'], reads: [Reads::HostPage], params: TaxonParams::class)]
 final class TaxonKind implements ConditionKindInterface

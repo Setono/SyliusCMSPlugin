@@ -8,6 +8,8 @@ use Symfony\Component\Validator\Context\ExecutionContextInterface;
 
 /**
  * Handles Text and Textarea fields: a string, with an optional max length
+ *
+ * @internal
  */
 final class TextHandler implements FitCheckingFieldHandlerInterface
 {

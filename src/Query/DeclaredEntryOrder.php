@@ -9,6 +9,8 @@ use Setono\SyliusCMSPlugin\Registry\ContentTypeRegistryInterface;
 
 /**
  * The order the content type's #[ContentType(order:)] declares, as the content type registry read it
+ *
+ * @internal
  */
 final readonly class DeclaredEntryOrder implements EntryOrderInterface
 {

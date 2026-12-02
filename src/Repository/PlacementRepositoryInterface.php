@@ -10,6 +10,8 @@ use Setono\SyliusCMSPlugin\Model\PlacementInterface;
 /**
  * The placements of snippets in slots. Change them through PlacementEditorInterface. The shop reads them through
  * Rendering\PlacementProviderInterface. See "Placements" in docs/spec/slots.md
+ *
+ * @internal
  */
 interface PlacementRepositoryInterface
 {

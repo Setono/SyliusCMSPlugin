@@ -14,6 +14,8 @@ use Setono\SyliusCMSPlugin\Transfer\Format\InvalidExportException;
  * limit. It reads a JSON file no further than one byte past the cap on each JSON file,
  * ExportSources::MAX_JSON_FILE_SIZE, and refuses one whose directory says it's over the cap before reading it. See
  * "Media files" in docs/spec/transfer.md
+ *
+ * @internal
  */
 final class ZipSource implements ExportSourceInterface
 {

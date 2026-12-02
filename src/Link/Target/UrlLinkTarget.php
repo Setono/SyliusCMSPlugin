@@ -14,6 +14,8 @@ use Setono\SyliusCMSPlugin\Rendering\RenderContext;
  * path on the shop, or an anchor on the page. Any other scheme, such as javascript:, leads nowhere, and publish refuses
  * it. Its name, which an empty label shows, is the URL, or the address or the number. See "Link targets" in
  * docs/spec/extending.md
+ *
+ * @internal
  */
 #[AsLinkTarget(code: self::CODE, label: 'setono_sylius_cms.link_target.url', translatableRef: true)]
 final class UrlLinkTarget implements RefCheckingLinkTargetInterface

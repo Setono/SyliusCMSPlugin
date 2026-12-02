@@ -8,6 +8,8 @@ use Setono\SyliusCMSPlugin\Field\Choice;
 
 /**
  * The parameters of the Product attribute binding: which of the store's attributes it shows
+ *
+ * @internal
  */
 final class AttributeParams
 {

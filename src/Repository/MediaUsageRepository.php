@@ -11,6 +11,8 @@ use Sylius\Bundle\ResourceBundle\Doctrine\ORM\EntityRepository;
 
 /**
  * The media usage resource's repository. Its queries work on MySQL and PostgreSQL alike
+ *
+ * @internal
  */
 class MediaUsageRepository extends EntityRepository implements MediaUsageRepositoryInterface
 {

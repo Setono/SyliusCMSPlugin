@@ -7,6 +7,8 @@ namespace Setono\SyliusCMSPlugin\Context;
 /**
  * Resolves the host-page context a slot provides: each key from what the slot is passed, or else through the key's
  * context resolver. See "Context resolvers" in docs/spec/slots.md and "Rendering a slot" in docs/spec/rendering.md
+ *
+ * @internal
  */
 interface HostPageContextResolverInterface
 {

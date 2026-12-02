@@ -9,6 +9,8 @@ namespace Setono\SyliusCMSPlugin\Media;
  * server serves the default storage's directory, %kernel.project_dir%/public/media/cms. A project whose storage is
  * elsewhere, such as on S3, aliases MediaUrlGeneratorInterface to its own service. See "Image processing" in
  * docs/spec/media.md
+ *
+ * @internal
  */
 final readonly class MediaUrlGenerator implements MediaUrlGeneratorInterface
 {

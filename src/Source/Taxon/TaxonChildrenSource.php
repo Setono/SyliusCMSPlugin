@@ -16,6 +16,8 @@ use Sylius\Component\Core\Model\TaxonInterface;
 /**
  * "Children of a taxon": the taxons the shopper may see right below a taxon, by their position, then by their ID.
  * See "Taxon sources" in docs/spec/sources.md
+ *
+ * @internal
  */
 #[AsSource(code: self::CODE, label: 'setono_sylius_cms.source.taxon_children', of: TaxonInterface::class, params: TaxonChildrenParams::class)]
 final readonly class TaxonChildrenSource implements SourceInterface

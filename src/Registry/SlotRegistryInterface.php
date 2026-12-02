@@ -7,6 +7,8 @@ namespace Setono\SyliusCMSPlugin\Registry;
 /**
  * The slots the code declares under setono_sylius_cms.slots, the stock slots first. Editors fill slots but never create
  * them. See "Slots" in docs/spec/slots.md
+ *
+ * @internal
  */
 interface SlotRegistryInterface
 {

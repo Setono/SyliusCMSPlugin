@@ -10,6 +10,8 @@ use Setono\SyliusCMSPlugin\Query\VisibleEntriesQueryInterface;
 /**
  * Asks the visible-entries query for the snippets, so a slot follows the same visibility as every other place an entry
  * shows
+ *
+ * @internal
  */
 final readonly class VisibleSnippets implements VisibleSnippetsInterface
 {

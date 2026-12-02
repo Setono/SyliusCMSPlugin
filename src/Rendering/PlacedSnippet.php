@@ -9,6 +9,8 @@ use Setono\SyliusCMSPlugin\Model\SnippetInterface;
 /**
  * A snippet a slot shows through one of its placements, with its top-level blocks that show, ready to render, and the
  * render context they render with. The slot template renders them with cms_blocks(placed.blocks), with that context
+ *
+ * @internal
  */
 final readonly class PlacedSnippet
 {

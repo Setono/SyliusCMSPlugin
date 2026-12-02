@@ -10,6 +10,8 @@ use Setono\SyliusCMSPlugin\Model\EntryInterface;
  * Content types are the Sylius resources whose model carries #[ContentType]. The container hands this registry
  * their model classes by code, the URL prefixes the project set in setono_sylius_cms.content_types, and the codes of
  * those switched off in setono_sylius_cms.disabled.content_types, and it reads their attributes on first use
+ *
+ * @internal
  */
 final class ContentTypeRegistry implements ContentTypeRegistryInterface
 {

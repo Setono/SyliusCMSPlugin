@@ -7,6 +7,9 @@ namespace Setono\SyliusCMSPlugin\Media;
 use Setono\SyliusCMSPlugin\Localization\FallbackChainInterface;
 use Setono\SyliusCMSPlugin\Model\MediaItemInterface;
 
+/**
+ * @internal
+ */
 final readonly class AltTextResolver implements AltTextResolverInterface
 {
     public function __construct(private FallbackChainInterface $fallbackChain)

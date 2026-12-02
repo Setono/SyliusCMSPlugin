@@ -6,6 +6,9 @@ namespace Setono\SyliusCMSPlugin\Publishing;
 
 use Setono\SyliusCMSPlugin\Model\EntryInterface;
 
+/**
+ * @internal
+ */
 final readonly class LoadedWorkingCopy
 {
     /**

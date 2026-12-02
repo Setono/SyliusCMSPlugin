@@ -17,6 +17,8 @@ use Setono\SyliusCMSPlugin\Validation\FieldConstraints;
 /**
  * Turns a stored block into its block type object, and a tree's layout into its layout object, whose properties hold
  * hydrated values in the current locale. See "Hydration" in docs/spec/rendering.md
+ *
+ * @internal
  */
 final readonly class BlockHydrator
 {

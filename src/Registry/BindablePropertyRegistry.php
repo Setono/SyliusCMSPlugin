@@ -12,6 +12,8 @@ use Setono\SyliusCMSPlugin\Binding\BindingType;
  * The bindable properties: services carrying #[AsBindableProperty], and the property paths setono_sylius_cms.
  * bindable_properties declares, which the container hands this registry by binding, with their declarations. It reads
  * the fields of their parameters classes on first use. See "Bindable properties" in docs/spec/extending.md
+ *
+ * @internal
  */
 final class BindablePropertyRegistry implements BindablePropertyRegistryInterface
 {

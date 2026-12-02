@@ -12,6 +12,8 @@ use Setono\SyliusCMSPlugin\Media\UnreadableFileException;
  * attributes that draw are kept, so no scripts, event handlers, javascript: links or embedded HTML, and references to
  * files elsewhere go too. Media items are public, so an SVG could otherwise run scripts on the shop's own origin.
  * See "What the library holds" in docs/spec/media.md
+ *
+ * @internal
  */
 final class SvgSanitizer
 {

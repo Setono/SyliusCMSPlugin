@@ -8,6 +8,8 @@ use Setono\SyliusCMSPlugin\Model\EntryInterface;
 
 /**
  * Keeps every slug an entry has had in each locale, so its URL redirects. See "Old slugs" in docs/spec/urls-and-seo.md
+ *
+ * @internal
  */
 interface OldSlugRecorderInterface
 {

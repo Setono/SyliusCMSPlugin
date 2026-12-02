@@ -12,6 +12,8 @@ use Sylius\Resource\Factory\FactoryInterface;
 
 /**
  * A locale whose translation lost its slug has no URL to redirect to, so its slug isn't kept
+ *
+ * @internal
  */
 final readonly class OldSlugRecorder implements OldSlugRecorderInterface
 {

@@ -14,6 +14,8 @@ use Setono\SyliusCMSPlugin\Media\UnreadableFileException;
  * or mirrored one is encoded again, with the image library LiipImagine uses. Files of other types are left as they are.
  * Doing it twice gives the same file, so a stored original uploaded again is found as a duplicate.
  * See "EXIF" in docs/spec/media.md
+ *
+ * @internal
  */
 final readonly class ImageNormalizer
 {

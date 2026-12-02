@@ -28,6 +28,8 @@ use Setono\SyliusCMSPlugin\Source\SourceInterface;
  * makes a category's URL its archive. It fits only a category as the host page's entry, and yields nothing elsewhere.
  * The category filter is an EXISTS on the reference table, so it pages in SQL. See "Entry sources" in
  * docs/spec/sources.md and "Listings" in docs/spec/collections.md
+ *
+ * @internal
  */
 #[AsSource(code: self::CODE, label: 'setono_sylius_cms.source.entries_in_this_category', of: EntryInterface::class, needs: [EntryContext::ENTRY])]
 final readonly class EntriesInThisCategorySource implements SourceInterface, EntryContextAwareInterface, ListedContentTypeAwareInterface

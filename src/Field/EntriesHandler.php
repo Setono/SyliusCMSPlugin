@@ -13,6 +13,8 @@ use Symfony\Component\Validator\Context\ExecutionContextInterface;
  * content type the field names in its schema's x-cms-options, contentType, so the builder's picker searches only its
  * entries, such as a blog post's categories. A hand-picked entry of another content type isn't shown. See "Shipped field
  * types" in docs/spec/extending.md
+ *
+ * @internal
  */
 final readonly class EntriesHandler implements FitCheckingFieldHandlerInterface
 {

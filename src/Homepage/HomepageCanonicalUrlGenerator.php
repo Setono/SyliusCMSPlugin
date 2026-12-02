@@ -14,6 +14,8 @@ use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
  * A channel's homepage lives at the channel's root, /{locale}/, Sylius's sylius_shop_homepage route, and its own URL
  * redirects there. So its canonical and hreflang links point there, and so do links to it and the builder's preview of it.
  * See "Rendering the homepage" and "Head tags" in docs/spec/urls-and-seo.md
+ *
+ * @internal
  */
 final readonly class HomepageCanonicalUrlGenerator implements CanonicalUrlGeneratorInterface
 {

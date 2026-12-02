@@ -8,6 +8,8 @@ namespace Setono\SyliusCMSPlugin\Media;
  * The part of an image a variant with another aspect ratio keeps, in pixels from the top left: as much of the image as
  * the aspect ratio allows, centred on the focal point, and moved inside the image when the focal point is near an edge.
  * See "Image processing" in docs/spec/media.md
+ *
+ * @internal
  */
 final readonly class CropRectangle
 {

@@ -18,6 +18,8 @@ use Sylius\Component\Core\Model\ProductInterface;
  * setono:cms:bestsellers:compute last stored, so a product without one is left out, and the list is empty until the
  * command first runs. The join, the taxon filter and the order are SQL, so a list never comes up short while enough
  * products the shopper may see are scored. See "Product sources" and "Bestsellers" in docs/spec/sources.md
+ *
+ * @internal
  */
 #[AsSource(code: self::CODE, label: 'setono_sylius_cms.source.bestsellers', of: ProductInterface::class, params: BestsellersParams::class)]
 final readonly class BestsellersSource implements SourceInterface

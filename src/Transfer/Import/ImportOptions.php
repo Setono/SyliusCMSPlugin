@@ -6,6 +6,8 @@ namespace Setono\SyliusCMSPlugin\Transfer\Import;
 
 /**
  * How to import: setono:cms:import's options, and the admin's. See "Commands" in docs/spec/transfer.md
+ *
+ * @internal
  */
 final readonly class ImportOptions
 {

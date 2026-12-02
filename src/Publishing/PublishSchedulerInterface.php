@@ -9,6 +9,8 @@ use Setono\SyliusCMSPlugin\Model\EntryInterface;
 /**
  * Schedules publishes of entries and cancels them. An entry has at most one scheduled publish, which locks its draft,
  * or a never-published entry's rows, while it waits. See "Scheduled publishes" in docs/spec/publishing.md
+ *
+ * @internal
  */
 interface PublishSchedulerInterface
 {

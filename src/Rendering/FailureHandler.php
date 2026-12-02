@@ -11,6 +11,8 @@ use Psr\Log\LoggerInterface;
  * with what an editor or a developer needs to find it: the entry's UUID, and the block's key and its block type, or the
  * snippet's slot and placement, and for a page scope's condition, its kind, or the slot's identifier. See "Failures" in
  * docs/spec/rendering.md
+ *
+ * @internal
  */
 final readonly class FailureHandler implements FailureHandlerInterface
 {

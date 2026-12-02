@@ -7,6 +7,8 @@ namespace Setono\SyliusCMSPlugin\Context;
 /**
  * Matches the context keys something needs, such as a block type, against those provided: by the entry, which provides
  * itself, by what a snippet declares, or by a slot. See "Context keys" in docs/spec/slots.md
+ *
+ * @internal
  */
 final class Needs
 {

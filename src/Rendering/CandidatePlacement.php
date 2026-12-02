@@ -8,6 +8,8 @@ use Setono\SyliusCMSPlugin\Model\SnippetInterface;
 
 /**
  * One of the placements a slot is asked to show, with whether it shows and, if not, why
+ *
+ * @internal
  */
 final readonly class CandidatePlacement
 {

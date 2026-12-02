@@ -22,6 +22,8 @@ use Symfony\Component\Uid\Uuid;
  * it exists. An image has no permanent URL, so a link to one doesn't resolve. Its reference is a media item reference,
  * so the usage index counts the link as a use. See "Link targets" in docs/spec/extending.md and "Permanent URLs" in
  * docs/spec/media.md
+ *
+ * @internal
  */
 #[AsLinkTarget(code: 'media', label: 'setono_sylius_cms.link_target.media')]
 final readonly class MediaLinkTarget implements ReferencingLinkTargetInterface

@@ -9,6 +9,8 @@ use Setono\SyliusCMSPlugin\Validation\Constraint\EndsAfterStart;
 
 /**
  * A window that ends before it starts, or where it starts, never shows, so publish refuses it
+ *
+ * @internal
  */
 #[EndsAfterStart(start: 'from', end: 'until')]
 final class DateWindowParams

@@ -6,6 +6,8 @@ namespace Setono\SyliusCMSPlugin\Registry;
 
 /**
  * What each spot in a block tree may hold. See "Blocks and nesting" in docs/spec/content-model.md
+ *
+ * @internal
  */
 interface NestingRulesInterface
 {

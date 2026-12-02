@@ -9,6 +9,8 @@ namespace Setono\SyliusCMSPlugin\Media;
  * against media.types, its MIME type, dimensions and checksum read from the file itself, an SVG sanitised and an image's
  * EXIF orientation applied and its metadata stripped. Nothing is trusted from its name. See "Uploading" in
  * docs/spec/media.md
+ *
+ * @internal
  */
 interface MediaFileCheckerInterface
 {

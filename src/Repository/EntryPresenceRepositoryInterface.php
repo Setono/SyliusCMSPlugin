@@ -8,6 +8,8 @@ use Setono\SyliusCMSPlugin\Model\EntryInterface;
 
 /**
  * Who has which entry open in the builder
+ *
+ * @internal
  */
 interface EntryPresenceRepositoryInterface
 {

@@ -9,6 +9,8 @@ use Sylius\Bundle\ResourceBundle\Doctrine\ORM\EntityRepository;
 
 /**
  * The import resource's repository
+ *
+ * @internal
  */
 class ImportRepository extends EntityRepository implements ImportRepositoryInterface
 {

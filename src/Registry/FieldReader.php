@@ -9,6 +9,8 @@ use Setono\SyliusCMSPlugin\Field\Field;
 
 /**
  * Reads the fields of a class: its typed properties that carry a field attribute
+ *
+ * @internal
  */
 final class FieldReader
 {

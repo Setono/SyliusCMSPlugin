@@ -12,6 +12,8 @@ use Setono\SyliusCMSPlugin\Registry\ContentTypeRegistryInterface;
  * entries in: each entry renders through its own content type's card for the block's display. The block offers the
  * displays the listed content type has cards for, those every picked entry's content type has when they're
  * hand-picked, or every display when it can't tell. See "The Entries block" and "Cards" in docs/spec/collections.md
+ *
+ * @internal
  */
 final readonly class CardDisplays
 {

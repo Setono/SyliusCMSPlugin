@@ -7,6 +7,8 @@ namespace Setono\SyliusCMSPlugin\Media;
 /**
  * Sizes of files: read as php.ini writes them, such as 20M, and written for editors, such as 20 MB. A kilobyte is 1024
  * bytes, as PHP counts them
+ *
+ * @internal
  */
 final class FileSize
 {

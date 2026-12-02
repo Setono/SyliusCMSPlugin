@@ -12,6 +12,8 @@ use Setono\SyliusCMSPlugin\Field\Reference;
  * that refers to a record, such as a product condition's products, is hydrated from the records the placements' scopes
  * refer to, which load in one pass for all of them. A condition that throws, such as a project's kind, goes to the
  * failure handler as a block that throws does: in production its placement doesn't show and the others still do
+ *
+ * @internal
  */
 final readonly class PageScopeMatcher implements PageScopeMatcherInterface
 {

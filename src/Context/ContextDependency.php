@@ -12,6 +12,8 @@ use Symfony\Component\Translation\TranslatableMessage;
  * the entry, a snippet's placement in a slot. Publish refuses while one doesn't fit, and a snippet's declared context
  * can't change in a way that would break one.
  * See "Snippets and their context" in docs/spec/slots.md
+ *
+ * @internal
  */
 final readonly class ContextDependency
 {

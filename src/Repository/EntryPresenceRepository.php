@@ -10,6 +10,8 @@ use Sylius\Bundle\ResourceBundle\Doctrine\ORM\EntityRepository;
 
 /**
  * The entry presence resource's repository
+ *
+ * @internal
  */
 class EntryPresenceRepository extends EntityRepository implements EntryPresenceRepositoryInterface
 {

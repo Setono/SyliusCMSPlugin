@@ -11,6 +11,8 @@ use Setono\SyliusCMSPlugin\Transfer\Format\Manifest;
  * An export as the import read it: its entries and editor presets upgraded, its media folders as they're written, its
  * media items with their files checked, and the reasons to refuse it that reading found, such as code the target lacks
  * or a file that fails its checks. Its media files wait in temporary copies until cleanUp()
+ *
+ * @internal
  */
 final readonly class ReadExport
 {

@@ -9,6 +9,8 @@ use Setono\SyliusCMSPlugin\Model\ShareLinkInterface;
 
 /**
  * The share links of entries. See "Share links" in docs/spec/publishing.md
+ *
+ * @internal
  */
 interface ShareLinkRepositoryInterface
 {

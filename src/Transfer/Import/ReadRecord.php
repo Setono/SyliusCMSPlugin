@@ -7,6 +7,8 @@ namespace Setono\SyliusCMSPlugin\Transfer\Import;
 /**
  * A record of the export as the import read it, which it decides what to do with: an entry, an editor preset or a media
  * item. Media folders aren't decided, as an import never changes a folder the target has (ImportPlanner)
+ *
+ * @internal
  */
 interface ReadRecord
 {

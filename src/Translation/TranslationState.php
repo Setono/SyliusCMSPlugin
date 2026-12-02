@@ -16,6 +16,9 @@ use Setono\SyliusCMSPlugin\Model\EntryInterface;
 use Setono\SyliusCMSPlugin\Publishing\AutosaveInterface;
 use Setono\SyliusCMSPlugin\Publishing\WorkingCopyProviderInterface;
 
+/**
+ * @internal
+ */
 final readonly class TranslationState implements TranslationStateInterface
 {
     public function __construct(

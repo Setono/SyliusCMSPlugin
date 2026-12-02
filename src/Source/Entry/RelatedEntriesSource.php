@@ -28,6 +28,8 @@ use Setono\SyliusCMSPlugin\Source\SourceInterface;
  * The entry's categories are read as it's shown, so a preview lists by the categories being edited, and the others'
  * from the reference table, which holds their published ones, so it pages in SQL. It fits only an entry of a collection
  * with categories as the host page's entry, and yields nothing elsewhere. See "Entry sources" in docs/spec/sources.md
+ *
+ * @internal
  */
 #[AsSource(code: self::CODE, label: 'setono_sylius_cms.source.related_entries', of: EntryInterface::class, needs: [EntryContext::ENTRY])]
 final readonly class RelatedEntriesSource implements SourceInterface, EntryContextAwareInterface, ListedContentTypeAwareInterface

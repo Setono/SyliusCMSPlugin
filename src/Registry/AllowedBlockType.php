@@ -6,6 +6,8 @@ namespace Setono\SyliusCMSPlugin\Registry;
 
 /**
  * A block type a spot in the tree may hold, with the fewest and the most blocks of it there
+ *
+ * @internal
  */
 final readonly class AllowedBlockType
 {

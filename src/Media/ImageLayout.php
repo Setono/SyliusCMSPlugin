@@ -7,6 +7,8 @@ namespace Setono\SyliusCMSPlugin\Media;
 /**
  * How cms_image() sizes an image. Fixed renders at its width and offers 1x and 2x. Constrained renders up to its width
  * and shrinks with its container. Full width spans the viewport. See "The image helper" in docs/spec/media.md
+ *
+ * @internal
  */
 enum ImageLayout: string
 {

@@ -13,6 +13,8 @@ use Setono\SyliusCMSPlugin\Publishing\InvalidEntrySettingsException;
  * through it, such as saving the on-save settings, and it holds the rules: a page only becomes the homepage of a
  * channel it's in, and a channel has one homepage. It creates the rows through the homepage resource's factory, so a
  * project that overrides that model gets rows of its own class. See "Homepage" in docs/spec/urls-and-seo.md
+ *
+ * @internal
  */
 interface HomepageModifierInterface
 {

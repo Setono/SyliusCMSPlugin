@@ -23,6 +23,8 @@ use Setono\SyliusCMSPlugin\Tree\ReferenceFinder;
  * dependencies, in an entry's own fields and its tree, and in an editor preset's blocks and starting point. A snippet
  * that comes along brings what it uses too, and a video brings its poster. References that don't resolve are left
  * out: an import reports them. See "What a transfer moves" in docs/spec/transfer.md
+ *
+ * @internal
  */
 final readonly class ExportPlanner implements ExportPlannerInterface
 {

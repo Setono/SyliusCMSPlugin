@@ -12,6 +12,8 @@ use Setono\SyliusCMSPlugin\Rendering\RenderContext;
 
 /**
  * Keeps the enabled taxons. Its own parameters start with "cms_visible_", so callers can add theirs
+ *
+ * @internal
  */
 final readonly class VisibleTaxonsQuery implements VisibleTaxonsQueryInterface
 {
