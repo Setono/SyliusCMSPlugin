@@ -9,6 +9,7 @@ use Setono\SyliusCMSPlugin\Query\VisibleEntriesQueryInterface;
 use Setono\SyliusCMSPlugin\Registry\ContentTypeRegistryInterface;
 use Setono\SyliusCMSPlugin\Registry\UnknownContentTypeException;
 use Setono\SyliusCMSPlugin\Repository\EntryRepositoryInterface;
+use Symfony\Contracts\Service\ResetInterface;
 
 /**
  * Loads the entries references name, by UUID: those the shopper may see in the channel and locale, through the visible
@@ -16,18 +17,53 @@ use Setono\SyliusCMSPlugin\Repository\EntryRepositoryInterface;
  * isn't rendered. The visible query is per content type, so it finds the entries first, then keeps the visible ones
  * with one query per content type among them. See "References to unavailable entries" in docs/spec/localization.md
  *
+ * What it loaded for a render context it keeps until the request ends, so an entry link's URL, which
+ * EntryUrlGeneratorInterface gives only while the shopper may see the entry, costs no query of its own for an entry the
+ * page's references loaded
+ *
  * @internal
  */
-final readonly class EntryReferenceLoader implements ReferenceTypeLoaderInterface
+final class EntryReferenceLoader implements ReferenceTypeLoaderInterface, ResetInterface
 {
+    /** @var \WeakMap<RenderContext, array<string, EntryInterface|null>> by render context: UUID => the entry, or null when the shopper may not see one */
+    private \WeakMap $loaded;
+
     public function __construct(
-        private EntryRepositoryInterface $entries,
-        private ContentTypeRegistryInterface $contentTypes,
-        private VisibleEntriesQueryInterface $visibleEntries,
+        private readonly EntryRepositoryInterface $entries,
+        private readonly ContentTypeRegistryInterface $contentTypes,
+        private readonly VisibleEntriesQueryInterface $visibleEntries,
     ) {
+        $this->loaded = new \WeakMap();
     }
 
     public function load(array $ids, RenderContext $context): array
+    {
+        $loaded = $this->loaded[$context] ?? [];
+        $missing = array_values(array_diff($ids, array_keys($loaded)));
+        if ([] !== $missing) {
+            $loaded = array_replace($loaded, array_fill_keys($missing, null), $this->visible($missing, $context));
+            $this->loaded[$context] = $loaded;
+        }
+
+        return array_filter(array_intersect_key($loaded, array_flip($ids)));
+    }
+
+    public function existing(array $ids): array
+    {
+        return $this->entries->findExistingUuids($ids);
+    }
+
+    public function reset(): void
+    {
+        $this->loaded = new \WeakMap();
+    }
+
+    /**
+     * @param list<string> $ids
+     *
+     * @return array<string, EntryInterface>
+     */
+    private function visible(array $ids, RenderContext $context): array
     {
         /** @var array<string, array<string, EntryInterface>> $byContentType content type code => UUID => entry */
         $byContentType = [];
@@ -43,8 +79,8 @@ final readonly class EntryReferenceLoader implements ReferenceTypeLoaderInterfac
         foreach ($byContentType as $contentType => $entries) {
             /** @var list<string> $visible */
             $visible = $this->visibleEntries->createQueryBuilder($contentType, $context)
-                ->select('entry.uuid')
-                ->andWhere('entry.uuid IN (:cms_uuids)')
+                ->select(VisibleEntriesQueryInterface::ROOT_ALIAS . '.uuid')
+                ->andWhere(VisibleEntriesQueryInterface::ROOT_ALIAS . '.uuid IN (:cms_uuids)')
                 ->setParameter('cms_uuids', array_keys($entries))
                 ->getQuery()
                 ->getSingleColumnResult()
@@ -56,10 +92,5 @@ final readonly class EntryReferenceLoader implements ReferenceTypeLoaderInterfac
         }
 
         return $loaded;
-    }
-
-    public function existing(array $ids): array
-    {
-        return $this->entries->findExistingUuids($ids);
     }
 }

@@ -21,7 +21,7 @@
         -->
         <service id="Setono\SyliusCMSPlugin\Link\Target\EntryLinkTarget" class="Setono\SyliusCMSPlugin\Link\Target\EntryLinkTarget">
             <argument type="service" id="Setono\SyliusCMSPlugin\Rendering\EntryReferenceLoader"/>
-            <argument type="service" id="Setono\SyliusCMSPlugin\Seo\CanonicalUrlGeneratorInterface"/>
+            <argument type="service" id="Setono\SyliusCMSPlugin\Routing\EntryUrlGeneratorInterface"/>
             <argument type="service" id="Setono\SyliusCMSPlugin\Builder\Search\EntrySearch"/>
 
             <tag name="setono_sylius_cms.link_target" priority="40"/>

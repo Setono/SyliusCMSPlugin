@@ -263,6 +263,39 @@ final class ButtonTest extends WebTestCase
     }
 
     /**
+     * An entry link's URL comes from EntryUrlGeneratorInterface, which checks that the shopper may see the entry. The
+     * entries the page's links name were loaded for the shopper before it rendered, so that check costs no query of its
+     * own, and a page with more links to entries runs no more queries
+     *
+     * @test
+     */
+    public function it_loads_the_entries_of_every_link_on_the_page_with_the_same_queries_however_many_links_there_are(): void
+    {
+        $client = self::createClient();
+        $about = self::createPage('About us', 'about-us', published: true);
+        $contact = self::createPage('Contact', 'contact', published: true);
+        self::createPageWithBlocks('One link', 'one-link', [
+            self::button(self::BUTTON, ['target' => 'entry', 'ref' => $about->getUuid(), 'label' => []]),
+        ], published: true);
+        self::createPageWithBlocks('Two links', 'two-links', [
+            self::button(self::BUTTON, ['target' => 'entry', 'ref' => $about->getUuid(), 'label' => []]),
+            self::button(self::OTHER_BUTTON, ['target' => 'entry', 'ref' => $contact->getUuid(), 'label' => []]),
+        ], published: true);
+        // The queries of a request are profiled from a kernel that's booted afresh, which comes after the first request
+        $client->request('GET', '/');
+
+        $client->enableProfiler();
+        $client->request('GET', '/en_US/one-link');
+        $oneLink = count(self::queriesOf($client, 'setono_sylius_cms__entry '));
+
+        $client->enableProfiler();
+        $crawler = $client->request('GET', '/en_US/two-links');
+
+        self::assertSame(['/en_US/about-us', '/en_US/contact'], $crawler->filter('.cms-tree .cms-button')->each(static fn (Crawler $button): string => (string) $button->attr('href')));
+        self::assertCount($oneLink, self::queriesOf($client, 'setono_sylius_cms__entry '));
+    }
+
+    /**
      * @param array<string, mixed> $link
      */
     private static function button(string $key, array $link, ?string $style = null): StoredBlock

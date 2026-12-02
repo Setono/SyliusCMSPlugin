@@ -141,6 +141,7 @@
             <argument type="service" id="Setono\SyliusCMSPlugin\Query\VisibleEntriesQueryInterface"/>
 
             <tag name="setono_sylius_cms.reference_type_loader" type="entry"/>
+            <tag name="kernel.reset" method="reset"/>
         </service>
 
         <service id="Setono\SyliusCMSPlugin\Rendering\ProductReferenceLoader" class="Setono\SyliusCMSPlugin\Rendering\ProductReferenceLoader">
