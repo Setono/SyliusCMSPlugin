@@ -48,7 +48,7 @@ export interface FieldControlBuilder {
      * types asked for that the field accepts (all it accepts when left out), whose context the entry provides or the
      * snippet declares, and without parameters, which a field control has no way to fill in.
      */
-    bindableProperties(types?: readonly string[]): FieldControlBindableProperty[];
+    bindableProperties(types?: readonly BindingType[]): FieldControlBindableProperty[];
 }
 
 /** The properties the builder sets on a field control. */
