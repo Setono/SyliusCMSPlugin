@@ -21,8 +21,6 @@ final readonly class Preset
     public const FORMAT = 1;
 
     /**
-     * @internal
-     *
      * @param list<StoredBlock> $blocks the top-level blocks, in order, each with its children, in the stored block format
      * @param StartingPoint|null $startingPoint null for a block preset
      * @param string|null $code a code preset's code, its file name without .json, which isn't in the file
@@ -31,22 +29,14 @@ final readonly class Preset
      * @param \DateTimeImmutable|null $changedAt when an editor preset last changed
      */
     public function __construct(
-        /** @internal */
         public string|TranslationKey $name,
         public array $blocks,
-        /** @internal */
         public string|TranslationKey|null $category = null,
-        /** @internal */
         public string|TranslationKey|null $description = null,
-        /** @internal */
         public ?StartingPoint $startingPoint = null,
-        /** @internal */
         public ?string $code = null,
-        /** @internal */
         public ?string $thumbnail = null,
-        /** @internal */
         public ?string $uuid = null,
-        /** @internal */
         public ?\DateTimeImmutable $changedAt = null,
     ) {
     }

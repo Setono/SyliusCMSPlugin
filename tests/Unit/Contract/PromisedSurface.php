@@ -215,6 +215,8 @@ final class PromisedSurface
         'Problem\Severity',
         'Problem\Fix',
         'Preset\Preset',
+        'Preset\StartingPoint',
+        'Preset\TranslationKey',
 
         // Images
         'Media\ImageProviderInterface',
@@ -331,9 +333,9 @@ final class PromisedSurface
     public const MEMBERS = [
         // Resources: the entry repository's one promised member
         'Repository\EntryRepositoryInterface' => ['findReferencing()'],
-        'Tree\StoredTree' => ['$layout', '$blocks', 'allBlocks()'],
-        'Tree\StoredBlock' => ['$key', '$type', '$version', '$style', '$fields', '$translated', '$conditions', '$children'],
-        'Tree\StoredLayout' => ['$code', '$version', '$fields', '$translated'],
+        'Tree\StoredTree' => ['__construct()', '$layout', '$blocks', 'allBlocks()'],
+        'Tree\StoredBlock' => ['__construct()', '$key', '$type', '$version', '$style', '$fields', '$translated', '$conditions', '$children'],
+        'Tree\StoredLayout' => ['__construct()', '$code', '$version', '$fields', '$translated'],
         'Media\MediaKind' => ['case Image', 'case Video', 'case Document'],
         'Targeting\Audience' => ['__construct()', '$mode', '$groups', 'allows()'],
         'Targeting\DateWindow' => ['__construct()', '$from', '$until', 'contains()'],
@@ -362,7 +364,11 @@ final class PromisedSurface
 
         // Problem kinds
         'Problem\Severity' => ['case Error', 'case Warning'],
-        'Preset\Preset' => ['$blocks', 'id()', 'isFromCode()'],
+        'Preset\Preset' => [
+            '__construct()', '$name', '$blocks', '$category', '$description', '$startingPoint', '$code', '$thumbnail', '$uuid',
+            '$changedAt', 'id()', 'isFromCode()',
+        ],
+        'Preset\TranslationKey' => ['__construct()', '$key', '$domain', 'trans()'],
 
         // Bestsellers
         'Bestsellers\CompletedOrdersCalculator' => ['calculate()', 'createQueryBuilder()'],

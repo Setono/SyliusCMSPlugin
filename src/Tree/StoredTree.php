@@ -10,8 +10,6 @@ namespace Setono\SyliusCMSPlugin\Tree;
 final class StoredTree
 {
     /**
-     * @internal
-     *
      * @param list<StoredBlock> $blocks the top-level blocks, in order
      */
     public function __construct(

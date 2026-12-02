@@ -12,8 +12,6 @@ final class StoredBlock
     use StoredValuesTrait;
 
     /**
-     * @internal
-     *
      * @param array<string, mixed> $fields field name => value; a translatable field's value is a map of locale code => value
      * @param array<string, mixed> $translated field name => locale code => translation state
      * @param list<array<string, mixed>> $conditions

@@ -8,9 +8,7 @@ use Setono\SyliusCMSPlugin\Tree\StoredLayout;
 
 /**
  * What a preset remembers as a starting point for new entries of one content type: a layout, with its field values.
- * See "Starting points" in docs/spec/layouts-and-presets.md
- *
- * @internal
+ * See "Starting points" in docs/spec/layouts-and-presets.md and "Problem kinds" in docs/spec/extending.md
  */
 final readonly class StartingPoint
 {
