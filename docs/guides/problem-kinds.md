@@ -151,8 +151,10 @@ final class DisabledHandPickedProduct implements ReferenceProblemKindInterface
   again, so a product import that changes prices runs no query. Leave a class out to count on every write of it.
 - **`findEntriesReferencing()`** gives the entries whose problems the flush may have changed. `$formerValues` holds what
   the fields held before, such as a product's former code, which content may still name.
-  `EntryRepositoryInterface::findReferencing()` finds the entries whose block tree, draft or own fields hold one of the
-  codes or UUIDs. More entries than changed is fine: they're only counted again.
+  `EntryRepositoryInterface::findReferencing()` finds the entries whose block tree or draft holds one of the codes or
+  UUIDs, whose indexed `Entries` field does in their published content, or whose own `Entry` or `Snippet` field does.
+  It doesn't search the columns of a content type's other own fields, such as a `Product` field, which a kind about
+  them searches itself. More entries than changed is fine: they're only counted again.
 
 ## Problems that come with time
 
