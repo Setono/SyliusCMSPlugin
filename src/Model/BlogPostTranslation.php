@@ -11,6 +11,7 @@ use Setono\SyliusCMSPlugin\Field\Textarea;
  */
 class BlogPostTranslation extends EntryTranslation implements BlogPostTranslationInterface
 {
+    /** @internal */
     #[Textarea(label: 'setono_sylius_cms.field.blog_post.excerpt')]
     protected ?string $excerpt = null;
 

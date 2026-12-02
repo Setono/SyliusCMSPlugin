@@ -9,35 +9,55 @@ use Symfony\Component\Uid\Uuid;
 
 class Import implements ImportInterface
 {
+    /** @internal */
     protected ?int $id = null;
 
+    /** @internal */
     protected string $uuid;
 
+    /** @internal */
     protected string $filename = '';
 
+    /** @internal */
     protected ?string $path = null;
 
     /**
      * Set as soon as it's uploaded. The column holds UTC
+     *
+     * @internal
      */
     protected \DateTimeImmutable $createdAt;
 
+    /** @internal */
     protected ImportState $state = ImportState::Checking;
 
+    /** @internal */
     protected ?\DateTimeImmutable $startedAt = null;
 
-    /** @var array<string, mixed>|null */
+    /**
+     * @internal
+     *
+     * @var array<string, mixed>|null
+     */
     protected ?array $dryRun = null;
 
+    /** @internal */
     protected bool $overwrite = false;
 
+    /** @internal */
     protected bool $publish = false;
 
-    /** @var array<string, mixed>|null */
+    /**
+     * @internal
+     *
+     * @var array<string, mixed>|null
+     */
     protected ?array $result = null;
 
+    /** @internal */
     protected ?\DateTimeImmutable $finishedAt = null;
 
+    /** @internal */
     protected ?string $failure = null;
 
     public function __construct()

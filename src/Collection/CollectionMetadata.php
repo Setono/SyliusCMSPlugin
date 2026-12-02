@@ -13,17 +13,28 @@ use Setono\SyliusCMSPlugin\Registry\ContentTypeMetadata;
  */
 final readonly class CollectionMetadata
 {
+    /**
+     * @internal
+     */
     public function __construct(
+        /** @internal */
         public ContentTypeMetadata $entries,
+        /** @internal */
         public ?ContentTypeMetadata $categories = null,
     ) {
     }
 
+    /**
+     * @internal
+     */
     public function code(): string
     {
         return $this->entries->code;
     }
 
+    /**
+     * @internal
+     */
     public function hasCategories(): bool
     {
         return null !== $this->categories;

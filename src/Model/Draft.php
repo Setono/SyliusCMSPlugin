@@ -6,15 +6,20 @@ namespace Setono\SyliusCMSPlugin\Model;
 
 class Draft implements DraftInterface
 {
+    /** @internal */
     protected ?int $id = null;
 
     /**
      * Set as soon as the draft is created
+     *
+     * @internal
      */
     protected EntryInterface $entry;
 
     /**
      * Canonical JSON, kept as text, not as a database JSON type, because MySQL's JSON type reorders keys
+     *
+     * @internal
      */
     protected string $content = '';
 

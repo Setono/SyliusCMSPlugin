@@ -22,6 +22,8 @@ class Snippet extends Entry implements SnippetInterface
     /**
      * The host-page context it needs, as context keys. The column is nullable, as every content type's own column is
      *
+     * @internal
+     *
      * @var list<string>|null
      */
     protected ?array $context = [];

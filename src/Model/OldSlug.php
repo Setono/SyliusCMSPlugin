@@ -6,15 +6,20 @@ namespace Setono\SyliusCMSPlugin\Model;
 
 class OldSlug implements OldSlugInterface
 {
+    /** @internal */
     protected ?int $id = null;
 
     /**
      * Set as soon as the old slug is created
+     *
+     * @internal
      */
     protected EntryInterface $entry;
 
+    /** @internal */
     protected string $localeCode = '';
 
+    /** @internal */
     protected string $slug = '';
 
     public function getId(): ?int

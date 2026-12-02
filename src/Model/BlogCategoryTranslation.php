@@ -11,6 +11,7 @@ use Setono\SyliusCMSPlugin\Field\Textarea;
  */
 class BlogCategoryTranslation extends EntryTranslation implements BlogCategoryTranslationInterface
 {
+    /** @internal */
     #[Textarea(label: 'setono_sylius_cms.field.blog_category.description')]
     protected ?string $description = null;
 

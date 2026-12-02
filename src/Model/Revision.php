@@ -6,25 +6,34 @@ namespace Setono\SyliusCMSPlugin\Model;
 
 class Revision implements RevisionInterface
 {
+    /** @internal */
     protected ?int $id = null;
 
     /**
      * Set as soon as the revision is created
+     *
+     * @internal
      */
     protected EntryInterface $entry;
 
     /**
      * Canonical JSON, kept as text, not as a database JSON type, because MySQL's JSON type reorders keys
+     *
+     * @internal
      */
     protected string $content = '';
 
     /**
      * Set as soon as the revision is created. The column holds UTC
+     *
+     * @internal
      */
     protected \DateTimeImmutable $publishedAt;
 
+    /** @internal */
     protected ?string $publishedBy = null;
 
+    /** @internal */
     protected bool $scheduled = false;
 
     public function getId(): ?int

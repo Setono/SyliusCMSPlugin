@@ -50,6 +50,9 @@ final class ChannelChoicesProvider implements RecordChoicesProviderInterface, Re
         return $this->choices = $choices;
     }
 
+    /**
+     * @internal
+     */
     public function reset(): void
     {
         $this->choices = null;

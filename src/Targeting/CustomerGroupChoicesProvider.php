@@ -52,6 +52,9 @@ final class CustomerGroupChoicesProvider implements RecordChoicesProviderInterfa
         ] + $this->groups;
     }
 
+    /**
+     * @internal
+     */
     public function reset(): void
     {
         $this->groups = null;

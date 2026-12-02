@@ -6,10 +6,13 @@ namespace Setono\SyliusCMSPlugin\Model;
 
 class Homepage implements HomepageInterface
 {
+    /** @internal */
     protected ?int $id = null;
 
     public function __construct(
+        /** @internal */
         protected PageInterface $page,
+        /** @internal */
         protected string $channelCode,
     ) {
     }

@@ -8,37 +8,52 @@ use Setono\SyliusCMSPlugin\Preview\SampleObject;
 
 class ShareLink implements ShareLinkInterface
 {
+    /** @internal */
     protected ?int $id = null;
 
     /**
      * Set as soon as the share link is created
+     *
+     * @internal
      */
     protected EntryInterface $entry;
 
+    /** @internal */
     protected string $token = '';
 
+    /** @internal */
     protected string $channelCode = '';
 
+    /** @internal */
     protected string $localeCode = '';
 
+    /** @internal */
     protected string $shownTo = '';
 
     /**
      * The column holds UTC
+     *
+     * @internal
      */
     protected ?\DateTimeImmutable $date = null;
 
     /**
      * Set as soon as the share link is created. The column holds UTC
+     *
+     * @internal
      */
     protected \DateTimeImmutable $createdAt;
 
+    /** @internal */
     protected ?string $createdBy = null;
 
+    /** @internal */
     protected ?PlacementInterface $placement = null;
 
+    /** @internal */
     protected ?string $sampleKey = null;
 
+    /** @internal */
     protected ?string $sampleRef = null;
 
     public function getId(): ?int

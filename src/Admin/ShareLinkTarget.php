@@ -10,11 +10,16 @@ namespace Setono\SyliusCMSPlugin\Admin;
 final readonly class ShareLinkTarget
 {
     /**
+     * @internal
+     *
      * @param string $channelName the channel's name, or its code when it has none
      */
     public function __construct(
+        /** @internal */
         public string $channelCode,
+        /** @internal */
         public string $channelName,
+        /** @internal */
         public string $localeCode,
     ) {
     }

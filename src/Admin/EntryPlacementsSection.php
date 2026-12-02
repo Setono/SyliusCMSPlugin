@@ -13,6 +13,8 @@ use Setono\SyliusCMSPlugin\Registry\SlotMetadata;
 final readonly class EntryPlacementsSection
 {
     /**
+     * @internal
+     *
      * @param list<EntryPlacement> $placements in the order the slots are declared, those in slots the code no longer
      *                                         declares last, and in each slot's order
      * @param list<SlotMetadata> $offeredSlots the slots that provide at least the context the snippet needs
@@ -20,8 +22,11 @@ final readonly class EntryPlacementsSection
      *                                    its Order… dialog, in the order the slots are declared
      */
     public function __construct(
+        /** @internal */
         public array $placements,
+        /** @internal */
         public array $offeredSlots,
+        /** @internal */
         public array $slotOrders = [],
     ) {
     }

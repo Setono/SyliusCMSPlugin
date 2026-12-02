@@ -12,15 +12,29 @@ namespace Setono\SyliusCMSPlugin\Transfer\Import;
  */
 final readonly class UnresolvedReference
 {
+    /**
+     * @internal
+     */
     public const CHANNEL = 'channel';
 
+    /**
+     * @internal
+     */
     public const CUSTOMER_GROUP = 'customer_group';
 
+    /**
+     * @internal
+     */
     public const LOCALE = 'locale';
 
+    /**
+     * @internal
+     */
     public const PRODUCT_ATTRIBUTE = 'product_attribute';
 
     /**
+     * @internal
+     *
      * @param string $uuid the record that holds it
      * @param string $label what names that record
      * @param string $type a reference type (Field\ReferenceType), or channel, customer_group, locale or

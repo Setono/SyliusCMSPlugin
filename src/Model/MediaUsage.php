@@ -6,22 +6,30 @@ namespace Setono\SyliusCMSPlugin\Model;
 
 class MediaUsage implements MediaUsageInterface
 {
+    /** @internal */
     protected ?int $id = null;
 
     /**
      * The entry that uses the media item, or null for a row of an editor preset
+     *
+     * @internal
      */
     protected ?EntryInterface $entry = null;
 
     /**
      * The editor preset that uses the media item, or null for a row of an entry
+     *
+     * @internal
      */
     protected ?EditorPresetInterface $preset = null;
 
+    /** @internal */
     protected string $mediaItemUuid = '';
 
+    /** @internal */
     protected bool $inDraft = false;
 
+    /** @internal */
     protected bool $inPublished = false;
 
     public function getId(): ?int

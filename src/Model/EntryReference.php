@@ -6,15 +6,20 @@ namespace Setono\SyliusCMSPlugin\Model;
 
 class EntryReference implements EntryReferenceInterface
 {
+    /** @internal */
     protected ?int $id = null;
 
     /**
      * Set as soon as the row is created
+     *
+     * @internal
      */
     protected EntryInterface $entry;
 
+    /** @internal */
     protected string $field = '';
 
+    /** @internal */
     protected string $uuid = '';
 
     public function getId(): ?int

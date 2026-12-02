@@ -12,24 +12,33 @@ use Sylius\Resource\Model\AbstractTranslation;
  */
 class EntryTranslation extends AbstractTranslation implements EntryTranslationInterface
 {
+    /** @internal */
     protected ?int $id = null;
 
+    /** @internal */
     protected ?string $title = null;
 
+    /** @internal */
     protected ?string $slug = null;
 
+    /** @internal */
     protected ?string $metaTitle = null;
 
+    /** @internal */
     protected ?string $metaDescription = null;
 
     /**
      * Off when the translation is held back. A translation made before the entry's first publish starts shown, and one
      * added after it is held back where it's added. It's drafted, so a translation goes live together with its finished text
+     *
+     * @internal
      */
     protected bool $shown = true;
 
     /**
      * The translation state of its translatable fields: where each value was translated from
+     *
+     * @internal
      *
      * @var array<string, array{from: string, fingerprint: string}>
      */

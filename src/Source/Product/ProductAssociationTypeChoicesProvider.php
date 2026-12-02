@@ -48,6 +48,9 @@ final class ProductAssociationTypeChoicesProvider implements ChoicesProviderInte
         return $choices;
     }
 
+    /**
+     * @internal
+     */
     public function reset(): void
     {
         $this->types = null;

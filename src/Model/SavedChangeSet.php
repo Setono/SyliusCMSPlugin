@@ -6,15 +6,20 @@ namespace Setono\SyliusCMSPlugin\Model;
 
 class SavedChangeSet implements SavedChangeSetInterface
 {
+    /** @internal */
     protected ?int $id = null;
 
     /**
      * @param string $changes the change set as canonical JSON
      */
     public function __construct(
+        /** @internal */
         protected EntryInterface $entry,
+        /** @internal */
         protected int $lockToken,
+        /** @internal */
         protected string $changes,
+        /** @internal */
         protected \DateTimeImmutable $savedAt,
     ) {
     }

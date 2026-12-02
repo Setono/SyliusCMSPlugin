@@ -7,8 +7,6 @@ namespace Setono\SyliusCMSPlugin\Validation;
 /**
  * One thing publish refuses, pointing at where it is: a block's field, a block itself, one of a block's visibility
  * conditions or its parameters, one of the layout's fields, an entry field, or the entry
- *
- * @internal
  */
 final readonly class ValidationError implements \JsonSerializable
 {
@@ -16,6 +14,8 @@ final readonly class ValidationError implements \JsonSerializable
     public string $message;
 
     /**
+     * @internal
+     *
      * @param string|null $block the key of the block it's in, or null when it's in the entry or the layout
      * @param string|null $field the field it's in, or null when it's about the block, the condition or the entry as a
      *                           whole. In a condition, the field is one of its parameters
@@ -40,6 +40,8 @@ final readonly class ValidationError implements \JsonSerializable
     /**
      * The same error, in the visibility condition at the index of the block with the key, its field one of the
      * condition's parameters
+     *
+     * @internal
      */
     public function inCondition(string $block, int $index): self
     {
@@ -48,6 +50,8 @@ final readonly class ValidationError implements \JsonSerializable
 
     /**
      * The same error, in one of the fields of the tree's layout
+     *
+     * @internal
      */
     public function inLayout(): self
     {
@@ -57,6 +61,8 @@ final readonly class ValidationError implements \JsonSerializable
     /**
      * Where it is and its message. "condition" is there only for an error in a visibility condition, and "layout" only
      * for one in the layout's fields
+     *
+     * @internal
      *
      * @return array{block: string|null, field: string|null, locale: string|null, message: string, condition?: int, layout?: true}
      */

@@ -45,6 +45,9 @@ final class LocaleChoicesProvider implements RecordChoicesProviderInterface, Res
         return $choices;
     }
 
+    /**
+     * @internal
+     */
     public function reset(): void
     {
         $this->locales = null;

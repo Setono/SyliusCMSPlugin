@@ -20,7 +20,9 @@ final readonly class DeleteReplacedFile
      * @param string $path the old file's path in the plugin's storage
      */
     public function __construct(
+        /** @internal */
         public string $mediaItemUuid,
+        /** @internal */
         public string $path,
     ) {
     }

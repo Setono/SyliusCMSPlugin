@@ -8,12 +8,16 @@ use Symfony\Component\Uid\Uuid;
 
 class MediaFolder implements MediaFolderInterface
 {
+    /** @internal */
     protected ?int $id = null;
 
+    /** @internal */
     protected string $uuid;
 
+    /** @internal */
     protected string $name = '';
 
+    /** @internal */
     protected ?MediaFolderInterface $parent = null;
 
     public function __construct()

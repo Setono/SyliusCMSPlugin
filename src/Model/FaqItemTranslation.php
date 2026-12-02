@@ -14,6 +14,8 @@ class FaqItemTranslation extends EntryTranslation implements FaqItemTranslationI
     /**
      * A ProseMirror document, as rich text is stored
      *
+     * @internal
+     *
      * @var array<array-key, mixed>|null
      */
     #[RichText(label: 'setono_sylius_cms.field.faq_item.answer')]

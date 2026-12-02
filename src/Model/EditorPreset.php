@@ -8,14 +8,19 @@ use Symfony\Component\Uid\Uuid;
 
 class EditorPreset implements EditorPresetInterface
 {
+    /** @internal */
     protected ?int $id = null;
 
+    /** @internal */
     protected string $uuid;
 
+    /** @internal */
     protected string $content = '';
 
+    /** @internal */
     protected \DateTimeImmutable $createdAt;
 
+    /** @internal */
     protected \DateTimeImmutable $changedAt;
 
     public function __construct()

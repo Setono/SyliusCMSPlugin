@@ -47,6 +47,9 @@ final class ProductAttributeChoicesProvider implements ChoicesProviderInterface,
         return $choices;
     }
 
+    /**
+     * @internal
+     */
     public function reset(): void
     {
         $this->attributes = null;

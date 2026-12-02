@@ -17,19 +17,26 @@ use Setono\SyliusCMSPlugin\Problem\Severity;
 final readonly class ProblemGroup
 {
     /**
+     * @internal
+     *
      * @param string $kind the code of the kind
      * @param Severity $severity an error when one of its problems is, and otherwise a warning
      * @param non-empty-list<T> $problems in the order they were found
      */
     public function __construct(
+        /** @internal */
         public string $kind,
+        /** @internal */
         public Severity $severity,
+        /** @internal */
         public array $problems,
     ) {
     }
 
     /**
      * Groups the problems by kind, in the order the kinds were first found, with the groups of errors first
+     *
+     * @internal
      *
      * @template P of Problem|PresetProblem
      *

@@ -6,12 +6,16 @@ namespace Setono\SyliusCMSPlugin\Model;
 
 class BestsellerScore implements BestsellerScoreInterface
 {
+    /** @internal */
     protected ?int $id = null;
 
+    /** @internal */
     protected string $channelCode = '';
 
+    /** @internal */
     protected string $productCode = '';
 
+    /** @internal */
     protected float $score = 0.0;
 
     public function getId(): ?int

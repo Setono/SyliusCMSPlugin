@@ -16,42 +16,66 @@ class MediaItem implements MediaItemInterface
         __construct as private initializeTranslationsCollection;
     }
 
+    /** @internal */
     protected ?int $id = null;
 
+    /** @internal */
     protected string $uuid;
 
+    /** @internal */
     protected MediaKind $kind = MediaKind::Image;
 
+    /** @internal */
     protected ?MediaFolderInterface $folder = null;
 
+    /** @internal */
     protected string $name = '';
 
+    /** @internal */
     protected string $originalFilename = '';
 
+    /** @internal */
     protected string $path = '';
 
+    /** @internal */
     protected string $mimeType = '';
 
+    /** @internal */
     protected int $size = 0;
 
+    /** @internal */
     protected ?int $width = null;
 
+    /** @internal */
     protected ?int $height = null;
 
+    /** @internal */
     protected ?string $credit = null;
 
+    /** @internal */
     protected float $focalPointX = 0.5;
 
+    /** @internal */
     protected float $focalPointY = 0.5;
 
+    /** @internal */
     protected ?MediaItemInterface $poster = null;
 
+    /** @internal */
     protected string $checksum = '';
 
-    /** In UTC */
+    /**
+     * In UTC
+     *
+     * @internal
+     */
     protected \DateTimeImmutable $createdAt;
 
-    /** In UTC */
+    /**
+     * In UTC
+     *
+     * @internal
+     */
     protected \DateTimeImmutable $changedAt;
 
     public function __construct()

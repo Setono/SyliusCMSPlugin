@@ -19,7 +19,9 @@ final readonly class ScheduledPublishDue
      * @internal
      */
     public function __construct(
+        /** @internal */
         public string $entryUuid,
+        /** @internal */
         public string $token,
     ) {
     }

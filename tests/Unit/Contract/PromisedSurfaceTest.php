@@ -117,7 +117,7 @@ final class PromisedSurfaceTest extends AbstractExtensionTestCase
             }
 
             foreach ($class->getProperties() as $property) {
-                if ($property->isPrivate() || $property->getDeclaringClass()->getName() !== $class->getName()) {
+                if ($property->isPrivate() || $property->getDeclaringClass()->getName() !== $class->getName() || self::comesFromATrait($class, $property->getName())) {
                     continue;
                 }
 
@@ -314,7 +314,8 @@ final class PromisedSurfaceTest extends AbstractExtensionTestCase
     }
 
     /**
-     * The public and protected members the type itself declares, by name, each with whether it's marked @internal
+     * The public and protected members the type itself declares, or takes from a trait, by name, each with whether it's
+     * marked @internal
      *
      * @param \ReflectionClass<object> $class
      *
@@ -324,12 +325,14 @@ final class PromisedSurfaceTest extends AbstractExtensionTestCase
     {
         $members = [];
         foreach ($class->getMethods() as $method) {
-            if (!$method->isPrivate() && $method->getDeclaringClass()->getName() === $class->getName()) {
+            // An enum's cases(), from() and tryFrom() are PHP's own
+            if (!$method->isPrivate() && !$method->isInternal() && $method->getDeclaringClass()->getName() === $class->getName()) {
                 $members[$method->getName() . '()'] = self::isInternal($method);
             }
         }
 
-        foreach ($class->getProperties() as $property) {
+        // An enum's $name and $value are PHP's own
+        foreach ($class->isEnum() ? [] : $class->getProperties() as $property) {
             if (!$property->isPrivate() && $property->getDeclaringClass()->getName() === $class->getName()) {
                 $members['$' . $property->getName()] = self::isInternal($property);
             }
@@ -342,6 +345,22 @@ final class PromisedSurfaceTest extends AbstractExtensionTestCase
         }
 
         return $members;
+    }
+
+    /**
+     * Whether a trait the class uses declares the property, such as Sylius's TranslatableTrait's $translations
+     *
+     * @param \ReflectionClass<object> $class
+     */
+    private static function comesFromATrait(\ReflectionClass $class, string $property): bool
+    {
+        foreach ($class->getTraits() as $trait) {
+            if ($trait->hasProperty($property)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /**

@@ -18,7 +18,9 @@ final readonly class RunImport
     /**
      * @internal
      */
-    public function __construct(public string $importUuid)
-    {
+    public function __construct(
+        /** @internal */
+        public string $importUuid,
+    ) {
     }
 }

@@ -22,8 +22,11 @@ final readonly class SnippetUse
      * @param EntryInterface|null $workingCopy its working copy, when that shows the snippet, or null
      */
     public function __construct(
+        /** @internal */
         public EntryInterface $entry,
+        /** @internal */
         public bool $published,
+        /** @internal */
         public ?EntryInterface $workingCopy,
     ) {
     }

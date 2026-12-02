@@ -10,6 +10,8 @@ namespace Setono\SyliusCMSPlugin\Tree;
 final class StoredTree
 {
     /**
+     * @internal
+     *
      * @param list<StoredBlock> $blocks the top-level blocks, in order
      */
     public function __construct(
@@ -20,6 +22,8 @@ final class StoredTree
 
     /**
      * A clone is a deep copy, so changing it leaves the original as it is
+     *
+     * @internal
      */
     public function __clone()
     {
@@ -30,6 +34,9 @@ final class StoredTree
         $this->blocks = array_map(static fn (StoredBlock $block): StoredBlock => clone $block, $this->blocks);
     }
 
+    /**
+     * @internal
+     */
     public function findBlock(string $key): ?StoredBlock
     {
         return self::find($this->blocks, $key);
@@ -37,6 +44,8 @@ final class StoredTree
 
     /**
      * Inserts a block at $index, clamped to the list, at the top level or into the children of the block with the key $parent
+     *
+     * @internal
      *
      * @return bool whether it was inserted, which it isn't when the tree has no block with the key $parent
      */
@@ -60,6 +69,8 @@ final class StoredTree
 
     /**
      * Removes the block with this key, wherever it is, together with its children
+     *
+     * @internal
      *
      * @return bool whether a block was removed
      */
@@ -87,6 +98,8 @@ final class StoredTree
     }
 
     /**
+     * @internal
+     *
      * @return list<string> every block key in the tree, depth first
      */
     public function keys(): array
