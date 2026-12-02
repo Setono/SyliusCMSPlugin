@@ -7,9 +7,9 @@ namespace Setono\SyliusCMSPlugin\Tests\Functional\Admin\Api;
 use Setono\SyliusCMSPlugin\Model\MediaItemInterface;
 use Setono\SyliusCMSPlugin\Problem\ProblemCount;
 use Setono\SyliusCMSPlugin\Tests\Functional\Fixture\ProjectChecksKernel;
+use Setono\SyliusCMSPlugin\Tests\Support\OverviewProblems;
 use Setono\SyliusCMSPlugin\Tree\StoredBlock;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
-use Symfony\Component\DomCrawler\Crawler;
 
 /**
  * A project's own field type takes part in the plugin's checks through the optional interfaces its handler implements:
@@ -134,11 +134,7 @@ final class ProjectFieldTypeChecksTest extends MediaApiTestCase
         $crawler = $client->request('GET', sprintf('/admin/cms/entry/%s', $uuid));
         self::assertResponseIsSuccessful();
 
-        return array_values($crawler->filter('[data-section="problems"] [data-problem]')->each(static fn (Crawler $problem): array => [
-            $problem->attr('data-problem'),
-            $problem->attr('data-severity'),
-            $problem->filter('.description')->text(),
-        ]));
+        return OverviewProblems::listedOn($crawler, 'kind', 'severity', 'description');
     }
 
     private static function deleteMediaItem(MediaItemInterface $mediaItem): void

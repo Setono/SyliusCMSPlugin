@@ -8,6 +8,7 @@ use Setono\SyliusCMSPlugin\Problem\ProblemCount;
 use Setono\SyliusCMSPlugin\Tests\Functional\Fixture\ProjectChecksKernel;
 use Setono\SyliusCMSPlugin\Tests\Support\Catalog;
 use Setono\SyliusCMSPlugin\Tests\Support\Entries;
+use Setono\SyliusCMSPlugin\Tests\Support\OverviewProblems;
 use Setono\SyliusCMSPlugin\Tree\StoredBlock;
 use Symfony\Bundle\FrameworkBundle\Console\Application;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
@@ -47,13 +48,7 @@ final class ProjectProblemKindTest extends WebTestCase
         self::assertResponseIsSuccessful();
         self::assertSame(
             [['app_disabled_product', 'warning', self::PRODUCTS, 'The Products block hand-picks "Mug", which is disabled, so it leaves it out.', sprintf('/admin/cms/entry/%s/builder?block=%s', $page->getUuid(), self::PRODUCTS)]],
-            $crawler->filter('[data-section="problems"] [data-problem]')->each(static fn (Crawler $problem): array => [
-                $problem->attr('data-problem'),
-                $problem->attr('data-severity'),
-                $problem->attr('data-block'),
-                $problem->filter('.description')->text(),
-                $problem->selectLink('Fix in builder')->attr('href'),
-            ]),
+            OverviewProblems::listedOn($crawler, 'kind', 'severity', 'block', 'description', 'fix'),
         );
 
         $marker = $client->request('GET', '/admin/cms/entries/page')->filter('[data-column="problems"] a');

@@ -7,8 +7,8 @@ namespace Setono\SyliusCMSPlugin\Tests\Functional\Admin\Api;
 use Setono\SyliusCMSPlugin\Problem\ProblemCount;
 use Setono\SyliusCMSPlugin\Tests\Functional\Fixture\ProjectChecksKernel;
 use Setono\SyliusCMSPlugin\Tests\Support\Catalog;
+use Setono\SyliusCMSPlugin\Tests\Support\OverviewProblems;
 use Setono\SyliusCMSPlugin\Tree\StoredBlock;
-use Symfony\Component\DomCrawler\Crawler;
 
 /**
  * A project's own link targets take part in the plugin's checks through the optional interfaces they implement
@@ -100,10 +100,10 @@ final class ProjectLinkTargetChecksTest extends BuilderApiTestCase
         self::entityManager()->flush();
 
         self::assertEquals(new ProblemCount(1, 0), self::storedCount($page), 'Deleting the product counts the entries that link to it again');
-        $problems = $client->request('GET', sprintf('/admin/cms/entry/%s', $page->getUuid()))->filter('[data-section="problems"] [data-problem]');
+        $overview = $client->request('GET', sprintf('/admin/cms/entry/%s', $page->getUuid()));
         self::assertSame(
             [['broken_reference', 'error', self::BUTTON, 'Link in the Button block refers to a product that was deleted, so it isn\'t shown.']],
-            $problems->each(static fn (Crawler $problem): array => [$problem->attr('data-problem'), $problem->attr('data-severity'), $problem->attr('data-block'), $problem->filter('.description')->text()]),
+            OverviewProblems::listedOn($overview, 'kind', 'severity', 'block', 'description'),
         );
         self::assertCount(0, $client->request('GET', '/en_US/reviews')->filter('.cms-tree > a.cms-button'), 'The link isn\'t rendered');
     }
