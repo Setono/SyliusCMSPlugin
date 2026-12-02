@@ -47,6 +47,30 @@ final class PromisedSurfaceTest extends TestCase
     }
 
     /**
+     * extending.md and this list promise the same types: a type the spec names by its fully qualified name is listed
+     * here, so it's checked as promised. A name that isn't a type is one of the plugin's namespaces
+     *
+     * @test
+     */
+    public function it_promises_every_type_extending_md_names_by_its_fully_qualified_name(): void
+    {
+        $spec = file_get_contents(self::SRC . '../docs/spec/extending.md');
+        self::assertIsString($spec);
+        preg_match_all('/Setono\\\\SyliusCMSPlugin\\\\([A-Za-z][A-Za-z0-9]*(?:\\\\[A-Za-z][A-Za-z0-9]*)*)/', $spec, $matches);
+
+        $unpromised = [];
+        foreach (array_unique($matches[1]) as $name) {
+            $isNamespace = is_dir(self::SRC . str_replace('\\', '/', $name));
+            if (!$isNamespace && !in_array($name, PromisedSurface::types(), true)) {
+                $unpromised[] = $name;
+            }
+        }
+
+        self::assertNotEmpty($matches[1]);
+        self::assertSame([], $unpromised, 'Each fully qualified plugin type docs/spec/extending.md names is in PromisedSurface::TYPES or CLASS_NAMES');
+    }
+
+    /**
      * @test
      */
     public function it_lists_each_promised_type_once(): void
