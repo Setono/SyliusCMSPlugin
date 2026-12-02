@@ -121,6 +121,43 @@ final class PromisedSurfaceTest extends AbstractExtensionTestCase
     }
 
     /**
+     * A promised member's parameters, return type and property type name promised types only, so a project never has to
+     * reach for an internal one to use it
+     *
+     * @test
+     */
+    public function it_names_no_internal_type_in_a_promised_member_s_signature(): void
+    {
+        $leaks = [];
+        foreach (PromisedSurface::TYPES as $type) {
+            $class = self::reflect($type);
+            foreach ($class->getMethods() as $method) {
+                if ($method->isPrivate() || self::isInternal($method) || $method->getDeclaringClass()->getName() !== $class->getName()) {
+                    continue;
+                }
+
+                foreach ([$method->getReturnType(), ...array_map(static fn (\ReflectionParameter $parameter): ?\ReflectionType => $parameter->getType(), $method->getParameters())] as $signatureType) {
+                    foreach (self::unpromisedTypes($signatureType) as $unpromised) {
+                        $leaks[] = sprintf('%s::%s() names %s', $type, $method->getName(), $unpromised);
+                    }
+                }
+            }
+
+            foreach ($class->getProperties() as $property) {
+                if ($property->isPrivate() || self::isInternal($property) || $property->getDeclaringClass()->getName() !== $class->getName()) {
+                    continue;
+                }
+
+                foreach (self::unpromisedTypes($property->getType()) as $unpromised) {
+                    $leaks[] = sprintf('%s::$%s names %s', $type, $property->getName(), $unpromised);
+                }
+            }
+        }
+
+        self::assertSame([], $leaks);
+    }
+
+    /**
      * @test
      */
     public function it_keeps_every_promised_twig_function_and_promises_every_one_it_has(): void
@@ -369,6 +406,26 @@ final class PromisedSurfaceTest extends AbstractExtensionTestCase
         }
 
         return $value;
+    }
+
+    /**
+     * The plugin's own types the type names that aren't promised
+     *
+     * @return list<string>
+     */
+    private static function unpromisedTypes(?\ReflectionType $type): array
+    {
+        if ($type instanceof \ReflectionUnionType || $type instanceof \ReflectionIntersectionType) {
+            return array_merge(...array_map(self::unpromisedTypes(...), $type->getTypes()));
+        }
+
+        if (!$type instanceof \ReflectionNamedType || $type->isBuiltin() || !str_starts_with($type->getName(), self::NAMESPACE)) {
+            return [];
+        }
+
+        $name = substr($type->getName(), strlen(self::NAMESPACE));
+
+        return in_array($name, PromisedSurface::TYPES, true) ? [] : [$name];
     }
 
     /**
