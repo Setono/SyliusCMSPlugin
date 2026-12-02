@@ -62,7 +62,7 @@ The plugin ships the stylesheet and the carousel script prebuilt, installed by `
 - `/bundles/setonosyliuscmsplugin/shop/cms.css`, through the `setono_sylius_cms_stylesheet` block on the `sylius.shop.layout.stylesheets` template event, at priority 20. That's above Sylius's own `styles` block (10), so the file loads before the theme's CSS and declares the `cms` layer first. A theme that uses cascade layers of its own, such as Tailwind 4's, then keeps them above `cms`.
 - `/bundles/setonosyliuscmsplugin/shop/cms.js`, through the `setono_sylius_cms_javascript` block on the `sylius.shop.layout.javascripts` template event
 
-`setono_sylius_cms.assets: false` removes both blocks, for agencies that bundle the files into their own build ([Extending](extending.md#configuration)).
+`setono_sylius_cms.assets: false` removes both blocks, for agencies that bundle the files into their own build ([Extending](extending.md#configuration)). It's the promised way to switch them off: the two block names are internal.
 
 ## Block styles
 

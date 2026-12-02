@@ -19,7 +19,6 @@ use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputArgument;
 use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Routing\Loader\PhpFileLoader;
-use Symfony\Component\Routing\RouteCollection;
 use Twig\TwigFunction;
 
 /**
@@ -46,12 +45,7 @@ final class PromisedSurfaceTest extends AbstractExtensionTestCase
     public function it_keeps_every_promised_type_and_marks_none_internal(): void
     {
         foreach (PromisedSurface::TYPES as $type) {
-            $class = self::NAMESPACE . $type;
-            self::assertTrue(
-                class_exists($class) || interface_exists($class) || trait_exists($class) || enum_exists($class),
-                sprintf('The promised type %s exists', $class),
-            );
-            self::assertFalse(self::isInternal(new \ReflectionClass($class)), sprintf('The promised type %s isn\'t marked @internal', $class));
+            self::assertFalse(self::isInternal(self::reflect($type)), sprintf('The promised type %s isn\'t marked @internal', $type));
         }
     }
 
@@ -71,7 +65,7 @@ final class PromisedSurfaceTest extends AbstractExtensionTestCase
         $promised = array_flip(PromisedSurface::TYPES);
         $unmarked = [];
         foreach (self::types() as $type) {
-            if (!isset($promised[$type]) && !self::isInternal(new \ReflectionClass(self::NAMESPACE . $type))) {
+            if (!isset($promised[$type]) && !self::isInternal(self::reflect($type))) {
                 $unmarked[] = $type;
             }
         }
@@ -87,7 +81,7 @@ final class PromisedSurfaceTest extends AbstractExtensionTestCase
         foreach (PromisedSurface::MEMBERS as $type => $promised) {
             self::assertContains($type, PromisedSurface::TYPES, sprintf('%s is a promised type', $type));
 
-            $members = self::members(new \ReflectionClass(self::NAMESPACE . $type));
+            $members = self::members(self::reflect($type));
             foreach ($promised as $name) {
                 self::assertArrayHasKey($name, $members, sprintf('The promised member %s of %s exists', $name, $type));
                 self::assertFalse($members[$name], sprintf('The promised member %s of %s isn\'t marked @internal', $name, $type));
@@ -111,7 +105,7 @@ final class PromisedSurfaceTest extends AbstractExtensionTestCase
     public function it_marks_the_properties_of_the_shipped_models_internal(): void
     {
         foreach (PromisedSurface::TYPES as $type) {
-            $class = new \ReflectionClass(self::NAMESPACE . $type);
+            $class = self::reflect($type);
             if (!str_starts_with($type, 'Model\\') || $class->isInterface()) {
                 continue;
             }
@@ -151,7 +145,6 @@ final class PromisedSurfaceTest extends AbstractExtensionTestCase
         $loader = new PhpFileLoader(new FileLocator(self::SRC . 'Resources/config/routes'));
         foreach (PromisedSurface::ROUTES as $file => $routes) {
             $collection = $loader->load($file);
-            self::assertInstanceOf(RouteCollection::class, $collection);
 
             foreach ($routes as $name => [$methods, $path]) {
                 $route = $collection->get($name);
@@ -162,7 +155,6 @@ final class PromisedSurfaceTest extends AbstractExtensionTestCase
         }
 
         $shop = $loader->load('shop.php');
-        self::assertInstanceOf(RouteCollection::class, $shop);
         self::assertSame(-1000, $shop->getPriority('setono_sylius_cms_shop_entry'));
         self::assertSame('.+(?<!/)', $shop->get('setono_sylius_cms_shop_entry')?->getRequirement('path'));
     }
@@ -173,8 +165,10 @@ final class PromisedSurfaceTest extends AbstractExtensionTestCase
     public function it_keeps_every_promised_console_command_with_its_arguments_and_options_and_promises_every_one_it_has(): void
     {
         $commands = [];
-        foreach (glob(self::SRC . 'Command/*.php') ?: [] as $file) {
-            $class = new \ReflectionClass(self::NAMESPACE . 'Command\\' . basename($file, '.php'));
+        $files = glob(self::SRC . 'Command/*.php');
+        self::assertIsArray($files);
+        foreach ($files as $file) {
+            $class = self::reflect('Command\\' . basename($file, '.php'));
             $attribute = $class->getAttributes(AsCommand::class)[0] ?? null;
             if (null === $attribute || !$class->isSubclassOf(Command::class)) {
                 continue;
@@ -244,11 +238,11 @@ final class PromisedSurfaceTest extends AbstractExtensionTestCase
             self::assertSame($extends, $grid['extends'] ?? null, sprintf('The grid %s extends %s', $name, (string) $extends));
 
             foreach ($fields as $field => $position) {
-                self::assertSame($position, $grid['fields'][$field]['position'] ?? null, sprintf('The field %s of %s is at %d', $field, $name, $position));
+                self::assertSame($position, self::read($grid, 'fields', $field, 'position'), sprintf('The field %s of %s is at %d', $field, $name, $position));
             }
 
             foreach ($filters as $filter => $type) {
-                self::assertSame($type, $grid['filters'][$filter]['type'] ?? null, sprintf('The filter %s of %s is of the type %s', $filter, $name, $type));
+                self::assertSame($type, self::read($grid, 'filters', $filter, 'type'), sprintf('The filter %s of %s is of the type %s', $filter, $name, $type));
             }
         }
     }
@@ -271,7 +265,7 @@ final class PromisedSurfaceTest extends AbstractExtensionTestCase
 
         foreach (PromisedSurface::TEMPLATE_EVENTS as $name => $blocks) {
             foreach ($blocks as $block => $priority) {
-                self::assertSame($priority, $events[$name][$block]['priority'] ?? null, sprintf('The block %s of %s is at %d', $block, $name, $priority));
+                self::assertSame($priority, self::read($events, $name, $block, 'priority'), sprintf('The block %s of %s is at %d', $block, $name, $priority));
             }
         }
 
@@ -284,8 +278,9 @@ final class PromisedSurfaceTest extends AbstractExtensionTestCase
      */
     public function it_keeps_the_promised_menu_names_and_fixture_name(): void
     {
-        self::assertSame(PromisedSurface::MAIN_MENU_ITEM, MainMenuListener::SECTION);
-        self::assertSame(PromisedSurface::HUB_MENU_EVENT, HubMenuBuilder::EVENT);
+        // MainMenuListenerTest and HubMenuBuilderTest show the menus are built with these
+        self::assertSame(PromisedSurface::MAIN_MENU_ITEM, (new \ReflectionClassConstant(MainMenuListener::class, 'SECTION'))->getValue());
+        self::assertSame(PromisedSurface::HUB_MENU_EVENT, (new \ReflectionClassConstant(HubMenuBuilder::class, 'EVENT'))->getValue());
         self::assertSame(PromisedSurface::FIXTURE, (new \ReflectionClass(ImportFixture::class))->newInstanceWithoutConstructor()->getName());
     }
 
@@ -345,6 +340,35 @@ final class PromisedSurfaceTest extends AbstractExtensionTestCase
         }
 
         return $members;
+    }
+
+    /**
+     * A type in src/, by its name relative to the plugin's namespace
+     *
+     * @return \ReflectionClass<object>
+     */
+    private static function reflect(string $type): \ReflectionClass
+    {
+        $class = self::NAMESPACE . $type;
+        self::assertTrue(class_exists($class) || interface_exists($class) || trait_exists($class), sprintf('The type %s exists', $class));
+
+        return new \ReflectionClass($class);
+    }
+
+    /**
+     * The value at the keys in nested arrays, or null when one isn't there
+     */
+    private static function read(mixed $value, string ...$keys): mixed
+    {
+        foreach ($keys as $key) {
+            if (!is_array($value) || !array_key_exists($key, $value)) {
+                return null;
+            }
+
+            $value = $value[$key];
+        }
+
+        return $value;
     }
 
     /**

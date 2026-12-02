@@ -308,6 +308,20 @@ works:
 
 The full contract is in [Extending](docs/spec/extending.md).
 
+## Backward compatibility
+
+From 2.0, a minor or patch release doesn't break what the plugin promises. That's what
+[Extending](docs/spec/extending.md) lists: the PHP attributes, interfaces, events and the classes it names, the Sylius
+resources and their model interfaces, the bundle config, the admin's grids, template events and menus, the console
+commands, the routes an app imports and links to, and the Twig functions. The specification adds the CSS classes and
+custom properties, the request attribute `_cms_preview_mode` and the stored JSON formats
+([How to read it](docs/spec/README.md#how-to-read-it)).
+
+Anything else may change in any release: a type or member Extending doesn't list, and anything marked `@internal`, such
+as the plugin's services and their implementations, its repositories and factories, and the members of the shipped
+models other than their interfaces' methods. Every type in `src/` that isn't promised is marked `@internal`, so your IDE
+and static analysis flag it when your code uses one.
+
 ## Caching
 
 v2.0 caches nothing it renders ([ADR 0021](docs/adr/0021-storefront-output-renders-on-every-request-in-v2-0.md)). A
