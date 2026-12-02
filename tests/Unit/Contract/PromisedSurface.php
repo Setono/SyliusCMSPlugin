@@ -307,10 +307,9 @@ final class PromisedSurface
 
     /**
      * The promised types the spec promises only some members of, with those members: methods as "name()", properties
-     * as "$name", constants by name and enum cases as "case Name". Their other public and protected members are marked
-     *
-     * @internal. A promised type not listed here promises every member that isn't marked @internal, and a shipped
-     * model's properties are internal.
+     * as "$name", constants by name and enum cases as "case Name". Their other public and protected members are
+     * marked @internal. A promised type not listed here promises every member that isn't marked @internal, and a
+     * shipped model's properties are internal.
      */
     public const MEMBERS = [
         // Resources: the entry repository's one promised member

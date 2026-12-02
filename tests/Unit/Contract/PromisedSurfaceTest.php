@@ -24,9 +24,8 @@ use Symfony\Component\Routing\RouteCollection;
 use Twig\TwigFunction;
 
 /**
- * Pins what docs/spec/extending.md promises, so a promised type, member or name can't disappear, or be marked
- *
- * @internal, unnoticed. Every other type in src/, and every member of a promised type the spec doesn't promise, is
+ * Pins what docs/spec/extending.md promises, so a promised type, member or name can't disappear, or be marked as
+ * internal, unnoticed. Every other type in src/, and every member of a promised type the spec doesn't promise, is
  * marked @internal, so new code chooses. The backward-compatibility check honours @internal. See "How to read it" in
  * docs/spec/README.md
  */
