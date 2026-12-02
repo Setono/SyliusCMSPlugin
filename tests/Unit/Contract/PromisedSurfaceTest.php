@@ -4,16 +4,41 @@ declare(strict_types=1);
 
 namespace Setono\SyliusCMSPlugin\Tests\Unit\Contract;
 
-use PHPUnit\Framework\TestCase;
+use Matthias\SymfonyDependencyInjectionTest\PhpUnit\AbstractExtensionTestCase;
+use Setono\SyliusCMSPlugin\Admin\HubMenuBuilder;
+use Setono\SyliusCMSPlugin\Admin\MainMenuListener;
+use Setono\SyliusCMSPlugin\DependencyInjection\Configuration;
+use Setono\SyliusCMSPlugin\DependencyInjection\SetonoSyliusCMSExtension;
+use Setono\SyliusCMSPlugin\Fixture\ImportFixture;
+use Setono\SyliusCMSPlugin\Twig\AdminExtension;
+use Setono\SyliusCMSPlugin\Twig\CMSExtension;
+use Symfony\Component\Config\Definition\Processor;
+use Symfony\Component\Config\FileLocator;
+use Symfony\Component\Console\Attribute\AsCommand;
+use Symfony\Component\Console\Command\Command;
+use Symfony\Component\Console\Input\InputArgument;
+use Symfony\Component\Console\Input\InputOption;
+use Symfony\Component\Routing\Loader\PhpFileLoader;
+use Symfony\Component\Routing\RouteCollection;
+use Twig\TwigFunction;
 
 /**
- * Pins what docs/spec/extending.md promises, so a promised type can't disappear or be marked @internal unnoticed, and
- * every other type in src/ is marked @internal, so new code chooses. The backward-compatibility check honours @internal.
- * See "How to read it" in docs/spec/README.md
+ * Pins what docs/spec/extending.md promises, so a promised type, member or name can't disappear, or be marked
+ *
+ * @internal, unnoticed. Every other type in src/, and every member of a promised type the spec doesn't promise, is
+ * marked @internal, so new code chooses. The backward-compatibility check honours @internal. See "How to read it" in
+ * docs/spec/README.md
  */
-final class PromisedSurfaceTest extends TestCase
+final class PromisedSurfaceTest extends AbstractExtensionTestCase
 {
     private const NAMESPACE = 'Setono\\SyliusCMSPlugin\\';
+
+    private const SRC = __DIR__ . '/../../../src/';
+
+    protected function getContainerExtensions(): array
+    {
+        return [new SetonoSyliusCMSExtension()];
+    }
 
     /**
      * @test
@@ -51,7 +76,217 @@ final class PromisedSurfaceTest extends TestCase
             }
         }
 
-        self::assertSame([], $unmarked, 'Every type in src/ is promised in docs/spec/extending.md, and listed in PromisedSurface, or marked @internal');
+        self::assertSame([], $unmarked, 'Every type in src/ is promised in docs/spec/extending.md, and listed in PromisedSurface::TYPES, or marked @internal');
+    }
+
+    /**
+     * @test
+     */
+    public function it_keeps_the_promised_members_of_a_type_it_promises_only_some_members_of_and_marks_the_others_internal(): void
+    {
+        foreach (PromisedSurface::MEMBERS as $type => $promised) {
+            self::assertContains($type, PromisedSurface::TYPES, sprintf('%s is a promised type', $type));
+
+            $members = self::members(new \ReflectionClass(self::NAMESPACE . $type));
+            foreach ($promised as $name) {
+                self::assertArrayHasKey($name, $members, sprintf('The promised member %s of %s exists', $name, $type));
+                self::assertFalse($members[$name], sprintf('The promised member %s of %s isn\'t marked @internal', $name, $type));
+            }
+
+            $unmarked = array_keys(array_filter(
+                $members,
+                static fn (bool $internal, string $name): bool => !$internal && !in_array($name, $promised, true),
+                \ARRAY_FILTER_USE_BOTH,
+            ));
+            self::assertSame([], $unmarked, sprintf('The members of %s the spec doesn\'t promise are marked @internal', $type));
+        }
+    }
+
+    /**
+     * "The interface is the contract": a shipped model's properties are internal, so a project's subclass uses its
+     * interface's methods. See "Resources" in docs/spec/extending.md
+     *
+     * @test
+     */
+    public function it_marks_the_properties_of_the_shipped_models_internal(): void
+    {
+        foreach (PromisedSurface::TYPES as $type) {
+            $class = new \ReflectionClass(self::NAMESPACE . $type);
+            if (!str_starts_with($type, 'Model\\') || $class->isInterface()) {
+                continue;
+            }
+
+            foreach ($class->getProperties() as $property) {
+                if ($property->isPrivate() || $property->getDeclaringClass()->getName() !== $class->getName()) {
+                    continue;
+                }
+
+                self::assertTrue(self::isInternal($property), sprintf('The property %s::$%s is marked @internal', $type, $property->getName()));
+            }
+        }
+    }
+
+    /**
+     * @test
+     */
+    public function it_keeps_every_promised_twig_function_and_promises_every_one_it_has(): void
+    {
+        $functions = array_map(
+            static fn (TwigFunction $function): string => $function->getName(),
+            [...(new CMSExtension())->getFunctions(), ...(new AdminExtension())->getFunctions()],
+        );
+        sort($functions);
+
+        $promised = PromisedSurface::TWIG_FUNCTIONS;
+        sort($promised);
+
+        self::assertSame($promised, $functions);
+    }
+
+    /**
+     * @test
+     */
+    public function it_keeps_the_promised_routes_in_the_route_files_an_app_imports(): void
+    {
+        $loader = new PhpFileLoader(new FileLocator(self::SRC . 'Resources/config/routes'));
+        foreach (PromisedSurface::ROUTES as $file => $routes) {
+            $collection = $loader->load($file);
+            self::assertInstanceOf(RouteCollection::class, $collection);
+
+            foreach ($routes as $name => [$methods, $path]) {
+                $route = $collection->get($name);
+                self::assertNotNull($route, sprintf('The route %s is in %s', $name, $file));
+                self::assertSame($methods, $route->getMethods(), sprintf('The methods of %s', $name));
+                self::assertSame($path, $route->getPath(), sprintf('The path of %s', $name));
+            }
+        }
+
+        $shop = $loader->load('shop.php');
+        self::assertInstanceOf(RouteCollection::class, $shop);
+        self::assertSame(-1000, $shop->getPriority('setono_sylius_cms_shop_entry'));
+        self::assertSame('.+(?<!/)', $shop->get('setono_sylius_cms_shop_entry')?->getRequirement('path'));
+    }
+
+    /**
+     * @test
+     */
+    public function it_keeps_every_promised_console_command_with_its_arguments_and_options_and_promises_every_one_it_has(): void
+    {
+        $commands = [];
+        foreach (glob(self::SRC . 'Command/*.php') ?: [] as $file) {
+            $class = new \ReflectionClass(self::NAMESPACE . 'Command\\' . basename($file, '.php'));
+            $attribute = $class->getAttributes(AsCommand::class)[0] ?? null;
+            if (null === $attribute || !$class->isSubclassOf(Command::class)) {
+                continue;
+            }
+
+            // Its definition, from configure(), without its services
+            $command = $class->newInstanceWithoutConstructor();
+            (new \ReflectionMethod(Command::class, '__construct'))->invoke($command);
+            \assert($command instanceof Command);
+
+            $commands[$attribute->newInstance()->name] = [
+                array_map(static fn (InputArgument $argument): string => $argument->getName(), array_values($command->getDefinition()->getArguments())),
+                array_map(static fn (InputOption $option): string => $option->getName(), array_values($command->getDefinition()->getOptions())),
+            ];
+        }
+        ksort($commands);
+
+        $promised = PromisedSurface::COMMANDS;
+        ksort($promised);
+
+        self::assertSame($promised, $commands);
+    }
+
+    /**
+     * @test
+     */
+    public function it_keeps_every_promised_config_key_and_resource(): void
+    {
+        $config = (new Processor())->processConfiguration(new Configuration(), []);
+
+        foreach (PromisedSurface::CONFIG_KEYS as $path) {
+            $node = $config;
+            foreach (explode('.', $path) as $key) {
+                self::assertIsArray($node, sprintf('The config key %s exists', $path));
+                self::assertArrayHasKey($key, $node, sprintf('The config key %s exists', $path));
+                $node = $node[$key];
+            }
+        }
+
+        self::assertIsArray($config['resources'] ?? null);
+        $resources = array_keys($config['resources']);
+        sort($resources);
+        $promised = PromisedSurface::RESOURCES;
+        sort($promised);
+        self::assertSame($promised, $resources);
+    }
+
+    /**
+     * @test
+     */
+    public function it_keeps_the_promised_grids_with_their_fields_and_filters(): void
+    {
+        $this->load();
+
+        $grids = [];
+        foreach ($this->container->getExtensionConfig('sylius_grid') as $config) {
+            self::assertIsArray($config);
+            foreach ((array) ($config['grids'] ?? []) as $name => $grid) {
+                $grids[$name] = $grid;
+            }
+        }
+
+        foreach (PromisedSurface::GRIDS as $name => [$extends, $fields, $filters]) {
+            self::assertArrayHasKey($name, $grids, sprintf('The grid %s exists', $name));
+            $grid = $grids[$name];
+            self::assertIsArray($grid);
+            self::assertSame($extends, $grid['extends'] ?? null, sprintf('The grid %s extends %s', $name, (string) $extends));
+
+            foreach ($fields as $field => $position) {
+                self::assertSame($position, $grid['fields'][$field]['position'] ?? null, sprintf('The field %s of %s is at %d', $field, $name, $position));
+            }
+
+            foreach ($filters as $filter => $type) {
+                self::assertSame($type, $grid['filters'][$filter]['type'] ?? null, sprintf('The filter %s of %s is of the type %s', $filter, $name, $type));
+            }
+        }
+    }
+
+    /**
+     * @test
+     */
+    public function it_keeps_the_promised_template_events_and_their_blocks(): void
+    {
+        $this->load();
+
+        $events = [];
+        foreach ($this->container->getExtensionConfig('sylius_ui') as $config) {
+            self::assertIsArray($config);
+            foreach ((array) ($config['events'] ?? []) as $name => $event) {
+                self::assertIsArray($event);
+                $events[$name] = ($events[$name] ?? []) + (array) ($event['blocks'] ?? []);
+            }
+        }
+
+        foreach (PromisedSurface::TEMPLATE_EVENTS as $name => $blocks) {
+            foreach ($blocks as $block => $priority) {
+                self::assertSame($priority, $events[$name][$block]['priority'] ?? null, sprintf('The block %s of %s is at %d', $block, $name, $priority));
+            }
+        }
+
+        [$event, $block] = PromisedSurface::SLOT_BLOCK;
+        self::assertArrayHasKey($block, $events[$event] ?? [], sprintf('The stock slot\'s block %s is on %s', $block, $event));
+    }
+
+    /**
+     * @test
+     */
+    public function it_keeps_the_promised_menu_names_and_fixture_name(): void
+    {
+        self::assertSame(PromisedSurface::MAIN_MENU_ITEM, MainMenuListener::SECTION);
+        self::assertSame(PromisedSurface::HUB_MENU_EVENT, HubMenuBuilder::EVENT);
+        self::assertSame(PromisedSurface::FIXTURE, (new \ReflectionClass(ImportFixture::class))->newInstanceWithoutConstructor()->getName());
     }
 
     /**
@@ -61,7 +296,7 @@ final class PromisedSurfaceTest extends TestCase
      */
     private static function types(): array
     {
-        $src = dirname(__DIR__, 3) . '/src/';
+        $src = (string) realpath(self::SRC) . '/';
         $types = [];
         $files = new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($src, \FilesystemIterator::SKIP_DOTS));
         /** @var \SplFileInfo $file */
@@ -79,12 +314,43 @@ final class PromisedSurfaceTest extends TestCase
     }
 
     /**
+     * The public and protected members the type itself declares, by name, each with whether it's marked @internal
+     *
+     * @param \ReflectionClass<object> $class
+     *
+     * @return array<string, bool>
+     */
+    private static function members(\ReflectionClass $class): array
+    {
+        $members = [];
+        foreach ($class->getMethods() as $method) {
+            if (!$method->isPrivate() && $method->getDeclaringClass()->getName() === $class->getName()) {
+                $members[$method->getName() . '()'] = self::isInternal($method);
+            }
+        }
+
+        foreach ($class->getProperties() as $property) {
+            if (!$property->isPrivate() && $property->getDeclaringClass()->getName() === $class->getName()) {
+                $members['$' . $property->getName()] = self::isInternal($property);
+            }
+        }
+
+        foreach ($class->getReflectionConstants() as $constant) {
+            if (!$constant->isPrivate() && $constant->getDeclaringClass()->getName() === $class->getName()) {
+                $members[($constant->isEnumCase() ? 'case ' : '') . $constant->getName()] = self::isInternal($constant);
+            }
+        }
+
+        return $members;
+    }
+
+    /**
      * @param \ReflectionClass<object>|\ReflectionMethod|\ReflectionProperty|\ReflectionClassConstant $reflection
      */
     private static function isInternal(\ReflectionClass|\ReflectionMethod|\ReflectionProperty|\ReflectionClassConstant $reflection): bool
     {
         $docComment = $reflection->getDocComment();
 
-        return false !== $docComment && 1 === preg_match('/^\s*\*\s*@internal\b/m', $docComment);
+        return false !== $docComment && 1 === preg_match('/(?:^\s*\*|\/\*\*)\s*@internal\b/m', $docComment);
     }
 }

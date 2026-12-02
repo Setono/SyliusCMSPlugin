@@ -132,7 +132,6 @@ final class PromisedSurface
         'Tree\StoredTree',
         'Tree\StoredBlock',
         'Tree\StoredLayout',
-        'Tree\StoredValuesTrait',
 
         // Field types
         'Field\Field',
@@ -257,6 +256,7 @@ final class PromisedSurface
         'Media\MediaUploaderInterface',
         'Media\RefusedFileException',
         'Media\UploadResult',
+        'Validation\ValidationError',
 
         // Events
         'Event\BeforeEntryPublish',
@@ -304,4 +304,227 @@ final class PromisedSurface
         'Collection\PageLink',
         'Tree\SnippetUse',
     ];
+
+    /**
+     * The promised types the spec promises only some members of, with those members: methods as "name()", properties
+     * as "$name", constants by name and enum cases as "case Name". Their other public and protected members are marked
+     *
+     * @internal. A promised type not listed here promises every member that isn't marked @internal, and a shipped
+     * model's properties are internal.
+     */
+    public const MEMBERS = [
+        // Resources: the entry repository's one promised member
+        'Repository\EntryRepositoryInterface' => ['findReferencing()'],
+        'Tree\StoredTree' => ['$layout', '$blocks', 'allBlocks()'],
+        'Tree\StoredBlock' => ['$key', '$type', '$version', '$style', '$fields', '$translated', '$conditions', '$children'],
+        'Tree\StoredLayout' => ['$code', '$version', '$fields', '$translated'],
+        'Media\MediaKind' => ['case Image', 'case Video', 'case Document'],
+        'Targeting\Audience' => ['__construct()', '$mode', '$groups', 'allows()'],
+        'Targeting\DateWindow' => ['__construct()', '$from', '$until', 'contains()'],
+
+        // Block types: the fields Blocks lists
+        'Block\EmbedCode' => ['$code'],
+        'Block\Entries' => ['$entries', '$display', '$paginate'],
+        'Block\Snippet' => ['$snippet'],
+
+        // Field types
+        'Field\Choice' => ['__construct()', '$choices', '$multiple', '$choicesProvider'],
+        'Field\Entries' => ['__construct()', '$contentType', '$categoriesOf', '$indexed', 'handledBy()'],
+        'Field\Products' => [],
+        'Field\Taxons' => [],
+        'Targeting\ChannelChoicesProvider' => ['getChoices()'],
+        'Targeting\LocaleChoicesProvider' => ['getChoices()'],
+        'Targeting\CustomerGroupChoicesProvider' => ['getChoices()'],
+        'Source\Product\ProductAssociationTypeChoicesProvider' => ['getChoices()'],
+        'Binding\Product\ProductAttributeChoicesProvider' => ['getChoices()'],
+        'Source\Entry\CollectionChoicesProvider' => ['getChoices()'],
+        'Collection\CardDisplayChoicesProvider' => ['getChoices()'],
+        'Value\ItemList' => ['of()', 'empty()', 'adapter()', 'pager()', 'getIterator()', 'count()', 'isEmpty()', 'toArray()'],
+
+        // Link targets
+        'Link\ResolvedLink' => ['__construct()', '$target', '$ref', '$url', '$name'],
+
+        // Problem kinds
+        'Problem\Severity' => ['case Error', 'case Warning'],
+        'Preset\Preset' => ['$blocks', 'id()', 'isFromCode()'],
+
+        // Bestsellers
+        'Bestsellers\CompletedOrdersCalculator' => ['calculate()', 'createQueryBuilder()'],
+
+        // Rendering services
+        'Rendering\BlockView' => ['__construct()', '$key', '$type', '$block', '$styleClass', '$children'],
+        'Rendering\PlacementData' => ['__construct()', '$uuid', '$snippetUuid', '$slot', '$pageScope', '$position'],
+        'Rendering\RenderContext' => [
+            'PREVIEW_MODE_BUILDER', 'PREVIEW_MODE_SHARE', '__construct()', '$channel', '$localeCode', '$currencyCode',
+            '$customer', '$customerGroup', '$now', '$previewMode', '$page', 'get()', 'getHostPageContext()',
+        ],
+        'Registry\SlotMetadata' => [
+            '__construct()', '$identifier', '$label', '$provides', '$cap', '$templateEvent', '$templateEventPriority',
+        ],
+
+        // Integrating
+        'Publishing\EntryPublisherInterface' => ['publish()'],
+        'Media\RefusedFileException' => ['$reason'],
+        'Validation\ValidationError' => ['$block', '$field', '$locale', '$message', '$condition', '$inLayout'],
+
+        // Events
+        'Transfer\Import\ImportResult' => ['created()', 'updated()', 'unchanged()', 'unresolvedReferences()'],
+        'Transfer\Import\UnresolvedReference' => ['$uuid', '$label', '$type', '$id'],
+
+        // Messenger messages: only their class names
+        'Publishing\ScheduledPublishDue' => [],
+        'Media\DeleteReplacedFile' => [],
+        'Transfer\Import\RunImport' => [],
+        'Transfer\Import\AbandonImport' => [],
+
+        // Twig: cms_pagination()'s value, which only the plugin builds
+        'Collection\Pagination' => ['$pager', '$links', '$previous', '$next', 'entries()'],
+        'Collection\PageLink' => ['$page', '$url', '$current'],
+
+        // Admin: the cms_admin_* functions' return types, whose members are internal
+        'Admin\EntryRow' => [],
+        'Admin\TranslationChip' => [],
+        'Admin\WhereItShowsGrid' => [],
+        'Admin\EntryUrl' => [],
+        'Admin\ChannelHomepage' => [],
+        'Admin\EntryShareLink' => [],
+        'Admin\ShareLinkTarget' => [],
+        'Admin\EntryPlacementsSection' => [],
+        'Admin\NeedsAttentionGroups' => [],
+        'Admin\ProblemGroup' => [],
+        'Admin\ComingUpEvent' => [],
+        'Admin\ChannelCompleteness' => [],
+        'Registry\ContentTypeMetadata' => [],
+        'Collection\CollectionMetadata' => [],
+        'Tree\SnippetUse' => [],
+    ];
+
+    /**
+     * Twig
+     */
+    public const TWIG_FUNCTIONS = [
+        'cms_field', 'cms_value', 'cms_card', 'cms_pagination', 'cms_block', 'cms_blocks', 'cms_slot', 'cms_image',
+        'cms_video', 'cms_media_url', 'cms_link', 'cms_url', 'cms_head_tags', 'cms_meta_title', 'cms_preview_mode',
+        // Admin
+        'cms_admin_entry_row', 'cms_admin_translation_chips', 'cms_admin_where_it_shows', 'cms_admin_entry_urls',
+        'cms_admin_channel_homepages', 'cms_admin_entry_problems', 'cms_admin_entry_revisions',
+        'cms_admin_entry_share_links', 'cms_admin_share_link_targets', 'cms_admin_entry_placements',
+        'cms_admin_entry_used_in', 'cms_admin_page_scope_editor', 'cms_admin_content_type', 'cms_admin_content_types',
+        'cms_admin_content_type_plural', 'cms_admin_collection', 'cms_admin_collection_name',
+        'cms_admin_customer_group_names', 'cms_admin_needs_attention', 'cms_admin_missing_alt_text',
+        'cms_admin_preset_problems', 'cms_admin_coming_up', 'cms_admin_translation_completeness',
+        'cms_admin_drafts_in_progress', 'cms_admin_time_zone',
+    ];
+
+    /**
+     * Routes: by route file, each route's name, methods and path within the file, before the app's prefix
+     */
+    public const ROUTES = [
+        'shop.php' => [
+            'setono_sylius_cms_shop_entry' => [['GET'], '/{path}'],
+        ],
+        'media.php' => [
+            'setono_sylius_cms_media' => [['GET'], '/media/{uuid}/{filename}'],
+        ],
+        'admin.php' => [
+            'setono_sylius_cms_admin_overview' => [['GET'], '/cms'],
+            'setono_sylius_cms_admin_entry_index_all' => [['GET'], '/cms/entries'],
+            'setono_sylius_cms_admin_entry_index' => [['GET'], '/cms/entries/{contentType}'],
+            'setono_sylius_cms_admin_collection_index' => [['GET'], '/cms/collections/{contentType}'],
+            'setono_sylius_cms_admin_entry_create' => [['GET', 'POST'], '/cms/entries/{contentType}/new'],
+            'setono_sylius_cms_admin_entry_show' => [['GET'], '/cms/entry/{uuid}'],
+            'setono_sylius_cms_admin_builder' => [['GET'], '/cms/entry/{uuid}/builder'],
+            'setono_sylius_cms_admin_media_index' => [['GET'], '/cms/media'],
+            'setono_sylius_cms_admin_preset_index' => [['GET'], '/cms/presets'],
+            'setono_sylius_cms_admin_transfer' => [['GET'], '/cms/transfer'],
+        ],
+    ];
+
+    /**
+     * Console commands: each one's arguments and options, by name
+     */
+    public const COMMANDS = [
+        'setono:cms:check-routes' => [[], []],
+        'setono:cms:export' => [['dir'], ['entry', 'content-type', 'media-folder', 'presets', 'all', 'zip']],
+        'setono:cms:import' => [['path'], ['dry-run', 'publish', 'overwrite']],
+        'setono:cms:preset:export' => [['preset', 'dir'], []],
+        'setono:cms:preset:validate' => [['path'], []],
+        'setono:cms:bestsellers:compute' => [[], ['channel']],
+        'setono:cms:upgrade' => [[], ['dry-run']],
+        'setono:cms:lint' => [[], []],
+        'setono:cms:revisions:prune' => [[], []],
+    ];
+
+    /**
+     * Configuration: every key of the tree, as a path
+     */
+    public const CONFIG_KEYS = [
+        'disabled.block_types', 'disabled.sources', 'disabled.presets', 'disabled.layouts', 'disabled.content_types',
+        'embed_code', 'assets', 'block_styles', 'content_types', 'slots', 'context_keys', 'bindable_properties',
+        'fallback_locales', 'builder.scripts', 'presets.paths',
+        'transfer.storage', 'transfer.max_file_size', 'transfer.max_unpacked_size',
+        'media.storage', 'media.liip.loader', 'media.liip.resolver', 'media.types.image', 'media.types.video',
+        'media.types.document', 'media.max_upload_size', 'media.widths', 'media.grace_period',
+        'revisions.keep', 'bestsellers.window',
+    ];
+
+    /**
+     * Resources: the names under setono_sylius_cms.resources
+     */
+    public const RESOURCES = [
+        'entry', 'page', 'snippet', 'blog_post', 'blog_category', 'faq_item', 'faq_category', 'entry_channel',
+        'entry_audience_group', 'homepage', 'placement', 'media_item', 'media_folder', 'editor_preset', 'draft',
+        'saved_change_set', 'entry_presence', 'revision', 'scheduled_publish', 'share_link', 'old_slug',
+        'entry_reference', 'media_usage', 'bestseller_score', 'import',
+    ];
+
+    /**
+     * Admin: the grids, each with the grid it extends, its own fields by position, and its own filters by type
+     */
+    public const GRIDS = [
+        'setono_sylius_cms_admin_entry' => [
+            null,
+            ['title' => 10, 'status' => 30, 'translations' => 40, 'lastEdited' => 50, 'problems' => 60],
+            [
+                'search' => 'string',
+                'status' => 'setono_sylius_cms_entry_status',
+                'channel' => 'setono_sylius_cms_entry_channel',
+                'translation' => 'setono_sylius_cms_entry_translation',
+            ],
+        ],
+        'setono_sylius_cms_admin_entry_all' => ['setono_sylius_cms_admin_entry', ['type' => 20], []],
+        'setono_sylius_cms_admin_entry_collection' => ['setono_sylius_cms_admin_entry', ['type' => 20], []],
+    ];
+
+    /**
+     * Admin: the template events, with their blocks' priorities
+     */
+    public const TEMPLATE_EVENTS = [
+        'setono_sylius_cms.admin.entry.show.header_actions' => ['open_in_builder' => 20, 'share_draft' => 10],
+        'setono_sylius_cms.admin.entry.show.sections' => [
+            'publishing' => 100, 'problems' => 90, 'placements' => 80, 'where_it_shows' => 70, 'revisions' => 60,
+            'share_links' => 50, 'urls' => 40, 'used_in' => 30, 'translations' => 20,
+        ],
+        'setono_sylius_cms.admin.overview.panels' => [
+            'needs_attention' => 40, 'coming_up' => 30, 'translations' => 20, 'drafts_in_progress' => 10,
+        ],
+        'sylius.admin.layout.stylesheets' => ['setono_sylius_cms_menu' => 5],
+    ];
+
+    /**
+     * Admin: a stock slot's block on its template event, setono_sylius_cms.slot.<identifier>
+     */
+    public const SLOT_BLOCK = ['sylius.shop.product.show.right_sidebar', 'setono_sylius_cms.slot.product.after_price'];
+
+    /**
+     * Admin: the item the plugin adds to Sylius's admin menu, and the event the hub's side menu is built on
+     */
+    public const MAIN_MENU_ITEM = 'setono_sylius_cms';
+
+    public const HUB_MENU_EVENT = 'setono_sylius_cms.menu.admin.hub';
+
+    /**
+     * Fixture
+     */
+    public const FIXTURE = 'setono_cms_import';
 }
