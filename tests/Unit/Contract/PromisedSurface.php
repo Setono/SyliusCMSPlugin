@@ -387,7 +387,7 @@ final class PromisedSurface
         // Integrating
         'Publishing\EntryPublisherInterface' => ['publish()'],
         'Media\RefusedFileException' => ['$reason'],
-        'Validation\ValidationError' => ['$block', '$field', '$locale', '$message', '$condition', '$inLayout'],
+        'Validation\ValidationError' => ['__construct()', '$block', '$field', '$locale', '$message', '$condition', '$inLayout'],
 
         // Events
         'Transfer\Import\ImportResult' => ['created()', 'updated()', 'unchanged()', 'unresolvedReferences()'],

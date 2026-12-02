@@ -6,7 +6,9 @@ namespace Setono\SyliusCMSPlugin\Validation;
 
 /**
  * One thing publish refuses, pointing at where it is: a block's field, a block itself, one of a block's visibility
- * conditions or its parameters, one of the layout's fields, an entry field, or the entry
+ * conditions or its parameters, one of the layout's fields, an entry field, or the entry. InvalidEntryException lists
+ * them, and a decorator of EntryPublisherInterface builds them with named arguments. See "Writing content" in
+ * docs/spec/extending.md
  */
 final readonly class ValidationError implements \JsonSerializable
 {
@@ -14,8 +16,6 @@ final readonly class ValidationError implements \JsonSerializable
     public string $message;
 
     /**
-     * @internal
-     *
      * @param string|null $block the key of the block it's in, or null when it's in the entry or the layout
      * @param string|null $field the field it's in, or null when it's about the block, the condition or the entry as a
      *                           whole. In a condition, the field is one of its parameters
