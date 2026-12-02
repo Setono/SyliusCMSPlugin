@@ -19,6 +19,8 @@ use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputArgument;
 use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Routing\Loader\PhpFileLoader;
+use Symfony\Component\Routing\Route;
+use Symfony\Component\Routing\RouteCollection;
 use Twig\TwigFunction;
 
 /**
@@ -192,8 +194,15 @@ final class PromisedSurfaceTest extends AbstractExtensionTestCase
         }
 
         $shop = $loader->load('shop.php');
-        self::assertSame(-1000, $shop->getPriority('setono_sylius_cms_shop_entry'));
         self::assertSame('.+(?<!/)', $shop->get('setono_sylius_cms_shop_entry')?->getRequirement('path'));
+
+        // Its priority of -1000 puts it after a route of -999 an app adds later, and before one of -1001 it added earlier.
+        // The order shows it, as Symfony 6.4.0's RouteCollection has no getPriority()
+        $app = new RouteCollection();
+        $app->add('app_earlier', new Route('/earlier'), -1001);
+        $app->addCollection($shop);
+        $app->add('app_later', new Route('/later'), -999);
+        self::assertSame(['app_later', 'setono_sylius_cms_shop_entry', 'app_earlier'], array_slice(array_keys($app->all()), -3));
     }
 
     /**
