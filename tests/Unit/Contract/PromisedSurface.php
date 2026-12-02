@@ -306,6 +306,23 @@ final class PromisedSurface
     ];
 
     /**
+     * The internal types a promised type may extend, implement or use, as a project never names them
+     */
+    public const INTERNAL_ANCESTORS = [
+        // The base of the promised Products, Taxons and Entries, which declares their max, sources and limit options, which
+        // a project passes by name
+        'Field\ListField',
+        // The pre-events' veto(), which extending.md promises on each event
+        'Event\VetoTrait',
+        // The kinds option of the promised Media and MediaList fields
+        'Field\MediaKindsTrait',
+        // The setters of a stored block's and a stored layout's values, which only the plugin calls
+        'Tree\StoredValuesTrait',
+        // An empty marker of the choices providers whose deleted records a condition keeps
+        'Field\RecordChoicesProviderInterface',
+    ];
+
+    /**
      * The promised types the spec promises only some members of, with those members: methods as "name()", properties
      * as "$name", constants by name and enum cases as "case Name". Their other public and protected members are
      * marked @internal. A promised type not listed here promises every member that isn't marked @internal, and a

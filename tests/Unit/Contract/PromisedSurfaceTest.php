@@ -122,8 +122,8 @@ final class PromisedSurfaceTest extends AbstractExtensionTestCase
     }
 
     /**
-     * A promised member's parameters, return type and property type name promised types only, so a project never has to
-     * reach for an internal one to use it
+     * A promised member's parameters, return type and property type name promised types only, in PHP and in its docblock
+     * (@param, @return, @var and @throws), so a project never has to reach for an internal one to use it
      *
      * @test
      */
@@ -137,10 +137,13 @@ final class PromisedSurfaceTest extends AbstractExtensionTestCase
                     continue;
                 }
 
-                foreach ([$method->getReturnType(), ...array_map(static fn (\ReflectionParameter $parameter): ?\ReflectionType => $parameter->getType(), $method->getParameters())] as $signatureType) {
-                    foreach (self::unpromisedTypes($signatureType) as $unpromised) {
-                        $leaks[] = sprintf('%s::%s() names %s', $type, $method->getName(), $unpromised);
-                    }
+                $names = [
+                    ...self::nativeTypeNames($method->getReturnType()),
+                    ...array_merge(...array_map(static fn (\ReflectionParameter $parameter): array => self::nativeTypeNames($parameter->getType()), $method->getParameters())),
+                    ...self::docblockTypeNames($method->getDocComment(), (string) $method->getFileName(), 'param', 'return', 'throws'),
+                ];
+                foreach (self::unpromised($names) as $unpromised) {
+                    $leaks[] = sprintf('%s::%s() names %s', $type, $method->getName(), $unpromised);
                 }
             }
 
@@ -149,13 +152,70 @@ final class PromisedSurfaceTest extends AbstractExtensionTestCase
                     continue;
                 }
 
-                foreach (self::unpromisedTypes($property->getType()) as $unpromised) {
+                $names = [
+                    ...self::nativeTypeNames($property->getType()),
+                    ...self::docblockTypeNames($property->getDocComment(), self::fileDeclaring($class, $property), 'var'),
+                ];
+                foreach (self::unpromised($names) as $unpromised) {
                     $leaks[] = sprintf('%s::$%s names %s', $type, $property->getName(), $unpromised);
+                }
+            }
+
+            foreach ($class->getReflectionConstants() as $constant) {
+                if ($constant->isPrivate() || self::isInternal($constant) || $constant->getDeclaringClass()->getName() !== $class->getName()) {
+                    continue;
+                }
+
+                foreach (self::unpromised(self::docblockTypeNames($constant->getDocComment(), (string) $class->getFileName(), 'var')) as $unpromised) {
+                    $leaks[] = sprintf('%s::%s names %s', $type, $constant->getName(), $unpromised);
                 }
             }
         }
 
         self::assertSame([], $leaks);
+    }
+
+    /**
+     * A promised type extends, implements and uses promised types only, but for the internal ones that
+     * PromisedSurface::INTERNAL_ANCESTORS lists with its reasons
+     *
+     * @test
+     */
+    public function it_extends_implements_and_uses_no_internal_type_in_a_promised_type_but_the_deliberate_ones(): void
+    {
+        $leaks = [];
+        foreach (PromisedSurface::TYPES as $type) {
+            $class = self::reflect($type);
+
+            $ancestors = $class->getInterfaceNames();
+            for ($ancestor = $class; false !== $ancestor; $ancestor = $ancestor->getParentClass()) {
+                $ancestors = [...$ancestors, ...$ancestor->getTraitNames()];
+                if ($ancestor !== $class) {
+                    $ancestors[] = $ancestor->getName();
+                }
+            }
+
+            foreach (self::unpromised($ancestors) as $unpromised) {
+                if (!in_array($unpromised, PromisedSurface::INTERNAL_ANCESTORS, true)) {
+                    $leaks[] = sprintf('%s extends, implements or uses %s', $type, $unpromised);
+                }
+            }
+        }
+
+        self::assertSame([], $leaks);
+    }
+
+    /**
+     * Every internal type a promised type may extend, implement or use is one that does
+     *
+     * @test
+     */
+    public function it_lists_only_internal_ancestors_a_promised_type_has(): void
+    {
+        foreach (PromisedSurface::INTERNAL_ANCESTORS as $type) {
+            self::assertTrue(self::isInternal(self::reflect($type)), sprintf('%s is marked @internal', $type));
+            self::assertNotContains($type, PromisedSurface::TYPES);
+        }
     }
 
     /**
@@ -417,23 +477,182 @@ final class PromisedSurfaceTest extends AbstractExtensionTestCase
     }
 
     /**
-     * The plugin's own types the type names that aren't promised
+     * The plugin's own types among the fully qualified class names that aren't promised, relative to the plugin's
+     * namespace
+     *
+     * @param list<string> $names
      *
      * @return list<string>
      */
-    private static function unpromisedTypes(?\ReflectionType $type): array
+    private static function unpromised(array $names): array
     {
-        if ($type instanceof \ReflectionUnionType || $type instanceof \ReflectionIntersectionType) {
-            return array_merge(...array_map(self::unpromisedTypes(...), $type->getTypes()));
+        $unpromised = [];
+        foreach ($names as $name) {
+            if (!str_starts_with($name, self::NAMESPACE)) {
+                continue;
+            }
+
+            $relative = substr($name, strlen(self::NAMESPACE));
+            if (!in_array($relative, PromisedSurface::TYPES, true)) {
+                $unpromised[] = $relative;
+            }
         }
 
-        if (!$type instanceof \ReflectionNamedType || $type->isBuiltin() || !str_starts_with($type->getName(), self::NAMESPACE)) {
+        return array_values(array_unique($unpromised));
+    }
+
+    /**
+     * The classes a native type names
+     *
+     * @return list<string>
+     */
+    private static function nativeTypeNames(?\ReflectionType $type): array
+    {
+        if ($type instanceof \ReflectionUnionType || $type instanceof \ReflectionIntersectionType) {
+            return array_merge(...array_map(self::nativeTypeNames(...), $type->getTypes()));
+        }
+
+        return $type instanceof \ReflectionNamedType && !$type->isBuiltin() ? [$type->getName()] : [];
+    }
+
+    /**
+     * The classes, interfaces, traits and enums the types of a docblock's tags name, such as "@param list<Reference>
+     * $references", with the tags' phpstan- and psalm- variants. A name resolves as PHP resolves it in the file, through
+     * its imports and namespace, and counts when a type of that exact name exists, so a pseudo-type such as list or an
+     * array shape's key doesn't
+     *
+     * @return list<string>
+     */
+    private static function docblockTypeNames(string|false $docComment, string $file, string ...$tags): array
+    {
+        if (false === $docComment) {
             return [];
         }
 
-        $name = substr($type->getName(), strlen(self::NAMESPACE));
+        preg_match_all(sprintf('/@(?:phpstan-|psalm-)?(?:%s)\s+(.*)$/m', implode('|', $tags)), $docComment, $matches);
+        [$namespace, $imports] = self::namesIn($file);
 
-        return in_array($name, PromisedSurface::TYPES, true) ? [] : [$name];
+        $names = [];
+        foreach ($matches[1] as $text) {
+            // The type is the text up to the first space outside brackets, without the quoted strings in it
+            $type = (string) preg_replace('/\'[^\']*\'|"[^"]*"/', '', self::typeAtStartOf($text));
+
+            // Names, but not a variable, a part of a hyphenated pseudo-type, a class constant or an array shape's key
+            preg_match_all('/(?<![\w\\\\$-])(?<!::)\\\\?[A-Za-z_]\w*(?:\\\\[A-Za-z_]\w*)*(?![\w\\\\-])(?!\??:(?!:))/', $type, $found);
+            foreach ($found[0] as $name) {
+                $resolved = self::resolve($name, $namespace, $imports);
+                if ((class_exists($resolved) || interface_exists($resolved) || trait_exists($resolved)) && (new \ReflectionClass($resolved))->getName() === $resolved) {
+                    $names[] = $resolved;
+                }
+            }
+        }
+
+        return $names;
+    }
+
+    /**
+     * The type a tag's text starts with: up to the first space outside brackets that doesn't sit inside a union, an
+     * intersection or a callable's return type, such as "Foo | Bar" or "\Closure(): Foo"
+     */
+    private static function typeAtStartOf(string $text): string
+    {
+        $depth = 0;
+        $length = strlen($text);
+        for ($i = 0; $i < $length; ++$i) {
+            if (str_contains('<({[', $text[$i])) {
+                ++$depth;
+            } elseif (str_contains('>)}]', $text[$i])) {
+                --$depth;
+            } elseif (0 === $depth && ctype_space($text[$i])) {
+                $continued = in_array(substr(rtrim(substr($text, 0, $i)), -1), ['|', '&', ':'], true) || in_array(ltrim(substr($text, $i))[0] ?? '', ['|', '&'], true);
+                if (!$continued) {
+                    break;
+                }
+            }
+        }
+
+        return substr($text, 0, $i);
+    }
+
+    /**
+     * @param array<string, string> $imports lowercase alias => fully qualified name
+     */
+    private static function resolve(string $name, string $namespace, array $imports): string
+    {
+        if (str_starts_with($name, '\\')) {
+            return substr($name, 1);
+        }
+
+        $parts = explode('\\', $name, 2);
+        $imported = $imports[strtolower($parts[0])] ?? null;
+        if (null !== $imported) {
+            return $imported . (isset($parts[1]) ? '\\' . $parts[1] : '');
+        }
+
+        return '' === $namespace ? $name : $namespace . '\\' . $name;
+    }
+
+    /**
+     * A PHP file's namespace and its imported classes, by lowercase alias
+     *
+     * @return array{string, array<string, string>}
+     */
+    private static function namesIn(string $file): array
+    {
+        $namespace = '';
+        $imports = [];
+        $tokens = \PhpToken::tokenize((string) file_get_contents($file));
+        $count = count($tokens);
+        $depth = 0;
+        for ($i = 0; $i < $count; ++$i) {
+            if ($tokens[$i]->is(['{', \T_CURLY_OPEN, \T_DOLLAR_OPEN_CURLY_BRACES])) {
+                ++$depth;
+            } elseif ($tokens[$i]->is('}')) {
+                --$depth;
+            } elseif (0 === $depth && $tokens[$i]->is(\T_NAMESPACE)) {
+                $namespace = trim(self::textUpTo($tokens, $i, ';'));
+            } elseif (0 === $depth && $tokens[$i]->is(\T_USE)) {
+                // use Foo\Bar; or use Foo\Bar as Baz; the files in src/ import no functions or constants
+                $statement = trim(self::textUpTo($tokens, $i, ';'));
+                $parts = preg_split('/\s+as\s+/i', $statement);
+                \assert(is_array($parts));
+                $name = ltrim($parts[0], '\\');
+                $imports[strtolower($parts[1] ?? substr((string) strrchr('\\' . $name, '\\'), 1))] = $name;
+            }
+        }
+
+        return [$namespace, $imports];
+    }
+
+    /**
+     * The text of the tokens after the one at $i, up to the given one, moving $i to it
+     *
+     * @param list<\PhpToken> $tokens
+     */
+    private static function textUpTo(array $tokens, int &$i, string $end): string
+    {
+        $text = '';
+        for (++$i; $i < count($tokens) && !$tokens[$i]->is($end); ++$i) {
+            $text .= $tokens[$i]->text;
+        }
+
+        return $text;
+    }
+
+    /**
+     * The file of the class or trait that declares the property
+     *
+     * @param \ReflectionClass<object> $class
+     */
+    private static function fileDeclaring(\ReflectionClass $class, \ReflectionProperty $property): string
+    {
+        foreach ($class->getTraits() as $trait) {
+            if ($trait->hasProperty($property->getName())) {
+                return (string) $trait->getFileName();
+            }
+        }
+
+        return (string) $class->getFileName();
     }
 
     /**
