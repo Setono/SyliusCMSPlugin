@@ -196,12 +196,12 @@ final class VisibleEntriesQueryTest extends KernelTestCase
 
         $queryBuilder = self::query()->createQueryBuilder('page', self::context());
 
-        self::assertSame([VisibleEntriesQueryInterface::ROOT_ALIAS], $queryBuilder->getRootAliases());
-        self::assertSame('entry', VisibleEntriesQueryInterface::ROOT_ALIAS);
+        // ROOT_ALIAS names it
+        self::assertSame(['entry'], $queryBuilder->getRootAliases());
         self::assertSame([], $queryBuilder->getDQLPart('orderBy'));
 
         /** @var list<PageInterface> $found */
-        $found = $queryBuilder->andWhere('entry.uuid = :uuid')->setParameter('uuid', $visible->getUuid())->getQuery()->getResult();
+        $found = $queryBuilder->andWhere(VisibleEntriesQueryInterface::ROOT_ALIAS . '.uuid = :uuid')->setParameter('uuid', $visible->getUuid())->getQuery()->getResult();
 
         self::assertSame([$visible->getUuid()], array_map(static fn (PageInterface $page): string => $page->getUuid(), $found));
     }

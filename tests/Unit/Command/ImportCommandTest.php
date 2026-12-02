@@ -90,7 +90,6 @@ final class ImportCommandTest extends TestCase
         $plan = self::plan(conflicts: [self::conflict(ConflictKind::Draft), self::conflict(ConflictKind::ScheduledPublish), self::conflict(ConflictKind::Stale)]);
 
         self::assertSame(3, $this->exitCodeFor(ImportResult::refused($plan)));
-        self::assertSame(3, ImportCommand::EXIT_CONFLICTS);
     }
 
     /**

@@ -482,7 +482,8 @@ final class PromisedSurfaceTest extends TestCase
     {
         $depth = 0;
         $length = strlen($text);
-        for ($i = 0; $i < $length; ++$i) {
+        $i = 0;
+        for (; $i < $length; ++$i) {
             if (str_contains('<({[', $text[$i])) {
                 ++$depth;
             } elseif (str_contains('>)}]', $text[$i])) {
@@ -551,7 +552,7 @@ final class PromisedSurfaceTest extends TestCase
     /**
      * The text of the tokens after the one at $i, up to the given one, moving $i to it
      *
-     * @param list<\PhpToken> $tokens
+     * @param array<\PhpToken> $tokens
      */
     private static function textUpTo(array $tokens, int &$i, string $end): string
     {
