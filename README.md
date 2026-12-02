@@ -153,7 +153,7 @@ setono_sylius_cms:
 
 To store media elsewhere, define a Flysystem storage in your own `flysystem` config, name it in
 `setono_sylius_cms.media.storage`, and point `Setono\SyliusCMSPlugin\Media\MediaUrlGeneratorInterface` at a service
-that builds the storage's public URLs. The shipped `MediaUrlGenerator` takes a base URL:
+that builds the storage's public URLs. The shipped `Setono\SyliusCMSPlugin\Media\MediaUrlGenerator` takes a base URL:
 
 ```yaml
 # config/packages/setono_sylius_cms.yaml
@@ -173,7 +173,8 @@ setono_sylius_cms:
 services:
     Setono\SyliusCMSPlugin\Media\MediaUrlGeneratorInterface:
         class: Setono\SyliusCMSPlugin\Media\MediaUrlGenerator
-        arguments: ['https://%env(CMS_BUCKET)%.s3.amazonaws.com/cms']
+        arguments:
+            $baseUrl: 'https://%env(CMS_BUCKET)%.s3.amazonaws.com/cms'
 ```
 
 The plugin's LiipImagine loader and resolver read and write through the storage, so image variants follow it. On a

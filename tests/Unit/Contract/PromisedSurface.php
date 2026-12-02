@@ -227,6 +227,7 @@ final class PromisedSurface
         'Media\FocalPoint',
         'Media\ImageFormatsInterface',
         'Media\MediaUrlGeneratorInterface',
+        'Media\MediaUrlGenerator',
 
         // Bestsellers
         'Bestsellers\BestsellersCalculatorInterface',
@@ -382,6 +383,9 @@ final class PromisedSurface
             '$changedAt', 'id()', 'isFromCode()',
         ],
         'Preset\TranslationKey' => ['__construct()', '$key', '$domain', 'trans()'],
+
+        // Images: the default media URL generator, which a project builds with its own base URL
+        'Media\MediaUrlGenerator' => ['__construct()', 'generate()'],
 
         // Bestsellers
         'Bestsellers\CompletedOrdersCalculator' => ['calculate()', 'createQueryBuilder()'],

@@ -898,7 +898,7 @@ interface MediaUrlGeneratorInterface
 }
 ```
 
-It gives the URLs of media items' files, which the permanent URLs redirect to and `<video>` plays, and of the image variants cached beside them, which the default image provider and Liip's resolve step hand out ([Media](media.md#image-processing)). The default builds `/media/cms/{path}`, where the default local storage is served. A project whose storage is elsewhere, such as on S3, aliases the interface to its own service.
+It gives the URLs of media items' files, which the permanent URLs redirect to and `<video>` plays, and of the image variants cached beside them, which the default image provider and Liip's resolve step hand out ([Media](media.md#image-processing)). The default, `Setono\SyliusCMSPlugin\Media\MediaUrlGenerator`, builds `{baseUrl}/{path}`, its constructor `new MediaUrlGenerator(string $baseUrl = '/media/cms')` taking the URL the storage's root is served at, with or without a trailing slash: `/media/cms` is where the default local storage is served. A project whose storage is elsewhere, such as on S3, aliases the interface to the class with its own `$baseUrl`, such as the bucket's or its CDN's, as the [README](../../README.md) shows, or to a service of its own.
 
 ## Bestsellers
 
@@ -1216,7 +1216,7 @@ Events are classes in `Setono\SyliusCMSPlugin\Event`, dispatched synchronously o
 | `EntryPublishScheduled` | `uuid`, `at` | no |
 | `EntryPublishCancelled` | `uuid` | no |
 | `EntryPublishFailed` | `uuid`, `reason` | no |
-| `EntrySettingsChanged` | `uuid`, `changed` (a list of `enabled`, `date_window`, `channels`, `audience`, `homepage`, `position`) | yes |
+| `EntrySettingsChanged` | `uuid`, `changed` (a list of `enabled`, `date_window`, `channels`, `audience`, `homepage`, `position`, in that order, which its constants `ENABLED`, `DATE_WINDOW`, `CHANNELS`, `AUDIENCE`, `HOMEPAGE` and `POSITION` spell) | yes |
 | `EntryDeleted` | `uuid`, `contentType` | yes |
 | `PlacementsChanged` | `snippetUuids`, `slots` | yes |
 | `MediaItemSaved` | `uuid` | yes |
