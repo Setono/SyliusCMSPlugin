@@ -15,8 +15,9 @@ use Setono\SyliusCMSPlugin\Tests\Support\Rendering;
 
 /**
  * The entries references name that the shopper may see. What it loaded for a render context it keeps until the request
- * ends, so an entry's URL, which EntryUrlGeneratorInterface gives only while the shopper may see the entry, costs no
- * query for an entry the page's references loaded. These entries don't exist, so the visible entries query isn't asked
+ * ends, or the entity manager flushes or clears, so an entry's URL, which EntryUrlGeneratorInterface gives only while
+ * the shopper may see the entry, costs no query for an entry the page's references loaded. These entries don't exist,
+ * so the visible entries query isn't asked
  */
 final class EntryReferenceLoaderTest extends TestCase
 {
@@ -63,6 +64,24 @@ final class EntryReferenceLoaderTest extends TestCase
         $loader->load([self::ABOUT], $context);
         $loader->load([self::ABOUT], Rendering::context(customerGroup: '@no_group'));
         $loader->reset();
+        $loader->load([self::ABOUT], $context);
+    }
+
+    /**
+     * A flush may change what the shopper may see, such as a publish, and a clear detaches the entries it loaded
+     *
+     * @test
+     */
+    public function it_loads_again_for_the_same_render_context_once_the_entity_manager_flushes_or_clears(): void
+    {
+        $this->entries->findByUuids([self::ABOUT])->willReturn([])->shouldBeCalledTimes(3);
+        $loader = $this->loader();
+        $context = Rendering::context();
+
+        $loader->load([self::ABOUT], $context);
+        $loader->postFlush();
+        $loader->load([self::ABOUT], $context);
+        $loader->onClear();
         $loader->load([self::ABOUT], $context);
     }
 

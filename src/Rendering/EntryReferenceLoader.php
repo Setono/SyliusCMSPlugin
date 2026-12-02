@@ -19,7 +19,9 @@ use Symfony\Contracts\Service\ResetInterface;
  *
  * What it loaded for a render context it keeps until the request ends, so an entry link's URL, which
  * EntryUrlGeneratorInterface gives only while the shopper may see the entry, costs no query of its own for an entry the
- * page's references loaded
+ * page's references loaded. A flush may change what the shopper may see, such as a publish or an entry's settings
+ * saved, and a clear detaches what it loaded, so it forgets everything on either, and a render context held on to,
+ * such as a project's, sees the change
  *
  * @internal
  */
@@ -56,6 +58,16 @@ final class EntryReferenceLoader implements ReferenceTypeLoaderInterface, ResetI
     public function reset(): void
     {
         $this->loaded = new \WeakMap();
+    }
+
+    public function postFlush(): void
+    {
+        $this->reset();
+    }
+
+    public function onClear(): void
+    {
+        $this->reset();
     }
 
     /**

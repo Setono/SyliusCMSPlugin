@@ -141,6 +141,8 @@
             <argument type="service" id="Setono\SyliusCMSPlugin\Query\VisibleEntriesQueryInterface"/>
 
             <tag name="setono_sylius_cms.reference_type_loader" type="entry"/>
+            <tag name="doctrine.event_listener" event="postFlush"/>
+            <tag name="doctrine.event_listener" event="onClear"/>
             <tag name="kernel.reset" method="reset"/>
         </service>
 

@@ -120,6 +120,26 @@ final class IntegratingTest extends KernelTestCase
     }
 
     /**
+     * A project that holds on to a render context, such as a script that publishes what a PIM sends and prints the URLs,
+     * gets the URL of an entry published since it asked, and none for one disabled since
+     *
+     * @test
+     */
+    public function it_gives_the_url_of_an_entry_published_or_disabled_since_it_was_asked_for_in_the_same_render_context(): void
+    {
+        $page = self::createPage('Imported from the PIM', 'imported-from-the-pim');
+        $context = self::context();
+        self::assertNull(self::integration()->entryUrls->generate($page, $context));
+
+        self::integration()->publisher->publish($page);
+        self::assertSame('/en_US/imported-from-the-pim', self::integration()->entryUrls->generate($page, $context));
+
+        $settings = EntrySettings::of($page);
+        self::integration()->settingsSaver->save($page, new EntrySettings(enabled: false, dateWindow: $settings->dateWindow, channels: $settings->channels, audience: $settings->audience));
+        self::assertNull(self::integration()->entryUrls->generate($page, $context));
+    }
+
+    /**
      * @test
      */
     public function it_uploads_a_media_file_and_answers_with_the_media_item_already_holding_the_same_content(): void
