@@ -119,8 +119,8 @@ final class ImportLimitsTest extends WebTestCase
         self::assertFalse(self::storage()->fileExists($path), 'The zip is deleted once the import finishes');
         $result = self::resultOf($import);
         self::assertSame(ImportStatus::Refused, $result->status);
-        self::assertSame(1, $result->exitCode());
         self::assertNotNull($result->plan);
+        self::assertFalse($result->plan->isRefusedOnlyForConflictsOverwritingResolves(), 'It refused for a reason --overwrite doesn\'t fix');
         self::assertCount(1, $result->plan->refusals);
 
         $crawler = $client->request('GET', sprintf('/admin/cms/transfer/imports/%s', $import->getUuid()));

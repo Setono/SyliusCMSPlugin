@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Setono\SyliusCMSPlugin\Tests\Functional;
 
+use Setono\SyliusCMSPlugin\Command\ImportCommand;
 use Setono\SyliusCMSPlugin\Event\BeforeEntryPublish;
 use Setono\SyliusCMSPlugin\Event\MediaItemReplaced;
 use Setono\SyliusCMSPlugin\Event\MediaItemSaved;
@@ -21,7 +22,6 @@ use Setono\SyliusCMSPlugin\Tests\Support\MediaItems;
 use Setono\SyliusCMSPlugin\Tests\Support\SentMessages;
 use Setono\SyliusCMSPlugin\Tests\Support\TemporaryDirectory;
 use Setono\SyliusCMSPlugin\Transfer\Format\ExportFormat;
-use Setono\SyliusCMSPlugin\Transfer\Import\ImportResult;
 use Symfony\Bundle\FrameworkBundle\Console\Application;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\Console\Command\Command;
@@ -327,7 +327,7 @@ final class ImportMediaTest extends KernelTestCase
 
         $tester = self::import(['path' => $this->exportPicking(self::BANNER)]);
 
-        self::assertSame(ImportResult::EXIT_CONFLICTS, $tester->getStatusCode(), $tester->getDisplay());
+        self::assertSame(ImportCommand::EXIT_CONFLICTS, $tester->getStatusCode(), $tester->getDisplay());
         self::assertStringContainsString('Autumn banner changed here at', self::display($tester));
         self::assertSame($oldPath, self::mediaItem(self::BANNER)?->getPath());
 

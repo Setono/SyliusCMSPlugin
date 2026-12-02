@@ -24,7 +24,7 @@ use Symfony\Contracts\Translation\TranslatorInterface;
 
 /**
  * Imports an export folder or zip. It prints the plan, and the reasons when it refuses, and exits with the code the
- * result maps to (ImportResult::exitCode()), so a dry run works as a gate in CI and deploys. See "Commands" in
+ * result maps to, which a dry run exits with too, so it works as a gate in CI and deploys. See "Commands" in
  * docs/spec/transfer.md and "Console commands" in docs/spec/extending.md
  *
  * @internal
@@ -32,6 +32,11 @@ use Symfony\Contracts\Translation\TranslatorInterface;
 #[AsCommand(name: 'setono:cms:import', description: 'Imports an export folder or zip: picked entries land in their drafts, all or nothing')]
 final class ImportCommand extends Command
 {
+    /**
+     * The exit code when it refused only because of conflicts that --overwrite would resolve
+     */
+    public const EXIT_CONFLICTS = 3;
+
     private const ACTIONS = [
         'created' => ImportAction::Create,
         'updated' => ImportAction::Update,
@@ -85,7 +90,20 @@ final class ImportCommand extends Command
 
         $this->printResult($io, $result, $options);
 
-        return $result->exitCode();
+        return self::exitCode($result);
+    }
+
+    /**
+     * 0 when it applied or the dry run would, 1 when it refused for a reason --overwrite doesn't fix, 2 (Command::INVALID)
+     * for what isn't an export it reads, and 3 when it refused only because of conflicts --overwrite would resolve
+     */
+    private static function exitCode(ImportResult $result): int
+    {
+        return match ($result->status) {
+            ImportStatus::Applied, ImportStatus::WouldApply => Command::SUCCESS,
+            ImportStatus::Invalid => Command::INVALID,
+            ImportStatus::Refused => true === $result->plan?->isRefusedOnlyForConflictsOverwritingResolves() ? self::EXIT_CONFLICTS : Command::FAILURE,
+        };
     }
 
     private function printPlan(SymfonyStyle $io, ImportPlan $plan, bool $overwrite): void
