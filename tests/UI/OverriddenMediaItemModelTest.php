@@ -4,13 +4,10 @@ declare(strict_types=1);
 
 namespace Setono\SyliusCMSPlugin\Tests\UI;
 
-use Doctrine\Persistence\ObjectManager;
 use Playwright\Assertions\Expect;
-use Setono\SyliusCMSPlugin\Repository\MediaItemRepositoryInterface;
 use Setono\SyliusCMSPlugin\Tests\Functional\Fixture\CustomMediaItem\MediaItem;
 use Setono\SyliusCMSPlugin\Tests\Functional\Fixture\OverriddenMediaItemKernel;
 use Setono\SyliusCMSPlugin\Tests\Support\MediaItems;
-use Setono\SyliusCMSPlugin\Tree\StoredBlock;
 
 /**
  * With the media_item model overridden by a project's class, as a project overrides any shipped resource's model, the
@@ -20,8 +17,6 @@ use Setono\SyliusCMSPlugin\Tree\StoredBlock;
 final class OverriddenMediaItemModelTest extends UITestCase
 {
     use MediaItems;
-
-    private const BLOCK = '0193a5be-6f1c-7d2e-9b41-6a8f0c2d3e70';
 
     protected static function getKernelClass(): string
     {
@@ -50,17 +45,12 @@ final class OverriddenMediaItemModelTest extends UITestCase
 
         $uuid = $item->getAttribute('data-media-item');
         self::assertIsString($uuid);
-        /** @var ObjectManager $manager */
-        $manager = self::getContainer()->get('setono_sylius_cms.manager.media_item');
-        $manager->clear();
-        /** @var MediaItemRepositoryInterface $mediaItems */
-        $mediaItems = self::getContainer()->get(MediaItemRepositoryInterface::class);
-        $mediaItem = $mediaItems->findOneByUuid($uuid);
+        $mediaItem = self::reloadedMediaItem($uuid);
         self::assertInstanceOf(MediaItem::class, $mediaItem);
         self::assertSame('Summer sale', $mediaItem->getAltText('en_US'));
 
         // A page's block gets it as the project's class
-        self::createPageWithBlocks('Sale', 'sale', [new StoredBlock(self::BLOCK, 'media_orientation', 1, fields: ['image' => $uuid])], published: true);
+        self::createPageWithBlocks('Sale', 'sale', [self::blockShowing('media_orientation', $uuid)], published: true);
         $page = $this->visit('/en_US/sale');
         Expect::locator($page->locator('.cms-tree .app-media-orientation'))->toHaveText('landscape');
     }

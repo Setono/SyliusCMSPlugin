@@ -4,12 +4,9 @@ declare(strict_types=1);
 
 namespace Setono\SyliusCMSPlugin\Tests\Functional;
 
-use Doctrine\Persistence\ObjectManager;
-use Setono\SyliusCMSPlugin\Repository\MediaItemRepositoryInterface;
 use Setono\SyliusCMSPlugin\Tests\Functional\Admin\Api\MediaApiTestCase;
 use Setono\SyliusCMSPlugin\Tests\Functional\Fixture\CustomMediaItem\MediaItem;
 use Setono\SyliusCMSPlugin\Tests\Functional\Fixture\OverriddenMediaItemKernel;
-use Setono\SyliusCMSPlugin\Tree\StoredBlock;
 use Sylius\Resource\Factory\FactoryInterface;
 
 /**
@@ -19,8 +16,6 @@ use Sylius\Resource\Factory\FactoryInterface;
  */
 final class OverriddenMediaItemModelTest extends MediaApiTestCase
 {
-    private const BLOCK = '0193a5be-6f1c-7d2e-9b41-6a8f0c2d3e70';
-
     /**
      * @test
      */
@@ -47,7 +42,7 @@ final class OverriddenMediaItemModelTest extends MediaApiTestCase
         self::assertCount(1, $answer['created']);
         $uuid = $answer['created'][0]['uuid'];
         self::assertIsString($uuid);
-        self::assertInstanceOf(MediaItem::class, self::reloaded($uuid));
+        self::assertInstanceOf(MediaItem::class, self::reloadedMediaItem($uuid));
 
         $listed = self::json($client, 'GET', '/admin/cms/api/media');
         self::assertResponseIsSuccessful();
@@ -63,7 +58,7 @@ final class OverriddenMediaItemModelTest extends MediaApiTestCase
     {
         $client = self::createClient();
         $uuid = $this->uploadMediaItem('summer-sale.png', self::png(80, 40))->getUuid();
-        self::createPageWithBlocks('Sale', 'sale', [new StoredBlock(self::BLOCK, 'media_orientation', 1, fields: ['image' => $uuid])], published: true);
+        self::createPageWithBlocks('Sale', 'sale', [self::blockShowing('media_orientation', $uuid)], published: true);
 
         $client->request('GET', '/en_US/sale');
 
@@ -75,16 +70,5 @@ final class OverriddenMediaItemModelTest extends MediaApiTestCase
     protected static function getKernelClass(): string
     {
         return OverriddenMediaItemKernel::class;
-    }
-
-    private static function reloaded(string $uuid): object
-    {
-        /** @var ObjectManager $manager */
-        $manager = self::getContainer()->get('setono_sylius_cms.manager.media_item');
-        $manager->clear();
-        /** @var MediaItemRepositoryInterface $mediaItems */
-        $mediaItems = self::getContainer()->get(MediaItemRepositoryInterface::class);
-
-        return $mediaItems->findOneByUuid($uuid) ?? throw new \RuntimeException(sprintf('There is no media item %s', $uuid));
     }
 }
