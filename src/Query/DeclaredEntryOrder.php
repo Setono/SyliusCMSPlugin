@@ -20,6 +20,6 @@ final readonly class DeclaredEntryOrder implements EntryOrderInterface
 
     public function applyTo(QueryBuilder $queryBuilder, string $contentType): void
     {
-        $this->contentTypes->get($contentType)->order->applyTo($queryBuilder, 'entry');
+        $this->contentTypes->get($contentType)->order->applyTo($queryBuilder, VisibleEntriesQueryInterface::ROOT_ALIAS);
     }
 }

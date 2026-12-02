@@ -33,7 +33,7 @@ final readonly class VisibleEntriesQuery implements VisibleEntriesQueryInterface
 
     public function createQueryBuilder(string $contentType, RenderContext $context): QueryBuilder
     {
-        $queryBuilder = $this->entries($contentType, $context)->select('entry');
+        $queryBuilder = $this->entries($contentType, $context)->select(self::ROOT_ALIAS);
         foreach (self::rules() as $condition) {
             $queryBuilder->andWhere($condition);
         }
@@ -87,7 +87,7 @@ final readonly class VisibleEntriesQuery implements VisibleEntriesQueryInterface
         $modelClass = $this->contentTypes->get($contentType)->modelClass;
 
         return EntityManagers::of($this->managerRegistry, $modelClass)->createQueryBuilder()
-            ->from($modelClass, 'entry')
+            ->from($modelClass, self::ROOT_ALIAS)
             ->setParameter('cms_visible_enabled', true, Types::BOOLEAN)
             // The columns hold UTC
             ->setParameter('cms_visible_now', $context->now->setTimezone(new \DateTimeZone('UTC')), Types::DATETIME_IMMUTABLE)

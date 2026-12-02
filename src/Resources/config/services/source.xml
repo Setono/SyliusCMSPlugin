@@ -81,6 +81,7 @@
 
         <service id="Setono\SyliusCMSPlugin\Source\Entry\EntriesFromCollectionSource" class="Setono\SyliusCMSPlugin\Source\Entry\EntriesFromCollectionSource">
             <argument type="service" id="Setono\SyliusCMSPlugin\Query\VisibleEntriesQueryInterface"/>
+            <argument type="service" id="Setono\SyliusCMSPlugin\Query\EntryOrderInterface"/>
             <argument type="service" id="Setono\SyliusCMSPlugin\Registry\ContentTypeRegistryInterface"/>
             <argument type="service" id="Setono\SyliusCMSPlugin\Collection\IndexedFields"/>
 
@@ -89,6 +90,7 @@
 
         <service id="Setono\SyliusCMSPlugin\Source\Entry\EntriesInThisCategorySource" class="Setono\SyliusCMSPlugin\Source\Entry\EntriesInThisCategorySource">
             <argument type="service" id="Setono\SyliusCMSPlugin\Query\VisibleEntriesQueryInterface"/>
+            <argument type="service" id="Setono\SyliusCMSPlugin\Query\EntryOrderInterface"/>
             <argument type="service" id="Setono\SyliusCMSPlugin\Registry\ContentTypeRegistryInterface"/>
             <argument type="service" id="Setono\SyliusCMSPlugin\Collection\Collections"/>
             <argument type="service" id="Setono\SyliusCMSPlugin\Collection\IndexedFields"/>

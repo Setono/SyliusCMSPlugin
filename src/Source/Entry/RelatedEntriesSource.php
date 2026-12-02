@@ -65,11 +65,11 @@ final readonly class RelatedEntriesSource implements SourceInterface, EntryConte
 
         $queryBuilder = $this->visibleEntries->createQueryBuilder($contentType->code, $context);
         $queryBuilder
-            ->andWhere(ReferenceTable::holding($queryBuilder, 'entry', $categoryField->name, $categories))
+            ->andWhere(ReferenceTable::holding($queryBuilder, VisibleEntriesQueryInterface::ROOT_ALIAS, $categoryField->name, $categories))
             ->andWhere('entry.uuid <> :cms_source_host_entry')
             ->setParameter('cms_source_host_entry', $entry->getUuid())
         ;
-        $contentType->order->newestFirst($contentType->modelClass)->applyTo($queryBuilder, 'entry');
+        $contentType->order->newestFirst($contentType->modelClass)->applyTo($queryBuilder, VisibleEntriesQueryInterface::ROOT_ALIAS);
 
         // No collection is fetched with the entries, so the paginator pages the query as it is
         return new QueryAdapter($queryBuilder, false);

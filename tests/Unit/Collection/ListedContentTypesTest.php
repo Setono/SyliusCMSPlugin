@@ -14,6 +14,7 @@ use Setono\SyliusCMSPlugin\Field\ReferenceType;
 use Setono\SyliusCMSPlugin\Model\BlogCategory;
 use Setono\SyliusCMSPlugin\Model\BlogPost;
 use Setono\SyliusCMSPlugin\Model\FaqItem;
+use Setono\SyliusCMSPlugin\Query\DeclaredEntryOrder;
 use Setono\SyliusCMSPlugin\Query\VisibleEntriesQueryInterface;
 use Setono\SyliusCMSPlugin\Rendering\ReferenceMap;
 use Setono\SyliusCMSPlugin\Source\Entry\CollectionChoicesProvider;
@@ -113,8 +114,8 @@ final class ListedContentTypesTest extends TestCase
 
         return new ListedContentTypes(
             Sources::registry([
-                'entries_from_collection' => new EntriesFromCollectionSource($visibleEntries, self::contentTypes(), self::indexedFields()),
-                'entries_in_this_category' => new EntriesInThisCategorySource($visibleEntries, self::contentTypes(), self::collections(), self::indexedFields()),
+                'entries_from_collection' => new EntriesFromCollectionSource($visibleEntries, new DeclaredEntryOrder(self::contentTypes()), self::contentTypes(), self::indexedFields()),
+                'entries_in_this_category' => new EntriesInThisCategorySource($visibleEntries, new DeclaredEntryOrder(self::contentTypes()), self::contentTypes(), self::collections(), self::indexedFields()),
                 'new_posts' => new NewPosts(),
                 'nearby_shops' => new NearbyShops(),
                 'on_sale' => new OnSale(),

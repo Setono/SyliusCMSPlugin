@@ -15,9 +15,14 @@ use Setono\SyliusCMSPlugin\Rendering\RenderContext;
 interface VisibleEntriesQueryInterface
 {
     /**
+     * The query's root alias, which a source builds on and EntryOrderInterface orders
+     */
+    public const ROOT_ALIAS = 'entry';
+
+    /**
      * One content type's entries that are visible in the render context: published, enabled, inside their date window,
      * in the channel, with a translation in the locale that has a title and isn't held back, and in the shopper's
-     * audience. Root alias "entry". No ORDER BY
+     * audience. Root alias ROOT_ALIAS, "entry". No ORDER BY
      */
     public function createQueryBuilder(string $contentType, RenderContext $context): QueryBuilder;
 }

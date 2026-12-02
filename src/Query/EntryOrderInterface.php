@@ -14,7 +14,7 @@ use Doctrine\ORM\QueryBuilder;
 interface EntryOrderInterface
 {
     /**
-     * Orders the query's "entry" alias, the visible entries query's root, by the content type's order, and then by the
+     * Orders the query's "entry" alias, VisibleEntriesQueryInterface::ROOT_ALIAS, by the content type's order, and then by the
      * entry's ID, so entries that tie keep one order and pages never overlap or skip any
      *
      * @throws \InvalidArgumentException when the code has no such content type

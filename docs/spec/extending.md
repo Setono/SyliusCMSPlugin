@@ -598,7 +598,9 @@ namespace Setono\SyliusCMSPlugin\Query;
 
 interface VisibleEntriesQueryInterface
 {
-    /** Root alias "entry". No ORDER BY. */
+    public const ROOT_ALIAS = 'entry';
+
+    /** Root alias ROOT_ALIAS, "entry". No ORDER BY. */
     public function createQueryBuilder(string $contentType, RenderContext $context): QueryBuilder;
 }
 
@@ -625,8 +627,9 @@ namespace Setono\SyliusCMSPlugin\Query;
 interface EntryOrderInterface
 {
     /**
-     * Orders the query's "entry" alias, the visible entries query's root, by the content type's order, and then by the
-     * entry's ID, so entries that tie keep one order and pages never overlap or skip any.
+     * Orders the query's "entry" alias, the visible entries query's root (VisibleEntriesQueryInterface::ROOT_ALIAS), by
+     * the content type's order, and then by the entry's ID, so entries that tie keep one order and pages never overlap
+     * or skip any.
      *
      * @throws \InvalidArgumentException when the code has no such content type
      */
