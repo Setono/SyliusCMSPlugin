@@ -390,8 +390,8 @@ final class PromisedSurface
         'Validation\ValidationError' => ['__construct()', '$block', '$field', '$locale', '$message', '$condition', '$inLayout'],
 
         // Events
-        'Transfer\Import\ImportResult' => ['created()', 'updated()', 'unchanged()', 'unresolvedReferences()'],
-        'Transfer\Import\UnresolvedReference' => ['$uuid', '$label', '$type', '$id'],
+        'Transfer\Import\ImportResult' => ['of()', 'created()', 'updated()', 'unchanged()', 'unresolvedReferences()'],
+        'Transfer\Import\UnresolvedReference' => ['__construct()', '$uuid', '$label', '$type', '$id'],
 
         // Messenger messages: only their class names
         'Publishing\ScheduledPublishDue' => [],

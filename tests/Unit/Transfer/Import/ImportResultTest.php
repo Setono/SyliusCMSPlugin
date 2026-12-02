@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Setono\SyliusCMSPlugin\Tests\Unit\Transfer\Import;
 
 use PHPUnit\Framework\TestCase;
+use Setono\SyliusCMSPlugin\Event\ImportFinished;
 use Setono\SyliusCMSPlugin\Transfer\Import\ConflictKind;
 use Setono\SyliusCMSPlugin\Transfer\Import\ImportAction;
 use Setono\SyliusCMSPlugin\Transfer\Import\ImportConflict;
@@ -14,6 +15,7 @@ use Setono\SyliusCMSPlugin\Transfer\Import\ImportResult;
 use Setono\SyliusCMSPlugin\Transfer\Import\ImportStatus;
 use Setono\SyliusCMSPlugin\Transfer\Import\PlannedRecord;
 use Setono\SyliusCMSPlugin\Transfer\Import\RecordKind;
+use Setono\SyliusCMSPlugin\Transfer\Import\UnresolvedReference;
 use Symfony\Component\Translation\TranslatableMessage;
 
 /**
@@ -71,6 +73,29 @@ final class ImportResultTest extends TestCase
         self::assertSame([self::SNIPPET], $result->created());
         self::assertSame([self::PAGE, self::PRESET], $result->updated());
         self::assertSame([], $result->unchanged());
+    }
+
+    /**
+     * What a listener of ImportFinished reads, as its test builds it. See "Events" in docs/spec/extending.md
+     *
+     * @test
+     */
+    public function it_is_built_with_the_records_and_references_of_an_import_that_applied(): void
+    {
+        $reference = new UnresolvedReference(uuid: self::PAGE, label: 'Autumn sale', type: 'taxon', id: 't_shirts');
+        $result = ImportResult::of(created: [self::SNIPPET], updated: [self::PAGE], unchanged: [self::PRESET], unresolvedReferences: [$reference]);
+
+        self::assertSame([self::SNIPPET], $result->created());
+        self::assertSame([self::PAGE], $result->updated());
+        self::assertSame([self::PRESET], $result->unchanged());
+        self::assertSame([$reference], $result->unresolvedReferences());
+        self::assertSame([self::SNIPPET, self::PAGE], (new ImportFinished($result))->getAffectedUuids());
+
+        $nothing = ImportResult::of();
+        self::assertSame([], $nothing->created());
+        self::assertSame([], $nothing->updated());
+        self::assertSame([], $nothing->unchanged());
+        self::assertSame([], $nothing->unresolvedReferences());
     }
 
     /**
