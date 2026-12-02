@@ -102,12 +102,12 @@ final class WhatsAppLinkTarget implements RefCheckingLinkTargetInterface
 ```
 
 **`refError()`** gives a translation key in the `validators` domain, or `null` for a ref it takes. Publish refuses the
-link with that message, in a Link field and in rich text, for each locale's ref. Check only the ref itself: a record
-that's gone is a broken reference, which the admin flags, not something publish refuses.
+link with that message, in a Link field and in rich text, for each locale's ref. Check only the ref itself: an entry or
+a record that's gone is a broken reference, which the admin flags, not something publish refuses.
 
-## Records the plugin loads
+## Entries and records the plugin loads
 
-A target whose refs refer to entries, products, taxons or media items can have the plugin load them, as the shipped
+A target whose refs refer to entries, or to products, taxons or media items, can have the plugin load them, as the shipped
 `entry`, `product`, `taxon` and `media` targets do: with every other reference of the block tree, one query per type,
 before rendering. Implement `Setono\SyliusCMSPlugin\Link\ReferencingLinkTargetInterface`, here for a product's reviews:
 

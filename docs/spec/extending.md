@@ -727,13 +727,13 @@ interface ReferencingLinkTargetInterface extends LinkTargetInterface
     /** What the ref refers to, or null when it can't refer to anything, such as a UUID that isn't one. */
     public function reference(string $ref): ?Reference;
 
-    /** Where a link to the record leads, or null when it leads nowhere for the shopper, such as an entry without a URL. */
+    /** Where a link to the entry or record leads, or null when it leads nowhere for the shopper, such as an entry without a URL. */
     public function link(object $record, string $ref, RenderContext $context): ?ResolvedLink;
 }
 ```
 
 - **`refError()`** is called on publish for each ref of a link to the target, in a Link field and in rich text, one locale's at a time for a target with `translatableRef: true`. A ref it gives a key for is refused with that message, as `url` refuses a `javascript:` URL. Without it, any ref is taken. A ref whose record is gone isn't refused: it's a broken reference, which the admin flags ([Content model](content-model.md#references)).
-- **`reference()`** says which record a ref refers to: a `Reference` of the type `entry`, `product`, `taxon` or `media_item`, whose `dependency` is `false`, as a link isn't an export's dependency. The Link and rich text handlers' `references()` list it, so it loads with the tree's other references before rendering, with one query per type ([Rendering](rendering.md#rendering-a-block-tree)), and the admin flags a link to a record that was deleted as a broken reference. `link()` then builds the link from the record loaded for the shopper. It isn't called when none loaded, because the record was deleted or the shopper may not see it, and the link doesn't render. The plugin doesn't call `resolve()` for these links: it serves a caller that has only the ref.
+- **`reference()`** says what a ref refers to, an entry, or the record of a product, a taxon or a media item: a `Reference` of the type `entry`, `product`, `taxon` or `media_item`, whose `dependency` is `false`, as a link isn't an export's dependency. The Link and rich text handlers' `references()` list it, so it loads with the tree's other references before rendering, with one query per type ([Rendering](rendering.md#rendering-a-block-tree)), and the admin flags a link to an entry or a record that was deleted as a broken reference. `link()` then builds the link from the entry or record loaded for the shopper, its `$record`. It isn't called when none loaded, because it was deleted or the shopper may not see it, and the link doesn't render. The plugin doesn't call `resolve()` for these links: it serves a caller that has only the ref.
 
 The `entry`, `product`, `taxon` and `media` targets implement `ReferencingLinkTargetInterface`, and `url` implements `RefCheckingLinkTargetInterface`.
 
@@ -944,7 +944,7 @@ interface ReferenceLoaderInterface
 }
 ```
 
-`ReferenceMap` holds the records that references resolve to for the context's shopper, by reference type and id, as a `Reference` names them ([Adding a field type](#adding-a-field-type)). The plugin's loader fills it with the media items, entries, products and taxons it finds, so a reference that's broken, or whose record the shopper may not see, isn't in it. Field type handlers read it from their `HydrationContext`, and a decorator of the loader builds it:
+`ReferenceMap` holds what references resolve to for the context's shopper, by reference type and id, as a `Reference` names them ([Adding a field type](#adding-a-field-type)). The plugin's loader fills it with the media items, entries, products and taxons it finds, so a reference that's broken, or to one the shopper may not see, isn't in it. Field type handlers read it from their `HydrationContext`, and a decorator of the loader builds it:
 
 ```php
 namespace Setono\SyliusCMSPlugin\Rendering;
