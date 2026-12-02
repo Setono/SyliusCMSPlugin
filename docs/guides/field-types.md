@@ -324,12 +324,14 @@ use Setono\SyliusCMSPlugin\Field\Field;
 use Setono\SyliusCMSPlugin\Field\HydrationContext;
 use Setono\SyliusCMSPlugin\Field\InnerBindingFieldHandlerInterface;
 use Symfony\Component\Validator\Context\ExecutionContextInterface;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
-final class FactHandler implements InnerBindingFieldHandlerInterface
+final readonly class FactHandler implements InnerBindingFieldHandlerInterface
 {
     public function __construct(
-        private readonly BindingResolverInterface $bindings,
-        private readonly BindingValidatorInterface $bindingValidator,
+        private BindingResolverInterface $bindings,
+        private BindingValidatorInterface $bindingValidator,
+        private TranslatorInterface $translator,
     ) {
     }
 
@@ -339,15 +341,25 @@ final class FactHandler implements InnerBindingFieldHandlerInterface
             'type' => 'object',
             'properties' => [
                 'label' => ['type' => 'string'],
-                'value' => ['oneOf' => [['type' => 'string'], ['type' => 'object', 'required' => ['$bind', '$params', '$fallback']]]],
+                // A text, or a binding in its place
+                'value' => ['oneOf' => [['type' => 'string'], ['type' => 'object', 'required' => [StoredBinding::BIND, StoredBinding::PARAMS, StoredBinding::FALLBACK]]]],
             ],
             'required' => ['label', 'value'],
+            'additionalProperties' => false,
+            // The field control's own strings, translated in the admin user's locale. It takes the builder's own strings,
+            // such as "Fallback", from .builder.trans()
+            'x-cms-options' => [
+                'strings' => [
+                    'label' => $this->translator->trans('app.cms.fact.label'),
+                    'value' => $this->translator->trans('app.cms.fact.value'),
+                ],
+            ],
         ];
     }
 
     public function hydrate(Field $field, mixed $value, HydrationContext $context): ?FactValue
     {
-        if (!self::fits($value)) {
+        if (!self::isFact($value)) {
             return null;
         }
 
@@ -355,7 +367,7 @@ final class FactHandler implements InnerBindingFieldHandlerInterface
         $binding = StoredBinding::fromValue($value['value']);
         $shown = null === $binding ? $value['value'] : $this->bindings->resolve($binding, $field->fieldType()->bindable, $context) ?? $binding->fallback;
 
-        return null === $shown ? null : new FactValue($value['label'], (string) $shown);
+        return is_string($shown) || is_int($shown) || is_float($shown) ? new FactValue($value['label'], (string) $shown) : null;
     }
 
     public function bindings(Field $field, mixed $value): iterable
@@ -376,7 +388,7 @@ final class FactHandler implements InnerBindingFieldHandlerInterface
             return;
         }
 
-        if (!self::fits($value)) {
+        if (!self::isFact($value)) {
             $context->buildViolation('app.cms.fact.invalid')->addViolation();
 
             return;
@@ -389,21 +401,22 @@ final class FactHandler implements InnerBindingFieldHandlerInterface
     }
 
     /**
-     * A label, and a text or a binding whose fallback is a text or null
+     * A label, and a text or a binding whose fallback is a text or null, and nothing else
      *
      * @phpstan-assert-if-true array{label: string, value: string|array<string, mixed>} $value
      */
-    private static function fits(mixed $value): bool
+    private static function isFact(mixed $value): bool
     {
-        if (!is_array($value) || !is_string($value['label'] ?? null)) {
+        if (!is_array($value) || !is_string($value['label'] ?? null) || [] !== array_diff(array_keys($value), ['label', 'value'])) {
             return false;
         }
 
-        if (!StoredBinding::isBinding($value['value'] ?? null)) {
-            return is_string($value['value'] ?? null);
+        $shown = $value['value'] ?? null;
+        if (!StoredBinding::isBinding($shown)) {
+            return is_string($shown);
         }
 
-        $binding = StoredBinding::fromValue($value['value']);
+        $binding = StoredBinding::fromValue($shown);
 
         return null !== $binding && (null === $binding->fallback || is_string($binding->fallback));
     }

@@ -54,10 +54,11 @@ final readonly class FactHandler implements InnerBindingFieldHandlerInterface
 
     public function hydrate(Field $field, mixed $value, HydrationContext $context): ?FactValue
     {
-        if (!self::fits($value)) {
+        if (!self::isFact($value)) {
             return null;
         }
 
+        // The property's value, or the fallback when it's empty, such as on a page without a product
         $binding = StoredBinding::fromValue($value['value']);
         $shown = null === $binding ? $value['value'] : $this->bindings->resolve($binding, $field->fieldType()->bindable, $context) ?? $binding->fallback;
 
@@ -82,7 +83,7 @@ final readonly class FactHandler implements InnerBindingFieldHandlerInterface
             return;
         }
 
-        if (!self::fits($value)) {
+        if (!self::isFact($value)) {
             $context->buildViolation('app.cms.fact.invalid')->addViolation();
 
             return;
@@ -95,11 +96,11 @@ final readonly class FactHandler implements InnerBindingFieldHandlerInterface
     }
 
     /**
-     * A label, and a text or a binding whose fallback is a text or null
+     * A label, and a text or a binding whose fallback is a text or null, and nothing else
      *
      * @phpstan-assert-if-true array{label: string, value: string|array<string, mixed>} $value
      */
-    private static function fits(mixed $value): bool
+    private static function isFact(mixed $value): bool
     {
         if (!is_array($value) || !is_string($value['label'] ?? null) || [] !== array_diff(array_keys($value), ['label', 'value'])) {
             return false;
