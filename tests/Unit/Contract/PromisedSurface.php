@@ -5,15 +5,18 @@ declare(strict_types=1);
 namespace Setono\SyliusCMSPlugin\Tests\Unit\Contract;
 
 /**
- * The types docs/spec/extending.md promises, by class name relative to Setono\SyliusCMSPlugin. Every other type in src/
- * is marked @internal. A promised type's members marked @internal aren't promised. See "How to read it" in
- * docs/spec/README.md
+ * What docs/spec/extending.md promises: the types, by class name relative to Setono\SyliusCMSPlugin, those with members
+ * of theirs in TYPES and those whose class names alone are promised in CLASS_NAMES, and the names of the rest. Every
+ * other type in src/ is marked @internal. A promised type's members marked @internal aren't promised. See "How to read
+ * it" in docs/spec/README.md
  */
 final class PromisedSurface
 {
+    /**
+     * The types promised with members of theirs, grouped as extending.md's sections
+     */
     public const TYPES = [
         // The model
-        'SetonoSyliusCMSPlugin',
         'Attribute\Allow',
         'Attribute\AsBindableProperty',
         'Attribute\AsConditionKind',
@@ -156,11 +159,9 @@ final class PromisedSurface
         'Field\MediaList',
         'Field\Number',
         'Field\Product',
-        'Field\Products',
         'Field\RichText',
         'Field\Snippet',
         'Field\Taxon',
-        'Field\Taxons',
         'Field\Text',
         'Field\Textarea',
         'Field\Toggle',
@@ -290,13 +291,32 @@ final class PromisedSurface
         'Transfer\Import\ImportResult',
         'Transfer\Import\UnresolvedReference',
 
-        // Messenger messages: their class names
+        // Twig: cms_pagination()'s value
+        'Collection\Pagination',
+        'Collection\PageLink',
+    ];
+
+    /**
+     * The promised types whose class names alone are promised: their own public and protected members are all marked
+     *
+     * @internal. PromisedSurfaceTest checks them as types, as TYPES are, and as types with no promised member, as MEMBERS
+     * lists them
+     */
+    public const CLASS_NAMES = [
+        // The model: the bundle class, which an app registers in config/bundles.php, its methods the kernel's
+        'SetonoSyliusCMSPlugin',
+
+        // Field types whose options are those of their internal base, ListField
+        'Field\Products',
+        'Field\Taxons',
+
+        // Messenger messages, which a project routes by class name
         'Publishing\ScheduledPublishDue',
         'Media\DeleteReplacedFile',
         'Transfer\Import\RunImport',
         'Transfer\Import\AbandonImport',
 
-        // Admin: the cms_admin_* functions' return types, whose members are internal
+        // Admin: the cms_admin_* functions' return types, which a project hands on to the functions that take them
         'Admin\EntryRow',
         'Admin\TranslationChip',
         'Admin\WhereItShowsGrid',
@@ -311,8 +331,6 @@ final class PromisedSurface
         'Admin\ChannelCompleteness',
         'Registry\ContentTypeMetadata',
         'Collection\CollectionMetadata',
-        'Collection\Pagination',
-        'Collection\PageLink',
         'Tree\SnippetUse',
     ];
 
@@ -334,15 +352,12 @@ final class PromisedSurface
     ];
 
     /**
-     * The promised types the spec promises only some members of, with those members: methods as "name()", properties
+     * The types of TYPES the spec promises only some members of, with those members: methods as "name()", properties
      * as "$name", constants by name and enum cases as "case Name". Their other public and protected members are
-     * marked @internal. A promised type not listed here promises every member that isn't marked @internal, and a
-     * shipped model's properties are internal.
+     * marked @internal. A type of TYPES not listed here promises every member that isn't marked @internal, but for a
+     * shipped model's properties, which are internal, and those of CLASS_NAMES promise none.
      */
     public const MEMBERS = [
-        // The model: the bundle class, which an app registers by name, its methods the kernel's
-        'SetonoSyliusCMSPlugin' => [],
-
         // Resources: the entry repository's one promised member
         'Repository\EntryRepositoryInterface' => ['findReferencing()'],
         'Factory\EntryChannelFactoryInterface' => ['createForEntry()'],
@@ -362,8 +377,6 @@ final class PromisedSurface
         // Field types
         'Field\Choice' => ['__construct()', '$choices', '$multiple', '$choicesProvider'],
         'Field\Entries' => ['__construct()', '$contentType', '$categoriesOf', '$indexed', 'handledBy()'],
-        'Field\Products' => [],
-        'Field\Taxons' => [],
         'Targeting\ChannelChoicesProvider' => ['getChoices()'],
         'Targeting\LocaleChoicesProvider' => ['getChoices()'],
         'Targeting\CustomerGroupChoicesProvider' => ['getChoices()'],
@@ -412,33 +425,30 @@ final class PromisedSurface
         'Transfer\Import\ImportResult' => ['of()', 'created()', 'updated()', 'unchanged()', 'unresolvedReferences()'],
         'Transfer\Import\UnresolvedReference' => ['__construct()', '$uuid', '$label', '$type', '$id'],
 
-        // Messenger messages: only their class names
-        'Publishing\ScheduledPublishDue' => [],
-        'Media\DeleteReplacedFile' => [],
-        'Transfer\Import\RunImport' => [],
-        'Transfer\Import\AbandonImport' => [],
-
         // Twig: cms_pagination()'s value, which only the plugin builds
         'Collection\Pagination' => ['$pager', '$links', '$previous', '$next', 'entries()'],
         'Collection\PageLink' => ['$page', '$url', '$current'],
-
-        // Admin: the cms_admin_* functions' return types, whose members are internal
-        'Admin\EntryRow' => [],
-        'Admin\TranslationChip' => [],
-        'Admin\WhereItShowsGrid' => [],
-        'Admin\EntryUrl' => [],
-        'Admin\ChannelHomepage' => [],
-        'Admin\EntryShareLink' => [],
-        'Admin\ShareLinkTarget' => [],
-        'Admin\EntryPlacementsSection' => [],
-        'Admin\NeedsAttentionGroups' => [],
-        'Admin\ProblemGroup' => [],
-        'Admin\ComingUpEvent' => [],
-        'Admin\ChannelCompleteness' => [],
-        'Registry\ContentTypeMetadata' => [],
-        'Collection\CollectionMetadata' => [],
-        'Tree\SnippetUse' => [],
     ];
+
+    /**
+     * Every promised type: TYPES and CLASS_NAMES
+     *
+     * @return list<string>
+     */
+    public static function types(): array
+    {
+        return [...self::TYPES, ...self::CLASS_NAMES];
+    }
+
+    /**
+     * The promised types the spec promises only some members of, or none, with those members: MEMBERS and CLASS_NAMES
+     *
+     * @return array<string, list<string>>
+     */
+    public static function partlyPromised(): array
+    {
+        return self::MEMBERS + array_fill_keys(self::CLASS_NAMES, []);
+    }
 
     /**
      * Twig

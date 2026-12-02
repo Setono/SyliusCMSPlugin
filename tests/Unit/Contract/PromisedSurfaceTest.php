@@ -45,7 +45,7 @@ final class PromisedSurfaceTest extends AbstractExtensionTestCase
      */
     public function it_keeps_every_promised_type_and_marks_none_internal(): void
     {
-        foreach (PromisedSurface::TYPES as $type) {
+        foreach (PromisedSurface::types() as $type) {
             self::assertFalse(self::isInternal(self::reflect($type)), sprintf('The promised type %s isn\'t marked @internal', $type));
         }
     }
@@ -55,7 +55,8 @@ final class PromisedSurfaceTest extends AbstractExtensionTestCase
      */
     public function it_lists_each_promised_type_once(): void
     {
-        self::assertSame(array_values(array_unique(PromisedSurface::TYPES)), PromisedSurface::TYPES);
+        self::assertSame(array_values(array_unique(PromisedSurface::types())), PromisedSurface::types());
+        self::assertSame([], array_values(array_intersect(array_keys(PromisedSurface::MEMBERS), PromisedSurface::CLASS_NAMES)), 'A type whose class name alone is promised has no promised members');
     }
 
     /**
@@ -63,7 +64,7 @@ final class PromisedSurfaceTest extends AbstractExtensionTestCase
      */
     public function it_marks_every_type_it_does_not_promise_internal(): void
     {
-        $promised = array_flip(PromisedSurface::TYPES);
+        $promised = array_flip(PromisedSurface::types());
         $unmarked = [];
         foreach (self::types() as $type) {
             if (!isset($promised[$type]) && !self::isInternal(self::reflect($type))) {
@@ -71,7 +72,7 @@ final class PromisedSurfaceTest extends AbstractExtensionTestCase
             }
         }
 
-        self::assertSame([], $unmarked, 'Every type in src/ is promised in docs/spec/extending.md, and listed in PromisedSurface::TYPES, or marked @internal');
+        self::assertSame([], $unmarked, 'Every type in src/ is promised in docs/spec/extending.md, and listed in PromisedSurface::TYPES or CLASS_NAMES, or marked @internal');
     }
 
     /**
@@ -79,8 +80,8 @@ final class PromisedSurfaceTest extends AbstractExtensionTestCase
      */
     public function it_keeps_the_promised_members_of_a_type_it_promises_only_some_members_of_and_marks_the_others_internal(): void
     {
-        foreach (PromisedSurface::MEMBERS as $type => $promised) {
-            self::assertContains($type, PromisedSurface::TYPES, sprintf('%s is a promised type', $type));
+        foreach (PromisedSurface::partlyPromised() as $type => $promised) {
+            self::assertContains($type, PromisedSurface::types(), sprintf('%s is a promised type', $type));
 
             $members = self::members(self::reflect($type));
             foreach ($promised as $name) {
@@ -105,7 +106,7 @@ final class PromisedSurfaceTest extends AbstractExtensionTestCase
      */
     public function it_marks_the_properties_of_the_shipped_models_internal(): void
     {
-        foreach (PromisedSurface::TYPES as $type) {
+        foreach (PromisedSurface::types() as $type) {
             $class = self::reflect($type);
             if (!str_starts_with($type, 'Model\\') || $class->isInterface()) {
                 continue;
@@ -130,7 +131,7 @@ final class PromisedSurfaceTest extends AbstractExtensionTestCase
     public function it_names_no_internal_type_in_a_promised_member_s_signature(): void
     {
         $leaks = [];
-        foreach (PromisedSurface::TYPES as $type) {
+        foreach (PromisedSurface::types() as $type) {
             $class = self::reflect($type);
             foreach ($class->getMethods() as $method) {
                 if ($method->isPrivate() || self::isInternal($method) || $method->getDeclaringClass()->getName() !== $class->getName()) {
@@ -184,7 +185,7 @@ final class PromisedSurfaceTest extends AbstractExtensionTestCase
     public function it_extends_implements_and_uses_no_internal_type_in_a_promised_type_but_the_deliberate_ones(): void
     {
         $leaks = [];
-        foreach (PromisedSurface::TYPES as $type) {
+        foreach (PromisedSurface::types() as $type) {
             $class = self::reflect($type);
 
             $ancestors = $class->getInterfaceNames();
@@ -214,7 +215,7 @@ final class PromisedSurfaceTest extends AbstractExtensionTestCase
     {
         foreach (PromisedSurface::INTERNAL_ANCESTORS as $type) {
             self::assertTrue(self::isInternal(self::reflect($type)), sprintf('%s is marked @internal', $type));
-            self::assertNotContains($type, PromisedSurface::TYPES);
+            self::assertNotContains($type, PromisedSurface::types());
         }
     }
 
@@ -493,7 +494,7 @@ final class PromisedSurfaceTest extends AbstractExtensionTestCase
             }
 
             $relative = substr($name, strlen(self::NAMESPACE));
-            if (!in_array($relative, PromisedSurface::TYPES, true)) {
+            if (!in_array($relative, PromisedSurface::types(), true)) {
                 $unpromised[] = $relative;
             }
         }
