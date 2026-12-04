@@ -13,11 +13,11 @@ use Setono\SyliusCMSPlugin\Value\ItemList;
 use Symfony\Component\Validator\Context\ExecutionContextInterface;
 
 /**
- * Handles the list fields, Products, Taxons and Entries, hand-picked or filled by a source.
+ * Handles the list fields, Products, Taxons and Entries and a project's own, hand-picked or filled by a source.
  *
  * A hand-picked list is an array of codes, hydrated as the items from the references loaded before rendering, in the
- * editor's order. Those references were loaded through the visible-products and visible-taxons queries, so an item the
- * shopper may not see, or that was deleted, is left out, and the list's count is right. Every hand-picked item shows,
+ * editor's order. The plugin loads products, taxons and entries through the visible queries, so an item the shopper may
+ * not see, or that was deleted, is left out, and the list's count is right. Every hand-picked item shows,
  * whatever the field's limit.
  *
  * A list a source fills is {"$source": code, "$params": {…}, "$limit": n}, hydrated as a list that resolves the source

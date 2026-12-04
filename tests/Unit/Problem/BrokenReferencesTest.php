@@ -13,9 +13,12 @@ use Setono\SyliusCMSPlugin\Model\Page;
 use Setono\SyliusCMSPlugin\Problem\BrokenReferences;
 use Setono\SyliusCMSPlugin\Rendering\ReferenceTypeLoaderInterface;
 use Setono\SyliusCMSPlugin\Repository\EntryRepositoryInterface;
+use Setono\SyliusCMSPlugin\Tests\Support\RecordFields;
+use Setono\SyliusCMSPlugin\Tests\Unit\Rendering\Fixture\Brand;
 use Sylius\Component\Core\Model\Channel;
 use Sylius\Component\Core\Model\Product;
 use Symfony\Component\DependencyInjection\ServiceLocator;
+use Symfony\Component\PropertyAccess\PropertyAccess;
 
 /**
  * Content refers to Sylius's records by their codes and to the CMS's by their UUIDs (ADR 0002). See "References" in
@@ -75,7 +78,8 @@ final class BrokenReferencesTest extends TestCase
     }
 
     /**
-     * A CMS record by its UUID and any other by its code, after the former ones, each once
+     * A record by the field its reference type loader names, such as a CMS record's UUID or a project's brand's code, and
+     * any other Sylius record by its code, after the former ones, each once
      *
      * @test
      */
@@ -83,14 +87,17 @@ final class BrokenReferencesTest extends TestCase
     {
         $product = new Product();
         $product->setCode('MUG');
+        $channel = new Channel();
+        $channel->setCode('OUTLET');
         $mediaItem = new MediaItem();
         $page = new Page();
+        $references = $this->references();
 
         self::assertSame(
-            ['OLD', 'MUG', $mediaItem->getUuid(), $page->getUuid()],
-            BrokenReferences::idsOf([$product, $mediaItem, $page, $product, new Channel(), new \stdClass()], ['OLD', 'MUG']),
+            ['OLD', 'MUG', 'OUTLET', $mediaItem->getUuid(), $page->getUuid(), 'ACME'],
+            $references->idsOf([$product, $channel, $mediaItem, $page, $product, new Brand('ACME'), new Channel(), new \stdClass()], ['OLD', 'MUG']),
         );
-        self::assertSame([], BrokenReferences::idsOf([new Channel()]));
+        self::assertSame([], $references->idsOf([new Channel()]));
     }
 
     private function references(
@@ -107,6 +114,7 @@ final class BrokenReferencesTest extends TestCase
             $loaders['media_item'] = static fn (): ReferenceTypeLoaderInterface => $mediaItems;
         }
 
-        return new BrokenReferences(new ServiceLocator($loaders), $entries ?? $this->prophesize(EntryRepositoryInterface::class)->reveal());
+        // From the shipped loaders and a project's
+        return new BrokenReferences(new ServiceLocator($loaders), $entries ?? $this->prophesize(EntryRepositoryInterface::class)->reveal(), PropertyAccess::createPropertyAccessor(), RecordFields::shipped() + [Brand::class => ['code']]);
     }
 }

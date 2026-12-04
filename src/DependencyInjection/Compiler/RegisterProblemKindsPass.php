@@ -10,8 +10,11 @@ use Setono\SyliusCMSPlugin\Problem\ProblemCountListener;
 use Setono\SyliusCMSPlugin\Problem\ProblemCountProvider;
 use Setono\SyliusCMSPlugin\Problem\ProblemCountUpdater;
 use Setono\SyliusCMSPlugin\Problem\ProblemFinder;
+use Setono\SyliusCMSPlugin\Problem\ProblemKindInterface;
 use Setono\SyliusCMSPlugin\Problem\ReferenceProblemKindInterface;
+use Setono\SyliusCMSPlugin\Problem\ReferenceTypesProblemKindInterface;
 use Setono\SyliusCMSPlugin\Problem\TimeDependentProblemKindInterface;
+use Setono\SyliusCMSPlugin\Registry\AttributeReader;
 use Symfony\Component\Config\Resource\FileResource;
 use Symfony\Component\DependencyInjection\Argument\IteratorArgument;
 use Symfony\Component\DependencyInjection\Compiler\CompilerPassInterface;
@@ -21,12 +24,14 @@ use Symfony\Component\DependencyInjection\Reference;
 
 /**
  * Hands the problem kinds, the services tagged setono_sylius_cms.problem_kind, to the problem finder, which the
- * overview page reads every kind through, and those whose tag has `lint: true` to setono:cms:lint. The time-dependent
- * kinds go to the problem count provider, which finds their problems when it reads the counts, and the others to the
- * problem count updater, which stores theirs, with their classes and a hash of each one's file to the fingerprint of
- * what the counts depend on, so a deploy that changes a kind's code counts every entry again.
- * Those of them about references go to the problem count listener, with the classes they reference and the fields
- * they refer to them by. A tag's `priority` orders them. See "Problems" in docs/spec/admin.md
+ * overview page reads every kind through, and those whose class has #[AsProblemKind(lint: true)] to setono:cms:lint.
+ * The time-dependent kinds go to the problem count provider, which finds their problems when it reads the counts, and
+ * the others to the problem count updater, which stores theirs, with their classes and a hash of each one's file to the
+ * fingerprint of what the counts depend on, so a deploy that changes a kind's code counts every entry again.
+ * Those of them about references go to the problem count listener, each with the classes it reads and the fields it
+ * refers to them by, which for a kind about every reference type include the records RegisterReferenceTypeLoadersPass
+ * gathered. A tag's `priority` orders them. See "Problem kinds" in docs/spec/extending.md and "Problems"
+ * in docs/spec/admin.md
  *
  * @internal
  */
@@ -39,18 +44,18 @@ final class RegisterProblemKindsPass implements CompilerPassInterface
     public function process(ContainerBuilder $container): void
     {
         $kinds = $this->findAndSortTaggedServices(self::TAG, $container);
+        $classes = TaggedClasses::of($container, self::TAG, 'problem kind');
+        $linted = self::linted($kinds, $classes);
 
         if ($container->hasDefinition(ProblemFinder::class)) {
             $container->getDefinition(ProblemFinder::class)->setArgument(0, new IteratorArgument($kinds));
         }
 
         if ($container->hasDefinition(LintCommand::class)) {
-            $linted = array_values(array_filter($kinds, static fn (Reference $kind): bool => self::isLinted($container, (string) $kind)));
             $container->getDefinition(LintCommand::class)->setArgument(5, new IteratorArgument($linted));
         }
 
         // A time-dependent kind's problems are found when the counts are read, and every other kind's are stored
-        $classes = TaggedClasses::of($container, self::TAG, 'problem kind');
         $timeDependent = $stored = [];
         foreach ($kinds as $kind) {
             if (is_a($classes[(string) $kind], TimeDependentProblemKindInterface::class, true)) {
@@ -74,47 +79,51 @@ final class RegisterProblemKindsPass implements CompilerPassInterface
 
         // What the kinds about references read is known now, so a flush is checked without building a kind
         if ($container->hasDefinition(ProblemCountListener::class)) {
-            $referenceKinds = $referenceKindClasses = $referencedClasses = [];
+            $recordFields = RegisterReferenceTypeLoadersPass::recordFields($container);
+            $referenceKinds = $references = [];
             foreach ($stored as $kind) {
-                $class = $classes[(string) $kind];
-                if (is_a($class, ReferenceProblemKindInterface::class, true)) {
-                    $referenceKinds[] = $kind;
-                    $referenceKindClasses[] = $class;
-                    $referencedClasses = [...$referencedClasses, ...$class::getReferencedClasses()];
+                $id = (string) $kind;
+                $kindReferences = self::referencesOf($classes[$id], $recordFields);
+                if (null !== $kindReferences) {
+                    $referenceKinds[$id] = $kind;
+                    $references[$id] = $kindReferences;
                 }
             }
 
             $container->getDefinition(ProblemCountListener::class)
                 ->setArgument(1, new IteratorArgument($referenceKinds))
-                ->setArgument(2, array_values(array_unique($referencedClasses)))
-                ->setArgument(3, self::referenceFields($referenceKindClasses))
+                ->setArgument(2, $references)
             ;
         }
     }
 
     /**
-     * The referenced classes that every kind about them refers to by a field, with those fields, so a write of one that
-     * neither deletes it nor changes a field counts nothing. A class any kind reads every write of is left out
+     * What a kind about what entries reference reads, or null for a kind that reads only the entry: each class, with the
+     * fields entries refer to its records by, or null when any write of one counts. A kind about every reference type
+     * reads the records of each reference type loader too, by the field its loader names
      *
-     * @param list<class-string<ReferenceProblemKindInterface>> $kinds
+     * @param class-string $kind
+     * @param array<class-string, list<string>> $recordFields
      *
-     * @return array<class-string, list<string>>
+     * @return array<class-string, list<string>|null>|null
      */
-    private static function referenceFields(array $kinds): array
+    private static function referencesOf(string $kind, array $recordFields): ?array
     {
-        /** @var array<class-string, list<string>|null> $fields null for a class whose every write counts */
-        $fields = [];
-        foreach ($kinds as $kind) {
-            $byClass = $kind::getReferenceFields();
+        $references = null;
+        if (is_a($kind, ReferenceProblemKindInterface::class, true)) {
+            $fields = $kind::getReferenceFields();
+            $references = [];
             foreach ($kind::getReferencedClasses() as $class) {
-                $field = $byClass[$class] ?? null;
-                $fields[$class] = null === $field || (array_key_exists($class, $fields) && null === $fields[$class])
-                    ? null
-                    : array_values(array_unique([...$fields[$class] ?? [], ...(array) $field]));
+                $field = $fields[$class] ?? null;
+                $references[$class] = is_string($field) ? [$field] : $field;
             }
         }
 
-        return array_filter($fields, static fn (?array $classFields): bool => null !== $classFields);
+        if (is_a($kind, ReferenceTypesProblemKindInterface::class, true)) {
+            $references = ($references ?? []) + $recordFields;
+        }
+
+        return $references;
     }
 
     /**
@@ -144,17 +153,33 @@ final class RegisterProblemKindsPass implements CompilerPassInterface
     }
 
     /**
-     * A kind is linted when any of its tags says so, as a project's kind can carry the tag that autoconfiguration adds
-     * beside its own
+     * The kinds whose class has #[AsProblemKind(lint: true)], in their order. Autoconfiguration tags a class for the
+     * attribute alone, so one that isn't a problem kind fails here rather than when the admin first reads it
+     *
+     * @param array<Reference> $kinds
+     * @param array<string, class-string> $classes by service id
+     *
+     * @return list<Reference>
      */
-    private static function isLinted(ContainerBuilder $container, string $id): bool
+    private static function linted(array $kinds, array $classes): array
     {
-        foreach ($container->getDefinition($id)->getTag(self::TAG) as $attributes) {
-            if (is_array($attributes) && true === ($attributes['lint'] ?? false)) {
-                return true;
+        $linted = [];
+        foreach ($kinds as $kind) {
+            $class = $classes[(string) $kind];
+            $attribute = AttributeReader::problemKind($class);
+            if (null === $attribute) {
+                continue;
+            }
+
+            if (!is_a($class, ProblemKindInterface::class, true)) {
+                throw new \LogicException(sprintf('The class %s has #[AsProblemKind], so it must implement %s', $class, ProblemKindInterface::class));
+            }
+
+            if ($attribute->lint) {
+                $linted[] = $kind;
             }
         }
 
-        return false;
+        return $linted;
     }
 }

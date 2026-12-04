@@ -8,6 +8,8 @@ use Setono\SyliusCMSPlugin\Attribute\AsBindableProperty;
 use Setono\SyliusCMSPlugin\Attribute\AsConditionKind;
 use Setono\SyliusCMSPlugin\Attribute\AsContextResolver;
 use Setono\SyliusCMSPlugin\Attribute\AsLinkTarget;
+use Setono\SyliusCMSPlugin\Attribute\AsProblemKind;
+use Setono\SyliusCMSPlugin\Attribute\AsReferenceTypeLoader;
 use Setono\SyliusCMSPlugin\Attribute\AsSource;
 use Setono\SyliusCMSPlugin\Attribute\AsUpgrader;
 use Setono\SyliusCMSPlugin\Attribute\BlockType;
@@ -27,11 +29,7 @@ final class AttributeReader
      */
     public static function blockType(string $class): ?BlockType
     {
-        foreach ((new \ReflectionClass($class))->getAttributes(BlockType::class) as $attribute) {
-            return $attribute->newInstance();
-        }
-
-        return null;
+        return self::attribute(new \ReflectionClass($class), BlockType::class);
     }
 
     /**
@@ -39,11 +37,7 @@ final class AttributeReader
      */
     public static function upgrader(string $class): ?AsUpgrader
     {
-        foreach ((new \ReflectionClass($class))->getAttributes(AsUpgrader::class) as $attribute) {
-            return $attribute->newInstance();
-        }
-
-        return null;
+        return self::attribute(new \ReflectionClass($class), AsUpgrader::class);
     }
 
     /**
@@ -51,11 +45,7 @@ final class AttributeReader
      */
     public static function conditionKind(string $class): ?AsConditionKind
     {
-        foreach ((new \ReflectionClass($class))->getAttributes(AsConditionKind::class) as $attribute) {
-            return $attribute->newInstance();
-        }
-
-        return null;
+        return self::attribute(new \ReflectionClass($class), AsConditionKind::class);
     }
 
     /**
@@ -63,11 +53,7 @@ final class AttributeReader
      */
     public static function contextResolver(string $class): ?AsContextResolver
     {
-        foreach ((new \ReflectionClass($class))->getAttributes(AsContextResolver::class) as $attribute) {
-            return $attribute->newInstance();
-        }
-
-        return null;
+        return self::attribute(new \ReflectionClass($class), AsContextResolver::class);
     }
 
     /**
@@ -75,11 +61,7 @@ final class AttributeReader
      */
     public static function bindableProperty(string $class): ?AsBindableProperty
     {
-        foreach ((new \ReflectionClass($class))->getAttributes(AsBindableProperty::class) as $attribute) {
-            return $attribute->newInstance();
-        }
-
-        return null;
+        return self::attribute(new \ReflectionClass($class), AsBindableProperty::class);
     }
 
     /**
@@ -87,11 +69,23 @@ final class AttributeReader
      */
     public static function linkTarget(string $class): ?AsLinkTarget
     {
-        foreach ((new \ReflectionClass($class))->getAttributes(AsLinkTarget::class) as $attribute) {
-            return $attribute->newInstance();
-        }
+        return self::attribute(new \ReflectionClass($class), AsLinkTarget::class);
+    }
 
-        return null;
+    /**
+     * @param class-string $class
+     */
+    public static function problemKind(string $class): ?AsProblemKind
+    {
+        return self::attribute(new \ReflectionClass($class), AsProblemKind::class);
+    }
+
+    /**
+     * @param class-string $class
+     */
+    public static function referenceTypeLoader(string $class): ?AsReferenceTypeLoader
+    {
+        return self::attribute(new \ReflectionClass($class), AsReferenceTypeLoader::class);
     }
 
     /**
@@ -99,11 +93,7 @@ final class AttributeReader
      */
     public static function source(string $class): ?AsSource
     {
-        foreach ((new \ReflectionClass($class))->getAttributes(AsSource::class) as $attribute) {
-            return $attribute->newInstance();
-        }
-
-        return null;
+        return self::attribute(new \ReflectionClass($class), AsSource::class);
     }
 
     /**
@@ -111,11 +101,7 @@ final class AttributeReader
      */
     public static function layout(string $class): ?Layout
     {
-        foreach ((new \ReflectionClass($class))->getAttributes(Layout::class) as $attribute) {
-            return $attribute->newInstance();
-        }
-
-        return null;
+        return self::attribute(new \ReflectionClass($class), Layout::class);
     }
 
     /**
@@ -124,9 +110,27 @@ final class AttributeReader
     public static function contentType(string $class): ?ContentType
     {
         for ($reflection = new \ReflectionClass($class); false !== $reflection; $reflection = $reflection->getParentClass()) {
-            foreach ($reflection->getAttributes(ContentType::class) as $attribute) {
-                return $attribute->newInstance();
+            $contentType = self::attribute($reflection, ContentType::class);
+            if (null !== $contentType) {
+                return $contentType;
             }
+        }
+
+        return null;
+    }
+
+    /**
+     * @template T of object
+     *
+     * @param \ReflectionClass<object> $class
+     * @param class-string<T> $attribute
+     *
+     * @return T|null
+     */
+    private static function attribute(\ReflectionClass $class, string $attribute): ?object
+    {
+        foreach ($class->getAttributes($attribute) as $found) {
+            return $found->newInstance();
         }
 
         return null;

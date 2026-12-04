@@ -45,12 +45,12 @@ final readonly class SameTaxonProductsSource implements SourceInterface
         }
 
         $queryBuilder = $this->visibleProducts->createQueryBuilder($context)
-            ->andWhere('product <> :cms_source_host_product')
+            ->andWhere(VisibleProductsQueryInterface::ROOT_ALIAS . ' <> :cms_source_host_product')
             ->setParameter('cms_source_host_product', $product)
         ;
         $this->taxonFilter->keepInTaxon($queryBuilder, $taxon, false);
         $this->taxonFilter->orderByPosition($queryBuilder, $taxon, false);
-        $queryBuilder->addOrderBy('product.id', 'ASC');
+        $queryBuilder->addOrderBy(VisibleProductsQueryInterface::ROOT_ALIAS . '.id', 'ASC');
 
         // No collection is fetched with the products, so the paginator pages the query as it is
         return new QueryAdapter($queryBuilder, false);

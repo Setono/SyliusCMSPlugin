@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Setono\SyliusCMSPlugin\Rendering;
 
 use Doctrine\Persistence\ManagerRegistry;
+use Setono\SyliusCMSPlugin\Attribute\AsReferenceTypeLoader;
+use Setono\SyliusCMSPlugin\Field\ReferenceType;
 use Setono\SyliusCMSPlugin\Query\VisibleTaxonsQueryInterface;
 use Sylius\Component\Core\Model\TaxonInterface;
 
@@ -14,6 +16,7 @@ use Sylius\Component\Core\Model\TaxonInterface;
  *
  * @internal
  */
+#[AsReferenceTypeLoader(type: ReferenceType::TAXON, of: TaxonInterface::class, by: 'code')]
 final readonly class TaxonReferenceLoader implements ReferenceTypeLoaderInterface
 {
     /**
@@ -31,11 +34,11 @@ final readonly class TaxonReferenceLoader implements ReferenceTypeLoaderInterfac
         /** @var list<TaxonInterface> $taxons */
         $taxons = $this->visibleTaxons->createQueryBuilder($context)
             // What a taxon's tile and link show, so a Taxons block runs no query per taxon
-            ->leftJoin('taxon.translations', 'cms_taxon_translation')
+            ->leftJoin(VisibleTaxonsQueryInterface::ROOT_ALIAS . '.translations', 'cms_taxon_translation')
             ->addSelect('cms_taxon_translation')
-            ->leftJoin('taxon.images', 'cms_taxon_image')
+            ->leftJoin(VisibleTaxonsQueryInterface::ROOT_ALIAS . '.images', 'cms_taxon_image')
             ->addSelect('cms_taxon_image')
-            ->andWhere('taxon.code IN (:cms_codes)')
+            ->andWhere(VisibleTaxonsQueryInterface::ROOT_ALIAS . '.code IN (:cms_codes)')
             ->setParameter('cms_codes', $ids)
             ->getQuery()
             ->getResult()

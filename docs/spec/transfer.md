@@ -240,7 +240,7 @@ An entry created separately in each environment has two UUIDs, so it's two entri
 
 ## References that don't resolve
 
-References that don't resolve in the target import unchanged: Sylius codes the target lacks (products, taxons, channels, customer groups, locales, including those of media items' alt text, product attributes) and CMS UUIDs that are neither exported nor present. The dry run and the import's result list them, and the admin flags them as broken references ([Admin](admin.md#problems)).
+References that don't resolve in the target import unchanged: Sylius codes the target lacks (products, taxons, channels, customer groups, locales, including those of media items' alt text, product attributes), CMS UUIDs that are neither exported nor present, and the ids of a project's own records that its [reference type loader](extending.md#reference-types) doesn't find. The dry run and the import's result list them, and the admin flags them as broken references ([Admin](admin.md#problems)).
 
 ## Code the target must have
 

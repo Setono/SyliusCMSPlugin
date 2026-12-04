@@ -33,15 +33,16 @@ final readonly class VisibleProductsQuery implements VisibleProductsQueryInterfa
     public function createQueryBuilder(RenderContext $context): QueryBuilder
     {
         return EntityManagers::of($this->managerRegistry, $this->productClass)->createQueryBuilder()
-            ->select('product')
-            ->from($this->productClass, 'product')
-            ->andWhere('product.enabled = :cms_visible_enabled')
+            ->select(self::ROOT_ALIAS)
+            ->from($this->productClass, self::ROOT_ALIAS)
+            ->andWhere(self::ROOT_ALIAS . '.enabled = :cms_visible_enabled')
             ->setParameter('cms_visible_enabled', true, Types::BOOLEAN)
-            ->andWhere(':cms_visible_channel MEMBER OF product.channels')
+            ->andWhere(':cms_visible_channel MEMBER OF ' . self::ROOT_ALIAS . '.channels')
             ->setParameter('cms_visible_channel', $context->channel)
             ->andWhere(sprintf(
-                'EXISTS (SELECT cms_visible_translation.id FROM %s cms_visible_translation WHERE cms_visible_translation.translatable = product AND cms_visible_translation.locale = :cms_visible_locale)',
+                'EXISTS (SELECT cms_visible_translation.id FROM %s cms_visible_translation WHERE cms_visible_translation.translatable = %s AND cms_visible_translation.locale = :cms_visible_locale)',
                 $this->productTranslationClass,
+                self::ROOT_ALIAS,
             ))
             ->setParameter('cms_visible_locale', $context->localeCode)
         ;

@@ -14,7 +14,6 @@ use Setono\SyliusCMSPlugin\Field\MediaListHandler;
 use Setono\SyliusCMSPlugin\Field\RichTextHandler;
 use Setono\SyliusCMSPlugin\Field\TextHandler;
 use Setono\SyliusCMSPlugin\Field\ToggleHandler;
-use Setono\SyliusCMSPlugin\Model\EntryInterface;
 use Setono\SyliusCMSPlugin\Model\EntryTranslation;
 use Setono\SyliusCMSPlugin\Model\MediaItem;
 use Setono\SyliusCMSPlugin\Model\MediaItemInterface;
@@ -32,6 +31,7 @@ use Setono\SyliusCMSPlugin\Registry\LayoutRegistry;
 use Setono\SyliusCMSPlugin\Rendering\ReferenceTypeLoaderInterface;
 use Setono\SyliusCMSPlugin\Repository\EntryRepositoryInterface;
 use Setono\SyliusCMSPlugin\Tests\Support\Links;
+use Setono\SyliusCMSPlugin\Tests\Support\RecordFields;
 use Setono\SyliusCMSPlugin\Tests\Unit\Problem\Kind\Fixture\Kiosk;
 use Setono\SyliusCMSPlugin\Tests\Unit\Registry\Fixture\Shop;
 use Setono\SyliusCMSPlugin\Tests\Unit\Registry\Fixture\ShopTranslation;
@@ -43,10 +43,9 @@ use Setono\SyliusCMSPlugin\Tree\StoredLayout;
 use Setono\SyliusCMSPlugin\Tree\StoredTree;
 use Setono\SyliusCMSPlugin\Tree\TreeValues;
 use Sylius\Component\Core\Model\Product;
-use Sylius\Component\Core\Model\ProductInterface;
 use Sylius\Component\Core\Model\Taxon;
-use Sylius\Component\Core\Model\TaxonInterface;
 use Symfony\Component\DependencyInjection\ServiceLocator;
+use Symfony\Component\PropertyAccess\PropertyAccess;
 use Symfony\Component\Translation\TranslatableMessage;
 
 final class BrokenReferenceTest extends TestCase
@@ -212,7 +211,6 @@ final class BrokenReferenceTest extends TestCase
         $entries = $this->prophesize(EntryRepositoryInterface::class);
         $entries->findReferencing([self::KEPT, self::DELETED])->willReturn([$page]);
 
-        self::assertContains(MediaItemInterface::class, BrokenReference::getReferencedClasses());
         self::assertSame([$page], [...$this->kind($this->prophesize(ReferenceTypeLoaderInterface::class)->reveal(), $entries->reveal())->findEntriesReferencing([
             self::mediaItem(self::KEPT),
             new \stdClass(),
@@ -236,17 +234,16 @@ final class BrokenReferenceTest extends TestCase
         $entries = $this->prophesize(EntryRepositoryInterface::class);
         $entries->findReferencing([$linked->getUuid(), 'T_SHIRT', 'SHIRTS'])->willReturn([$page]);
 
-        self::assertSame([MediaItemInterface::class, EntryInterface::class, ProductInterface::class, TaxonInterface::class], BrokenReference::getReferencedClasses());
         self::assertSame([$page], [...$this->kind($this->prophesize(ReferenceTypeLoaderInterface::class)->reveal(), $entries->reveal())->findEntriesReferencing([$linked, $product, $taxon])]);
     }
 
     /**
-     * Fields refer to them by UUID and code, so only deleting one or changing those counts the entries again, and a
-     * changed code's former value still finds the entries that referred to it
+     * It reads the records of every reference type a loader loads, by the field references name them by
+     * (RegisterProblemKindsPassTest), and a changed code's former value still finds the entries that referred to it
      *
      * @test
      */
-    public function it_refers_to_records_by_uuid_and_code_and_finds_the_entries_that_refer_to_a_former_code_too(): void
+    public function it_reads_the_records_of_every_reference_type_and_finds_the_entries_that_refer_to_a_former_code_too(): void
     {
         $page = new Page();
         $product = new Product();
@@ -254,10 +251,6 @@ final class BrokenReferenceTest extends TestCase
         $entries = $this->prophesize(EntryRepositoryInterface::class);
         $entries->findReferencing(['SHIRT', 'T_SHIRT'])->willReturn([$page]);
 
-        self::assertSame(
-            [MediaItemInterface::class => 'uuid', EntryInterface::class => 'uuid', ProductInterface::class => 'code', TaxonInterface::class => 'code'],
-            BrokenReference::getReferenceFields(),
-        );
         self::assertSame([$page], [...$this->kind($this->prophesize(ReferenceTypeLoaderInterface::class)->reveal(), $entries->reveal())->findEntriesReferencing([$product], ['SHIRT', 'T_SHIRT'])]);
     }
 
@@ -333,6 +326,8 @@ final class BrokenReferenceTest extends TestCase
                     'product' => static fn (): ReferenceTypeLoaderInterface => $products,
                 ]),
                 $entries ?? $this->prophesize(EntryRepositoryInterface::class)->reveal(),
+                PropertyAccess::createPropertyAccessor(),
+                RecordFields::shipped(),
             ),
         );
     }

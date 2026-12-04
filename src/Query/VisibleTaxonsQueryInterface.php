@@ -14,7 +14,12 @@ use Setono\SyliusCMSPlugin\Rendering\RenderContext;
 interface VisibleTaxonsQueryInterface
 {
     /**
-     * Root alias "taxon". No ORDER BY
+     * The query's root alias, which a source builds on
+     */
+    public const ROOT_ALIAS = 'taxon';
+
+    /**
+     * Root alias ROOT_ALIAS, "taxon". No ORDER BY
      */
     public function createQueryBuilder(RenderContext $context): QueryBuilder;
 }

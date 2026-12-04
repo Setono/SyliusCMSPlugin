@@ -44,7 +44,7 @@ final readonly class BestsellersSource implements SourceInterface
 
         // A channel has one score per product, so each product joins one row at most
         $queryBuilder = $this->visibleProducts->createQueryBuilder($context)
-            ->innerJoin($this->scoreClass, 'cms_source_score', 'WITH', 'cms_source_score.productCode = product.code AND cms_source_score.channelCode = :cms_source_score_channel_code')
+            ->innerJoin($this->scoreClass, 'cms_source_score', 'WITH', sprintf('cms_source_score.productCode = %s.code AND cms_source_score.channelCode = :cms_source_score_channel_code', VisibleProductsQueryInterface::ROOT_ALIAS))
             ->setParameter('cms_source_score_channel_code', $context->channel->getCode())
         ;
 
@@ -54,7 +54,7 @@ final readonly class BestsellersSource implements SourceInterface
 
         $queryBuilder
             ->addOrderBy('cms_source_score.score', 'DESC')
-            ->addOrderBy('product.id', 'ASC')
+            ->addOrderBy(VisibleProductsQueryInterface::ROOT_ALIAS . '.id', 'ASC')
         ;
 
         // No collection is fetched with the products, so the paginator pages the query as it is

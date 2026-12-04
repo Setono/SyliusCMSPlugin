@@ -57,24 +57,26 @@ final readonly class OnSaleSource implements SourceInterface
             throw new \InvalidArgumentException(sprintf('The on sale source takes %s, got %s', OnSaleParams::class, $params::class));
         }
 
-        // The products the shopper may see in the channel and locale, with the root alias "product"
+        // The products the shopper may see in the channel and locale, rooted at VisibleProductsQueryInterface::ROOT_ALIAS
+        $product = VisibleProductsQueryInterface::ROOT_ALIAS;
         $queryBuilder = $this->visibleProducts->createQueryBuilder($context)
             ->andWhere(sprintf(
-                'EXISTS (SELECT app_pricing.id FROM %s app_pricing INNER JOIN app_pricing.productVariant app_variant WHERE app_variant.product = product AND app_variant.enabled = true AND app_pricing.channelCode = :app_channel AND app_pricing.originalPrice > app_pricing.price)',
+                'EXISTS (SELECT app_pricing.id FROM %s app_pricing INNER JOIN app_pricing.productVariant app_variant WHERE app_variant.product = %s AND app_variant.enabled = true AND app_pricing.channelCode = :app_channel AND app_pricing.originalPrice > app_pricing.price)',
                 ChannelPricingInterface::class,
+                $product,
             ))
             ->setParameter('app_channel', $context->channel->getCode())
         ;
 
         if (null !== $params->taxon) {
             $queryBuilder
-                ->innerJoin('product.productTaxons', 'app_product_taxon', 'WITH', 'app_product_taxon.taxon = :app_taxon')
+                ->innerJoin($product . '.productTaxons', 'app_product_taxon', 'WITH', 'app_product_taxon.taxon = :app_taxon')
                 ->setParameter('app_taxon', $params->taxon)
             ;
         }
 
         // A stable order that ends in a unique tie-breaker, so pages never overlap
-        $queryBuilder->addOrderBy('product.createdAt', 'DESC')->addOrderBy('product.id', 'DESC');
+        $queryBuilder->addOrderBy($product . '.createdAt', 'DESC')->addOrderBy($product . '.id', 'DESC');
 
         return new QueryAdapter($queryBuilder, false);
     }
@@ -99,8 +101,8 @@ Autoconfiguration registers it, and autowiring gives it its dependencies, as for
   SQL, and an `ArrayAdapter` for an empty list.
 - **It builds on the visible queries.** `VisibleProductsQueryInterface`, `VisibleTaxonsQueryInterface` and
   `VisibleEntriesQueryInterface` (all in `Setono\SyliusCMSPlugin\Query`) keep only what the shopper may see in the channel
-  and locale. Their root aliases are `product`, `taxon` and `entry`, and they have no `ORDER BY`. Prefix your own aliases
-  and parameters, such as `app_`, so they never clash with theirs.
+  and locale. Their root aliases are `product`, `taxon` and `entry`, each its interface's `ROOT_ALIAS` constant, and they
+  have no `ORDER BY`. Prefix your own aliases and parameters, such as `app_`, so they never clash with theirs.
 - **Its order is stable and ends in a unique tie-breaker**, such as the ID, so pages never overlap or skip items.
 - **It reads the channel, locale, customer and time only from the `RenderContext`**, which the builder's preview sets as
   editors choose.

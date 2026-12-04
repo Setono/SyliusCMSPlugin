@@ -7,7 +7,7 @@ How list fields are filled when content is shown: hand-picked lists, the shipped
 
 ## List fields
 
-A list field (Products, Taxons or Entries) is filled one of two ways, chosen in the builder's "Filled by" select ([Content model](content-model.md#fields)):
+A list field (Products, Taxons, Entries, or a project's list field of its own records, [Extending](extending.md#a-list-field-of-a-projects-records)) is filled one of two ways, chosen in the builder's "Filled by" select ([Content model](content-model.md#fields)):
 
 - **Hand-picked**, offered first. The editor picks items and orders them. It's stored as a plain array of codes or UUIDs. Hand-picked isn't a registered source and can't be disabled.
 - **A source** of the same kind, such as Bestsellers. The editor picks the source, fills in its parameters inline, and sets how many items show. It's stored as `{"$source": …, "$params": …, "$limit": …}` ([Content model](content-model.md#field-values)).
@@ -46,6 +46,8 @@ The plugin provides one query each for the entries, products and taxons a shoppe
 | `VisibleEntriesQueryInterface` | `entry` | One content type's entries that are [visible](content-model.md#when-an-entry-shows): published, enabled, inside their date window, in the channel, with a translation in the locale that isn't held back, and in the shopper's audience. |
 | `VisibleProductsQueryInterface` | `product` | Products that are enabled, in the channel and translated into the locale, mirroring Sylius's own shop listing. |
 | `VisibleTaxonsQueryInterface` | `taxon` | Taxons that are enabled. |
+
+Each interface names its root alias in its `ROOT_ALIAS` constant, which a source builds on.
 
 Published content is the only content in the entry rows, so the entries query needs no stage filter ([ADR 0009](../adr/0009-published-content-stays-in-the-rows-and-a-draft-is-json-beside-it.md)). The audience is a SQL condition on the audience mode and its group codes, with `@guest` and `@no_group` for shoppers without a group ([ADR 0010](../adr/0010-entries-have-an-audience-not-visibility-conditions.md)).
 

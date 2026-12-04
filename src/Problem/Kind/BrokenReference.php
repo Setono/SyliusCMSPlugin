@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace Setono\SyliusCMSPlugin\Problem\Kind;
 
+use Setono\SyliusCMSPlugin\Attribute\AsProblemKind;
 use Setono\SyliusCMSPlugin\Field\Reference;
 use Setono\SyliusCMSPlugin\Field\RichText;
 use Setono\SyliusCMSPlugin\Model\EntryInterface;
-use Setono\SyliusCMSPlugin\Model\MediaItemInterface;
 use Setono\SyliusCMSPlugin\Problem\BrokenReferences;
 use Setono\SyliusCMSPlugin\Problem\Fix;
 use Setono\SyliusCMSPlugin\Problem\Problem;
-use Setono\SyliusCMSPlugin\Problem\ReferenceProblemKindInterface;
+use Setono\SyliusCMSPlugin\Problem\ReferenceTypesProblemKindInterface;
 use Setono\SyliusCMSPlugin\Problem\Severity;
 use Setono\SyliusCMSPlugin\Registry\BlockTypeRegistryInterface;
 use Setono\SyliusCMSPlugin\Registry\ContentTypeFields;
@@ -21,22 +21,22 @@ use Setono\SyliusCMSPlugin\Registry\FieldReader;
 use Setono\SyliusCMSPlugin\Registry\LayoutRegistryInterface;
 use Setono\SyliusCMSPlugin\Tree\FoundReference;
 use Setono\SyliusCMSPlugin\Tree\ReferenceFinder;
-use Sylius\Component\Core\Model\ProductInterface;
-use Sylius\Component\Core\Model\TaxonInterface;
 use Symfony\Component\Translation\TranslatableMessage;
 
 /**
  * A reference in a field of a block, of the layout or of the entry itself to a record that was deleted, such as a media
  * item, or the product a link leads to: a broken reference, an error. Rendering skips it, so the field is empty, the
  * list leaves it out, the link isn't rendered or a link in rich text shows as plain text (ADR 0002). It's fixed in the
- * builder, at the block and in the locale of the value it's in. Each reference type with a loader is checked with one query per entry. A
- * media item, entry, product or taxon deleted, or one whose UUID or code changes, has the entries that may refer to it
- * counted again; other writes of them run no query. See "References" in docs/spec/content-model.md and "Problems" in
+ * builder, at the block and in the locale of the value it's in. Each reference type with a loader is checked with one
+ * query per entry, a project's own as the shipped ones. A record of one deleted, such as a media item, entry, product or
+ * taxon, or one whose UUID or code changes, has the entries that may refer to it counted again; other writes of them
+ * run no query. See "References" in docs/spec/content-model.md and "Problems" in
  * docs/spec/admin.md
  *
  * @internal
  */
-final readonly class BrokenReference implements ReferenceProblemKindInterface
+#[AsProblemKind(lint: true)]
+final readonly class BrokenReference implements ReferenceTypesProblemKindInterface
 {
     public const CODE = 'broken_reference';
 
@@ -48,25 +48,6 @@ final readonly class BrokenReference implements ReferenceProblemKindInterface
         private BrokenReferences $brokenReferences,
         private ContentTypeFields $contentTypeFields = new ContentTypeFields(new FieldReader()),
     ) {
-    }
-
-    public static function getReferencedClasses(): array
-    {
-        return [MediaItemInterface::class, EntryInterface::class, ProductInterface::class, TaxonInterface::class];
-    }
-
-    /**
-     * Fields refer to them by their UUIDs and codes (ADR 0002), so only deleting one or changing those breaks or mends a
-     * reference: its existence is all this kind reads, and not whether it's enabled or published
-     */
-    public static function getReferenceFields(): array
-    {
-        return [
-            MediaItemInterface::class => 'uuid',
-            EntryInterface::class => 'uuid',
-            ProductInterface::class => 'code',
-            TaxonInterface::class => 'code',
-        ];
     }
 
     public function findEntriesReferencing(array $referenced, array $formerValues = []): iterable

@@ -36,6 +36,7 @@ use Setono\SyliusCMSPlugin\Tests\Unit\Registry\Fixture\Landing;
 use Setono\SyliusCMSPlugin\Tests\Unit\Registry\Fixture\Recipe;
 use Setono\SyliusCMSPlugin\Tests\Unit\Registry\Fixture\RecipeLanding;
 use Setono\SyliusCMSPlugin\Tests\Unit\Registry\Fixture\Standard;
+use Setono\SyliusCMSPlugin\Tests\Unit\Rendering\Fixture\Brand;
 use Setono\SyliusCMSPlugin\Tests\Unit\Source\Fixture\Clearance;
 use Setono\SyliusCMSPlugin\Tests\Unit\Source\Fixture\OnSale;
 use Sylius\Component\Core\Model\ProductInterface;
@@ -47,6 +48,12 @@ final class ProblemCountFingerprintTest extends TestCase
 
     /** The classes of the kinds whose problems are stored, each with a hash of its file */
     private const KINDS = [UnknownBlockType::class => 'a1b2', MisfitValue::class => 'c3d4'];
+
+    /** The reference type loaders, by type, each with the class of its records and the field references name them by */
+    private const REFERENCE_TYPES = [
+        'app_brand' => ['of' => Brand::class, 'by' => 'code'],
+        'product' => ['of' => ProductInterface::class, 'by' => 'code'],
+    ];
 
     private const BLOCK_TYPES = ['heading' => Heading::class, 'spacer' => Spacer::class];
 
@@ -95,6 +102,9 @@ final class ProblemCountFingerprintTest extends TestCase
     {
         yield 'a problem kind added' => [self::fingerprint(kinds: [...self::KINDS, self::class => 'e5f6'])];
         yield 'a problem kind\'s code changed' => [self::fingerprint(kinds: [MisfitValue::class => 'e5f6'] + self::KINDS)];
+        yield 'a reference type loader removed' => [self::fingerprint(referenceTypes: ['product' => self::REFERENCE_TYPES['product']])];
+        yield 'a reference type loader\'s records changed' => [self::fingerprint(referenceTypes: ['app_brand' => ['of' => \stdClass::class, 'by' => 'code']] + self::REFERENCE_TYPES)];
+        yield 'a reference type loader\'s records referred to by another field' => [self::fingerprint(referenceTypes: ['app_brand' => ['of' => Brand::class, 'by' => 'uuid']] + self::REFERENCE_TYPES)];
         yield 'a block type removed' => [self::fingerprint(blockTypes: ['heading' => Heading::class])];
         yield 'a block type switched off' => [self::fingerprint(disabledBlockTypes: ['spacer'])];
         yield 'a content type removed' => [self::fingerprint(contentTypes: ['page' => self::CONTENT_TYPES['page']])];
@@ -150,6 +160,7 @@ final class ProblemCountFingerprintTest extends TestCase
 
     /**
      * @param array<class-string, string> $kinds
+     * @param array<string, array{of: class-string, by: string}> $referenceTypes
      * @param array<string, class-string>|BlockTypeRegistryInterface $blockTypes
      * @param list<string> $disabledBlockTypes
      * @param array<string, array{model: class-string<EntryInterface>, translation: class-string|null, resource: string}> $contentTypes
@@ -163,6 +174,7 @@ final class ProblemCountFingerprintTest extends TestCase
      */
     private static function fingerprint(
         array $kinds = self::KINDS,
+        array $referenceTypes = self::REFERENCE_TYPES,
         array|BlockTypeRegistryInterface $blockTypes = self::BLOCK_TYPES,
         array $disabledBlockTypes = [],
         array $contentTypes = self::CONTENT_TYPES,
@@ -177,6 +189,7 @@ final class ProblemCountFingerprintTest extends TestCase
     ): ProblemCountFingerprint {
         return new ProblemCountFingerprint(
             $kinds,
+            $referenceTypes,
             is_array($blockTypes) ? new BlockTypeRegistry($blockTypes, new FieldReader(), $disabledBlockTypes) : $blockTypes,
             new ContentTypeRegistry($contentTypes),
             new LayoutRegistry($layouts, new FieldReader(), disabled: $disabledLayouts),

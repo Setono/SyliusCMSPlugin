@@ -14,7 +14,12 @@ use Setono\SyliusCMSPlugin\Rendering\RenderContext;
 interface VisibleProductsQueryInterface
 {
     /**
-     * Root alias "product". No ORDER BY
+     * The query's root alias, which a source builds on
+     */
+    public const ROOT_ALIAS = 'product';
+
+    /**
+     * Root alias ROOT_ALIAS, "product". No ORDER BY
      */
     public function createQueryBuilder(RenderContext $context): QueryBuilder;
 }

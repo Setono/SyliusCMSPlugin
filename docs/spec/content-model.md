@@ -132,8 +132,9 @@ Content refers to Sylius entities by code and to CMS records by UUID, never by I
 | Entry (in an Entry or Entries field, or a link) | its UUID | a link: not pulled in |
 | Snippet (in a Snippet field) | its UUID | a dependency: pulled in |
 | Media item | its UUID | a dependency: pulled in |
+| A project's own record, of a [reference type](extending.md#reference-types) of its own | the field its loader names, such as its code | left as it is |
 
-A reference that no longer resolves is a **broken reference**. Rendering skips it: the field is empty, the list leaves it out and the link isn't rendered. The admin flags it ([Admin](admin.md#problems)). When a record is deleted, the entries that refer to it are counted again at once: those holding it in their tree, their draft, an indexed field, or the column of an Entry or Snippet field of their content type's own. One held only in the JSON column of an own list field that isn't indexed is flagged once that entry is counted again, as no portable query searches JSON columns. A deleted customer group in a condition or an audience matches nobody ([Targeting](targeting.md)).
+A reference that no longer resolves is a **broken reference**. Rendering skips it: the field is empty, the list leaves it out and the link isn't rendered. The admin flags it ([Admin](admin.md#problems)), for a project's own reference type too. When a record is deleted, the entries that refer to it are counted again at once: those holding it in their tree, their draft, an indexed field, or the column of an Entry or Snippet field of their content type's own. One held only in the JSON column of an own list field that isn't indexed is flagged once that entry is counted again, as no portable query searches JSON columns. A deleted customer group in a condition or an audience matches nobody ([Targeting](targeting.md)).
 
 Every field type's handler lists the references a value holds, marked as a dependency or a link. Transfer, the media usage index and reference loading before rendering all read that list.
 

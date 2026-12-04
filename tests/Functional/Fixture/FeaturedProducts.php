@@ -27,10 +27,10 @@ final readonly class FeaturedProducts implements SourceInterface
     {
         return new QueryAdapter(
             $this->visibleProducts->createQueryBuilder($context)
-                ->andWhere('product.code LIKE :prefix')
+                ->andWhere(VisibleProductsQueryInterface::ROOT_ALIAS . '.code LIKE :prefix')
                 ->setParameter('prefix', 'FEATURED\_%')
-                ->addOrderBy('product.code', 'ASC')
-                ->addOrderBy('product.id', 'ASC'),
+                ->addOrderBy(VisibleProductsQueryInterface::ROOT_ALIAS . '.code', 'ASC')
+                ->addOrderBy(VisibleProductsQueryInterface::ROOT_ALIAS . '.id', 'ASC'),
             false,
         );
     }

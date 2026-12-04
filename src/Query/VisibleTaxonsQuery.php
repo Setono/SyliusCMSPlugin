@@ -29,9 +29,9 @@ final readonly class VisibleTaxonsQuery implements VisibleTaxonsQueryInterface
     public function createQueryBuilder(RenderContext $context): QueryBuilder
     {
         return EntityManagers::of($this->managerRegistry, $this->taxonClass)->createQueryBuilder()
-            ->select('taxon')
-            ->from($this->taxonClass, 'taxon')
-            ->andWhere('taxon.enabled = :cms_visible_enabled')
+            ->select(self::ROOT_ALIAS)
+            ->from($this->taxonClass, self::ROOT_ALIAS)
+            ->andWhere(self::ROOT_ALIAS . '.enabled = :cms_visible_enabled')
             ->setParameter('cms_visible_enabled', true, Types::BOOLEAN)
         ;
     }

@@ -1,0 +1,6 @@
+{# The template of the Favourite brands test block type (tests/Functional/Fixture/FavouriteBrands.php), which lists a project's own records #}
+<ul class="app-favourite-brands">
+    {% for brand in cms_value(block, 'brands') %}
+        <li class="app-favourite-brands__name">{{ brand.name }}</li>
+    {% endfor %}
+</ul>

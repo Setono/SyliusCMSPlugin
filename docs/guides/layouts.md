@@ -75,7 +75,8 @@ A layout template extends `@SetonoSyliusCMSPlugin/layout/base.html.twig` and fil
 
 - **`base.html.twig` extends Sylius's shop layout**, `@SyliusShop/layout.html.twig`. It fills Sylius's `title` block
   with `cms_meta_title(entry)` and its `metatags` block with `cms_head_tags(entry)`, the meta description, robots,
-  canonical and hreflang tags. A layout that overrides either block calls the same function.
+  canonical and hreflang tags. A layout that overrides either block calls the same function, and one that prints tags of
+  its own, such as Open Graph's, reads the description as text with `cms_meta_description(entry)`.
 - **Wrap the blocks in `cms-tree`**, so they're contained and spaced like every other layout's ([Styling](styling.md)).
 - **Print entry fields with `cms_field(entry, 'title')`** and layout fields with `cms_field(layout, 'tagline')`, so
   editors can type in them in the preview.

@@ -28,8 +28,10 @@ use Setono\SyliusCMSPlugin\Problem\ProblemCountUpdaterInterface;
 use Setono\SyliusCMSPlugin\Problem\ReferenceProblemKindInterface;
 use Setono\SyliusCMSPlugin\Tests\Unit\Problem\Fixture\ChannelAndTaxonReferences;
 use Setono\SyliusCMSPlugin\Tests\Unit\Problem\Fixture\CustomerGroupReferences;
+use Setono\SyliusCMSPlugin\Tests\Unit\Problem\Fixture\EveryReferenceType;
 use Setono\SyliusCMSPlugin\Tests\Unit\Problem\Fixture\ProductAndTaxonCodeReferences;
 use Setono\SyliusCMSPlugin\Tests\Unit\Problem\Fixture\ProductCodeAndStateReferences;
+use Setono\SyliusCMSPlugin\Tests\Unit\Rendering\Fixture\Brand;
 use Sylius\Component\Channel\Model\ChannelInterface;
 use Sylius\Component\Core\Model\Channel;
 use Sylius\Component\Core\Model\Taxon;
@@ -70,7 +72,7 @@ final class ProblemCountListenerTest extends TestCase
     public function it_counts_the_problems_of_an_entry_a_flush_writes_once_the_flush_is_done(\Closure $scheduled): void
     {
         $page = new Page();
-        $listener = new ProblemCountListener($this->updater->reveal());
+        $listener = new ProblemCountListener($this->updater->reveal(), [], []);
 
         $listener->onFlush($this->flushing(...$scheduled($page)));
         self::assertSame([], $this->updated, 'Nothing is counted before the flush is done');
@@ -89,7 +91,7 @@ final class ProblemCountListenerTest extends TestCase
     public function it_counts_the_problems_of_a_snippet_a_flush_adds_moves_or_removes_a_placement_of(): void
     {
         $snippet = new Snippet();
-        $listener = new ProblemCountListener($this->updater->reveal());
+        $listener = new ProblemCountListener($this->updater->reveal(), [], []);
 
         foreach ([[[new Placement($snippet, 'shop.footer', 0)], [], []], [[], [new Placement($snippet, 'shop.footer', 1)], []], [[], [], [new Placement($snippet, 'shop.gone', 0)]]] as $scheduled) {
             $listener->onFlush($this->flushing(...$scheduled));
@@ -123,7 +125,7 @@ final class ProblemCountListenerTest extends TestCase
     {
         $page = new Page();
         $other = new Page();
-        $listener = new ProblemCountListener($this->updater->reveal());
+        $listener = new ProblemCountListener($this->updater->reveal(), [], []);
 
         $listener->onFlush($this->flushing([self::translationOf($page), new EntryChannel($other, 'WEB')], [$page, self::draftOf($page)], [new EntryChannel($page, 'WEB')]));
         $listener->postFlush();
@@ -137,7 +139,7 @@ final class ProblemCountListenerTest extends TestCase
     public function it_counts_nothing_of_an_entry_a_flush_deletes(): void
     {
         $page = new Page();
-        $listener = new ProblemCountListener($this->updater->reveal());
+        $listener = new ProblemCountListener($this->updater->reveal(), [], []);
 
         $listener->onFlush($this->flushing([], [self::draftOf($page)], [self::translationOf($page), $page, new EntryChannel($page, 'WEB')]));
         $listener->postFlush();
@@ -153,7 +155,7 @@ final class ProblemCountListenerTest extends TestCase
         $translation = new PageTranslation();
         $translation->setLocale('en_US');
         (new Product())->addTranslation($translation);
-        $listener = new ProblemCountListener($this->updater->reveal());
+        $listener = new ProblemCountListener($this->updater->reveal(), [], []);
 
         $listener->onFlush($this->flushing([$translation], [], []));
         $listener->postFlush();
@@ -167,7 +169,7 @@ final class ProblemCountListenerTest extends TestCase
     public function it_counts_nothing_after_a_flush_that_writes_nothing_of_an_entry(): void
     {
         $page = new Page();
-        $listener = new ProblemCountListener($this->updater->reveal());
+        $listener = new ProblemCountListener($this->updater->reveal(), [], []);
 
         // The builder's presence and its saved change sets are written apart from the entry
         $listener->onFlush($this->flushing([new SavedChangeSet($page, 1, '[]', new \DateTimeImmutable())], [new EntryPresence($page, 'sylius', 'Sylius', new \DateTimeImmutable())], []));
@@ -187,7 +189,10 @@ final class ProblemCountListenerTest extends TestCase
         $added = self::customerGroup('retail');
         $customerGroups = new CustomerGroupReferences([$referencing, $page]);
         $channelsAndTaxons = new ChannelAndTaxonReferences([new Page()]);
-        $listener = new ProblemCountListener($this->updater->reveal(), [$customerGroups, $channelsAndTaxons], [CustomerGroupInterface::class, ChannelInterface::class, TaxonInterface::class]);
+        $listener = new ProblemCountListener($this->updater->reveal(), ['groups' => $customerGroups, 'channels' => $channelsAndTaxons], [
+            'groups' => [CustomerGroupInterface::class => null],
+            'channels' => [ChannelInterface::class => null, TaxonInterface::class => null],
+        ]);
 
         $listener->onFlush($this->flushing([$added], [$page], [$deleted]));
         self::assertSame([], $customerGroups->asked, 'Nothing is asked before the flush is done');
@@ -207,7 +212,10 @@ final class ProblemCountListenerTest extends TestCase
         $channel = new Channel();
         $customerGroups = new CustomerGroupReferences();
         $channelsAndTaxons = new ChannelAndTaxonReferences();
-        $listener = new ProblemCountListener($this->updater->reveal(), [$customerGroups, $channelsAndTaxons], [CustomerGroupInterface::class, ChannelInterface::class, TaxonInterface::class]);
+        $listener = new ProblemCountListener($this->updater->reveal(), ['groups' => $customerGroups, 'channels' => $channelsAndTaxons], [
+            'groups' => [CustomerGroupInterface::class => null],
+            'channels' => [ChannelInterface::class => null, TaxonInterface::class => null],
+        ]);
 
         $listener->onFlush($this->flushing([$taxon], [new Page()], [$channel]));
         $listener->postFlush();
@@ -222,8 +230,8 @@ final class ProblemCountListenerTest extends TestCase
     public function it_asks_no_kind_when_a_flush_writes_nothing_they_reference(): void
     {
         $page = new Page();
-        $kinds = self::countingBuilds([new CustomerGroupReferences([new Page()])]);
-        $listener = new ProblemCountListener($this->updater->reveal(), $kinds, [CustomerGroupInterface::class]);
+        $kinds = self::countingBuilds(['groups' => new CustomerGroupReferences([new Page()])]);
+        $listener = new ProblemCountListener($this->updater->reveal(), $kinds, ['groups' => [CustomerGroupInterface::class => null]]);
 
         $listener->onFlush($this->flushing([], [$page, new Channel()], []));
         $listener->postFlush();
@@ -245,7 +253,7 @@ final class ProblemCountListenerTest extends TestCase
         $deleted = self::product('MUG');
         $recoded = self::product('CAP');
         $codes = new ProductAndTaxonCodeReferences([$referencing]);
-        $listener = new ProblemCountListener($this->updater->reveal(), [$codes], [ProductInterface::class, TaxonInterface::class], [ProductInterface::class => ['code'], TaxonInterface::class => ['code']]);
+        $listener = new ProblemCountListener($this->updater->reveal(), ['codes' => $codes], ['codes' => [ProductInterface::class => ['code'], TaxonInterface::class => ['code']]]);
 
         $listener->onFlush($this->flushing([], [$recoded], [$deleted]));
         $listener->preUpdate($this->updating($recoded, ['code' => ['HAT', 'CAP']]));
@@ -253,6 +261,36 @@ final class ProblemCountListenerTest extends TestCase
 
         self::assertSame([[$deleted, $recoded]], $codes->asked);
         self::assertSame([['HAT']], $codes->formerValues, 'The entries that referred to its former code may too');
+        self::assertSame([[$referencing]], $this->updated);
+    }
+
+    /**
+     * A project's own record, such as a brand, by the field references name it by, which the pass adds to what a kind
+     * about every reference type reads
+     *
+     * @test
+     */
+    public function it_counts_the_entries_that_may_refer_to_a_projects_record_a_flush_deletes_or_changes_the_field_of(): void
+    {
+        $referencing = new Page();
+        $deleted = new Brand('ACME');
+        $recoded = new Brand('GLOBEX');
+        $renamed = new Brand('INITECH');
+        $kind = new EveryReferenceType([$referencing]);
+        $other = new ProductAndTaxonCodeReferences();
+        $listener = new ProblemCountListener($this->updater->reveal(), ['every_type' => $kind, 'codes' => $other], [
+            'every_type' => [Brand::class => ['code']],
+            'codes' => [ProductInterface::class => ['code'], TaxonInterface::class => ['code']],
+        ]);
+
+        $listener->onFlush($this->flushing([new Brand('UMBRELLA')], [$recoded, $renamed], [$deleted]));
+        $listener->preUpdate($this->updating($recoded, ['code' => ['HOOLI', 'GLOBEX']]));
+        $listener->preUpdate($this->updating($renamed, ['name' => ['Initech', 'Initrode']]));
+        $listener->postFlush();
+
+        self::assertSame([[$deleted, $recoded]], $kind->asked);
+        self::assertSame([['HOOLI']], $kind->formerValues);
+        self::assertSame([], $other->asked, 'A kind is asked only about what it reads');
         self::assertSame([[$referencing]], $this->updated);
     }
 
@@ -265,8 +303,8 @@ final class ProblemCountListenerTest extends TestCase
     {
         $page = new Page();
         $renamed = self::product('MUG');
-        $kinds = self::countingBuilds([new ProductAndTaxonCodeReferences([new Page()])]);
-        $listener = new ProblemCountListener($this->updater->reveal(), $kinds, [ProductInterface::class, TaxonInterface::class], [ProductInterface::class => ['code'], TaxonInterface::class => ['code']]);
+        $kinds = self::countingBuilds(['codes' => new ProductAndTaxonCodeReferences([new Page()])]);
+        $listener = new ProblemCountListener($this->updater->reveal(), $kinds, ['codes' => [ProductInterface::class => ['code'], TaxonInterface::class => ['code']]]);
 
         $listener->onFlush($this->flushing([self::product('CAP'), new Taxon()], [$page, $renamed], []));
         $listener->preUpdate($this->updating($page, ['updatedAt' => [null, new \DateTime()]]));
@@ -289,7 +327,7 @@ final class ProblemCountListenerTest extends TestCase
         $disabled = self::product('MUG');
         $renamed = self::product('CAP');
         $kind = new ProductCodeAndStateReferences([$page]);
-        $listener = new ProblemCountListener($this->updater->reveal(), [$kind], [ProductInterface::class], [ProductInterface::class => ['code', 'enabled']]);
+        $listener = new ProblemCountListener($this->updater->reveal(), ['codes_and_states' => $kind], ['codes_and_states' => [ProductInterface::class => ['code', 'enabled']]]);
 
         $listener->onFlush($this->flushing([], [$disabled, $renamed], []));
         $listener->preUpdate($this->updating($disabled, ['enabled' => [true, false]]));
@@ -310,7 +348,10 @@ final class ProblemCountListenerTest extends TestCase
         $taxon = new Taxon();
         $codes = new ProductAndTaxonCodeReferences();
         $channelsAndTaxons = new ChannelAndTaxonReferences();
-        $listener = new ProblemCountListener($this->updater->reveal(), [$codes, $channelsAndTaxons], [ProductInterface::class, TaxonInterface::class, ChannelInterface::class], [ProductInterface::class => ['code']]);
+        $listener = new ProblemCountListener($this->updater->reveal(), ['codes' => $codes, 'channels' => $channelsAndTaxons], [
+            'codes' => [ProductInterface::class => ['code'], TaxonInterface::class => ['code']],
+            'channels' => [ChannelInterface::class => null, TaxonInterface::class => null],
+        ]);
 
         $listener->onFlush($this->flushing([$taxon], [], []));
         $listener->postFlush();
@@ -325,7 +366,7 @@ final class ProblemCountListenerTest extends TestCase
     public function it_forgets_what_a_flush_that_failed_wrote(): void
     {
         $customerGroups = new CustomerGroupReferences([new Page()]);
-        $listener = new ProblemCountListener($this->updater->reveal(), [$customerGroups], [CustomerGroupInterface::class]);
+        $listener = new ProblemCountListener($this->updater->reveal(), ['groups' => $customerGroups], ['groups' => [CustomerGroupInterface::class => null]]);
         $listener->onFlush($this->flushing([new Page(), self::customerGroup('wholesale')], [], []));
 
         $listener->reset();
@@ -366,9 +407,9 @@ final class ProblemCountListenerTest extends TestCase
     /**
      * The kinds, counting how often they're built
      *
-     * @param list<ReferenceProblemKindInterface> $kinds
+     * @param array<string, ReferenceProblemKindInterface> $kinds by service id
      *
-     * @return \IteratorAggregate<int, ReferenceProblemKindInterface>&object{built: int}
+     * @return \IteratorAggregate<string, ReferenceProblemKindInterface>&object{built: int}
      */
     private static function countingBuilds(array $kinds): \IteratorAggregate
     {
@@ -376,7 +417,7 @@ final class ProblemCountListenerTest extends TestCase
             public int $built = 0;
 
             /**
-             * @param list<ReferenceProblemKindInterface> $kinds
+             * @param array<string, ReferenceProblemKindInterface> $kinds
              */
             public function __construct(private readonly array $kinds)
             {

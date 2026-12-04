@@ -454,12 +454,106 @@ Properties with parameters, such as `product.attribute`, aren't listed, since a 
 in. `.builder.trans('setono_sylius_cms.builder.binding.fallback')` and `'setono_sylius_cms.builder.binding.pick'` give
 the builder's own words for "Fallback" and "Show instead".
 
+## A list of your own records
+
+A list of your own records, such as your brands, hand-picked or filled by a source, extends
+`Setono\SyliusCMSPlugin\Field\ListField` instead of `Field`. It takes the options of the shipped Products field, `max`,
+`sources` and `limit`, and the plugin's list field handler stores, validates and hydrates it, so it needs no handler of
+its own. It says which records it lists:
+
+```php
+// src/CMS/Field/Brands.php
+namespace App\CMS\Field;
+
+use App\Entity\Brand;
+use Setono\SyliusCMSPlugin\Attribute\FieldType;
+use Setono\SyliusCMSPlugin\Field\ListField;
+
+#[\Attribute(\Attribute::TARGET_PROPERTY)]
+#[FieldType(code: 'app_brands', control: 'app-brands')]
+final class Brands extends ListField
+{
+    public function itemType(): string
+    {
+        return 'app_brand';
+    }
+
+    public function itemClass(): string
+    {
+        return Brand::class;
+    }
+}
+```
+
+- **`itemType()`** is the reference type of the codes an editor picks, which a reference type loader loads.
+- **`itemClass()`** is what it lists: a hand-picked item shows only when it's an instance of it, and a source fills it
+  when the source's `of` is that class or a class that extends or implements it.
+- **Its field control** gets `max`, `sources` (the codes of the sources the field offers) and `limit` in
+  `.field['x-cms-options']`, and stores a list of codes, or `{"$source": code, "$params": {…}, "$limit": n}`.
+
+The records load through a reference type loader, a service that the `AsReferenceTypeLoader` attribute registers
+under the type:
+
+```php
+// src/CMS/Reference/BrandReferenceTypeLoader.php
+namespace App\CMS\Reference;
+
+use App\Entity\Brand;
+use App\Repository\BrandRepository;
+use Setono\SyliusCMSPlugin\Attribute\AsReferenceTypeLoader;
+use Setono\SyliusCMSPlugin\Rendering\ReferenceTypeLoaderInterface;
+use Setono\SyliusCMSPlugin\Rendering\RenderContext;
+
+#[AsReferenceTypeLoader(type: 'app_brand', of: Brand::class, by: 'code')]
+final class BrandReferenceTypeLoader implements ReferenceTypeLoaderInterface
+{
+    public function __construct(private readonly BrandRepository $brands)
+    {
+    }
+
+    public function load(array $ids, RenderContext $context): array
+    {
+        $brands = [];
+        foreach ($this->brands->findBy(['code' => $ids, 'enabled' => true]) as $brand) {
+            $brands[$brand->getCode()] = $brand;
+        }
+
+        return $brands;
+    }
+
+    public function existing(array $ids): array
+    {
+        return array_map(static fn (Brand $brand): string => $brand->getCode(), $this->brands->findBy(['code' => $ids]));
+    }
+}
+```
+
+- **`load()`** gives the records the shopper may see, by code, with one query. The plugin calls it once for all the
+  codes of the type a tree shows before it renders, those in the trees of the snippets it shows included.
+- **`existing()`** gives the codes of the records that exist at all. A code it leaves out is a broken reference, an
+  error the admin flags and `setono:cms:lint` reports.
+- **`of` and `by`** name the class of the records and the field codes name them by. Deleting a brand, or changing its
+  code, counts the entries that name it again, as deleting a product does.
+
+The broken reference's message names the type by a translation of yours:
+
+```yaml
+# translations/messages.en.yaml
+setono_sylius_cms:
+    reference_type:
+        app_brand: a brand
+```
+
 ## More
 
 The test application's opening hours field type stores an object with a media item in it, translates its field
 control's strings, picks the media item with `.builder.pickMedia()`, and implements all three optional interfaces:
 `tests/Application/Field/OpeningHours.php`, `OpeningHoursHandler.php` and `tests/Application/public/cms/opening-hours.js`.
 Its fact field type binds its value as above: `tests/Application/Field/Fact.php`, `FactHandler.php` and
-`tests/Application/public/cms/fact.js`. The full contract is in [Field types](../spec/extending.md#field-types),
-[Field controls](../spec/extending.md#field-controls) and
-[Bindings inside values](../spec/extending.md#bindings-inside-values).
+`tests/Application/public/cms/fact.js`. The test suite's brands are a list of a project's own records:
+`tests/Functional/Fixture/Brands.php` and `BrandReferenceTypeLoader.php`. The full contract is in
+[Field types](../spec/extending.md#field-types),
+[Field controls](../spec/extending.md#field-controls),
+[Bindings inside values](../spec/extending.md#bindings-inside-values),
+[A list field of a project's records](../spec/extending.md#a-list-field-of-a-projects-records) and
+[Reference types](../spec/extending.md#reference-types).

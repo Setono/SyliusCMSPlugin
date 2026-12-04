@@ -5,9 +5,8 @@ declare(strict_types=1);
 namespace Setono\SyliusCMSPlugin\Field;
 
 /**
- * The types of reference the shipped field types and link targets hold, which their reference loaders are registered
- * under (the type attribute of a setono_sylius_cms.reference_type_loader tag) and the reference_type.* translations
- * name. See "References" in docs/spec/content-model.md
+ * The types of reference the shipped field types and link targets hold, which the shipped reference type loaders load
+ * (their #[AsReferenceTypeLoader]'s type) and the reference_type.* translations name. See "References" in docs/spec/content-model.md
  *
  * @internal
  */

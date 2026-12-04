@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Setono\SyliusCMSPlugin\Rendering;
 
+use Setono\SyliusCMSPlugin\Attribute\AsReferenceTypeLoader;
+use Setono\SyliusCMSPlugin\Field\ReferenceType;
 use Setono\SyliusCMSPlugin\Model\EntryInterface;
 use Setono\SyliusCMSPlugin\Query\VisibleEntriesQueryInterface;
 use Setono\SyliusCMSPlugin\Registry\ContentTypeRegistryInterface;
@@ -25,6 +27,7 @@ use Symfony\Contracts\Service\ResetInterface;
  *
  * @internal
  */
+#[AsReferenceTypeLoader(type: ReferenceType::ENTRY, of: EntryInterface::class, by: 'uuid')]
 final class EntryReferenceLoader implements ReferenceTypeLoaderInterface, ResetInterface
 {
     /** @var \WeakMap<RenderContext, array<string, EntryInterface|null>> by render context: UUID => the entry, or null when the shopper may not see one */

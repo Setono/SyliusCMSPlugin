@@ -20,9 +20,9 @@ use Symfony\Component\Console\Style\SymfonyStyle;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
 /**
- * Reports the problems of the kinds tagged for it in the stored content, such as stored values that don't fit their field
- * type, blocks of unknown types and broken references. It checks every entry's published content and
- * its draft apart, each upgraded as it's read, and exits non-zero on any problem, for CI and deploys. Content that can't
+ * Reports the problems of the kinds that opt into it in the stored content, such as stored values that don't fit their
+ * field type, blocks of unknown types and broken references. It checks every entry's published content and its draft
+ * apart, each upgraded as it's read, and exits non-zero on any problem, for CI and deploys. Content that can't
  * be read at all is reported as a problem of its own, and the rest is checked. Revisions are
  * history that nobody edits, so they're left out: one restored brings its content into the draft, which is checked.
  * Editor presets aren't linted: the Presets screen and the Presets tab flag their invalid blocks, and Needs attention
@@ -35,7 +35,7 @@ final class LintCommand extends Command
 {
     /**
      * @param ObjectManager $manager the manager of entries and drafts
-     * @param iterable<ProblemKindInterface> $kinds the kinds it reports: those whose setono_sylius_cms.problem_kind tag has `lint: true`
+     * @param iterable<ProblemKindInterface> $kinds the kinds it reports: those whose class has #[AsProblemKind(lint: true)]
      */
     public function __construct(
         private readonly EntryRepositoryInterface $entries,

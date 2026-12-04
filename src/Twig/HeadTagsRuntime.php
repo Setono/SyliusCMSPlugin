@@ -19,7 +19,8 @@ use Twig\Extension\RuntimeExtensionInterface;
 /**
  * The head tags of an entry shown at its own URL, which layout/base.html.twig prints into the shop layout's title and
  * metatags blocks: cms_meta_title(entry) gives the title, as text, and cms_head_tags(entry) prints the rest, as HTML, so
- * a layout that calls it gets a tag added later without a change. Page 2 onwards of the entry's paginated Entries block
+ * a layout that calls it gets a tag added later without a change. cms_meta_description(entry) gives the description as
+ * text, for a layout's own tags. Page 2 onwards of the entry's paginated Entries block
  * has a canonical URL of its own, with ?page=N, and no hreflang links. See "Head tags" in docs/spec/urls-and-seo.md
  *
  * @internal
@@ -75,15 +76,24 @@ final readonly class HeadTagsRuntime implements RuntimeExtensionInterface
     }
 
     /**
+     * The meta description, or else the field the content type names in descriptionField, each through the fallback
+     * chain, as text. Empty when neither has a value
+     *
+     * @param array<string, mixed> $context
+     */
+    public function metaDescription(array $context, EntryInterface $entry): string
+    {
+        $renderContext = self::renderContext($context, 'The meta description can only be read in a template that has the render context in "%s", such as a layout template');
+
+        return $this->metaValues->description($entry, $renderContext->localeCode) ?? '';
+    }
+
+    /**
      * @param array<string, mixed> $context
      */
     private function tags(array $context, EntryInterface $entry): HeadTags
     {
-        $renderContext = $context[CMSRuntime::RENDER_CONTEXT] ?? null;
-        if (!$renderContext instanceof RenderContext) {
-            throw new \LogicException(sprintf('The head tags can only be printed from a template that has the render context in "%s", such as a layout template', CMSRuntime::RENDER_CONTEXT));
-        }
-
+        $renderContext = self::renderContext($context, 'The head tags can only be printed from a template that has the render context in "%s", such as a layout template');
         $canonicalUrl = $this->canonicalUrls->generate($entry, $renderContext->channel, $renderContext->localeCode);
 
         return new HeadTags(
@@ -95,6 +105,20 @@ final readonly class HeadTagsRuntime implements RuntimeExtensionInterface
             null === $canonicalUrl ? null : PageNumber::url($canonicalUrl, $renderContext->page),
             $renderContext->page > 1 ? [] : $this->alternates($entry, $renderContext->channel),
         );
+    }
+
+    /**
+     * @param array<string, mixed> $context
+     * @param string $missing the message when the template has no render context, with %s for where it's kept
+     */
+    private static function renderContext(array $context, string $missing): RenderContext
+    {
+        $renderContext = $context[CMSRuntime::RENDER_CONTEXT] ?? null;
+        if (!$renderContext instanceof RenderContext) {
+            throw new \LogicException(sprintf($missing, CMSRuntime::RENDER_CONTEXT));
+        }
+
+        return $renderContext;
     }
 
     /**

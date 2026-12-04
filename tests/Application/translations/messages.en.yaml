@@ -3,6 +3,7 @@ app:
         block_style:
             brand: Brand
         block_type:
+            favourite_brands: Favourite brands
             gallery: Gallery
             key_fact: Key fact
             media_orientation: Media orientation
@@ -29,6 +30,7 @@ app:
             label: Label
             value: Value
         field:
+            brands: Brands
             channel: Channel
             intro: Introduction
             open: Open now
@@ -70,6 +72,7 @@ app:
         problem:
             disabled_product: The Products block hand-picks "%product%", which is disabled, so it leaves it out.
         source:
+            all_brands: All brands
             store_locations: Store locations
         slot:
             announcements: Announcements, above the header
@@ -84,3 +87,6 @@ setono_sylius_cms:
     # The name Needs attention groups the problems of the test application's own problem kind under, by its code
     problem_kind:
         app_disabled_product: Disabled hand-picked products
+    # The name of the test application's own reference type, the brands a list field of them refers to, by its type
+    reference_type:
+        app_brand: a brand

@@ -7,12 +7,10 @@ namespace Setono\SyliusCMSPlugin\Field;
 use Setono\SyliusCMSPlugin\Registry\SourceMetadata;
 
 /**
- * A list field of products or taxons, hydrated as an ItemList. It's hand-picked, stored as an array of codes, or
- * filled by a source of the same kind, stored as {"$source": …, "$params": …, "$limit": …}. Every list field is
- * handled by ListFieldHandler. See "List fields" in docs/spec/sources.md and "Shipped field types" in
- * docs/spec/extending.md
- *
- * @internal
+ * A list field, hydrated as an ItemList of the items the shopper may see. It's hand-picked, stored as an array of codes,
+ * or filled by a source of what it lists, stored as {"$source": …, "$params": …, "$limit": …}. The shipped Products,
+ * Taxons and Entries extend it, and a project extends it for a list of its own records. See "List fields" in
+ * docs/spec/sources.md and "A list field of a project's records" in docs/spec/extending.md
  */
 abstract class ListField extends Field
 {
@@ -43,18 +41,16 @@ abstract class ListField extends Field
     }
 
     /**
-     * The type of reference its items are, such as product, which is also the kind the builder searches them by
-     *
-     * @internal
+     * The reference type of its hand-picked codes, such as product: an item is the record the reference map holds under
+     * this type and the code
      */
     abstract public function itemType(): string;
 
     /**
-     * What it lists, such as ProductInterface::class: a source fills it when the source's "of" is this
+     * What it lists, such as ProductInterface::class: a hand-picked item shows when it's one, and a source fills it when
+     * what the source lists is one
      *
      * @return class-string
-     *
-     * @internal
      */
     abstract public function itemClass(): string;
 

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Setono\SyliusCMSPlugin\Tests\Functional\Fixture;
 
+use Setono\SyliusCMSPlugin\Attribute\AsProblemKind;
 use Setono\SyliusCMSPlugin\Model\EntryInterface;
 use Setono\SyliusCMSPlugin\Problem\Fix;
 use Setono\SyliusCMSPlugin\Problem\Problem;
@@ -18,8 +19,9 @@ use Symfony\Component\Translation\TranslatableMessage;
  * A project's problem kind, as a project adds one: a product that a Products block hand-picks and that's disabled, which
  * the block leaves out, a warning. It reads products beside the entry, so it says which: a product's code, which blocks
  * name it by, and whether it's enabled. A product disabled or enabled again, deleted or given another code, has the
- * entries that may name it counted again. Only ProjectChecksKernel registers it, tagged for setono:cms:lint too
+ * entries that may name it counted again. setono:cms:lint reports it too. Only ProjectChecksKernel registers it
  */
+#[AsProblemKind(lint: true)]
 final readonly class DisabledHandPickedProduct implements ReferenceProblemKindInterface
 {
     public const CODE = 'app_disabled_product';

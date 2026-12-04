@@ -19,10 +19,11 @@ use Setono\SyliusCMSPlugin\Registry\SourceRegistryInterface;
 use Symfony\Contracts\Service\ResetInterface;
 
 /**
- * A hash of the problem kinds whose problems are stored, with their code, and of the registries they read: the block
- * types, content types, layouts, condition kinds and sources, each with its fields, and so the field types, the slots,
- * the context keys and the bindable properties. A deploy that adds or removes any of them, switches one off, or changes
- * a kind's class changes it. The routes aren't in it: setono:cms:check-routes counts again the entries it checks. It's
+ * A hash of the problem kinds whose problems are stored, with their code, of the reference type loaders and what they
+ * load, which the broken reference kinds read, and of the registries the kinds read: the block types, content types,
+ * layouts, condition kinds and sources, each with its fields, and so the field types, the slots, the context keys and
+ * the bindable properties. A deploy that adds or removes any of them, switches one off, changes a kind's class, or
+ * changes the records a loader loads or the field they're referred to by changes it. The routes aren't in it: setono:cms:check-routes counts again the entries it checks. It's
  * read once a request
  *
  * @internal
@@ -41,9 +42,14 @@ final class ProblemCountFingerprint implements ProblemCountFingerprintInterface,
     /**
      * @param array<class-string, string> $kinds the classes of the kinds whose problems are stored, each with a hash of its
      *                                          file, which RegisterProblemKindsPass hands it
+     * @param array<string, array{of: class-string, by: string}> $referenceTypes the reference type loaders by type, each
+     *                                                                           with the class of its records and the
+     *                                                                           field they're referred to by, which
+     *                                                                           RegisterReferenceTypeLoadersPass hands it
      */
     public function __construct(
         private readonly array $kinds,
+        private readonly array $referenceTypes,
         private readonly BlockTypeRegistryInterface $blockTypes,
         private readonly ContentTypeRegistryInterface $contentTypes,
         private readonly LayoutRegistryInterface $layouts,
@@ -60,6 +66,7 @@ final class ProblemCountFingerprint implements ProblemCountFingerprintInterface,
         return $this->fingerprint ??= hash('xxh128', serialize([
             self::COUNTED,
             $this->kinds,
+            $this->referenceTypes,
             $this->blockTypes->all(),
             $contentTypes = $this->contentTypes->all(),
             array_map(fn (ContentTypeMetadata $contentType): array => $this->layouts->all($contentType->code), $contentTypes),

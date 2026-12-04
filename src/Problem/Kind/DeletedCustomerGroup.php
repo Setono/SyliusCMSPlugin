@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Setono\SyliusCMSPlugin\Problem\Kind;
 
+use Setono\SyliusCMSPlugin\Attribute\AsProblemKind;
 use Setono\SyliusCMSPlugin\Condition\StoredCondition;
 use Setono\SyliusCMSPlugin\Field\Choice;
 use Setono\SyliusCMSPlugin\Model\EntryInterface;
@@ -34,6 +35,7 @@ use Symfony\Contracts\Service\ResetInterface;
  *
  * @internal
  */
+#[AsProblemKind(lint: true)]
 final class DeletedCustomerGroup implements ReferenceProblemKindInterface, ResetInterface
 {
     public const CODE = 'deleted_customer_group';

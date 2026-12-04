@@ -39,10 +39,10 @@ final readonly class TaxonChildrenSource implements SourceInterface
         }
 
         $queryBuilder = $this->visibleTaxons->createQueryBuilder($context)
-            ->andWhere('taxon.parent = :cms_source_parent')
+            ->andWhere(VisibleTaxonsQueryInterface::ROOT_ALIAS . '.parent = :cms_source_parent')
             ->setParameter('cms_source_parent', $params->taxon)
-            ->addOrderBy('taxon.position', 'ASC')
-            ->addOrderBy('taxon.id', 'ASC')
+            ->addOrderBy(VisibleTaxonsQueryInterface::ROOT_ALIAS . '.position', 'ASC')
+            ->addOrderBy(VisibleTaxonsQueryInterface::ROOT_ALIAS . '.id', 'ASC')
         ;
 
         return new QueryAdapter($queryBuilder, false);

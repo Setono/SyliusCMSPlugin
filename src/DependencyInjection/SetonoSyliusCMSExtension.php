@@ -11,6 +11,8 @@ use Setono\SyliusCMSPlugin\Attribute\AsBindableProperty;
 use Setono\SyliusCMSPlugin\Attribute\AsConditionKind;
 use Setono\SyliusCMSPlugin\Attribute\AsContextResolver;
 use Setono\SyliusCMSPlugin\Attribute\AsLinkTarget;
+use Setono\SyliusCMSPlugin\Attribute\AsProblemKind;
+use Setono\SyliusCMSPlugin\Attribute\AsReferenceTypeLoader;
 use Setono\SyliusCMSPlugin\Attribute\AsSource;
 use Setono\SyliusCMSPlugin\Attribute\AsUpgrader;
 use Setono\SyliusCMSPlugin\Attribute\BlockType;
@@ -25,6 +27,7 @@ use Setono\SyliusCMSPlugin\DependencyInjection\Compiler\RegisterContextResolvers
 use Setono\SyliusCMSPlugin\DependencyInjection\Compiler\RegisterLayoutsPass;
 use Setono\SyliusCMSPlugin\DependencyInjection\Compiler\RegisterLinkTargetsPass;
 use Setono\SyliusCMSPlugin\DependencyInjection\Compiler\RegisterProblemKindsPass;
+use Setono\SyliusCMSPlugin\DependencyInjection\Compiler\RegisterReferenceTypeLoadersPass;
 use Setono\SyliusCMSPlugin\DependencyInjection\Compiler\RegisterSourcesPass;
 use Setono\SyliusCMSPlugin\DependencyInjection\Compiler\RegisterUpgradersPass;
 use Setono\SyliusCMSPlugin\Field\ChoicesProviderInterface;
@@ -165,6 +168,9 @@ final class SetonoSyliusCMSExtension extends AbstractResourceExtension implement
 
         $container->registerForAutoconfiguration(FieldHandlerInterface::class)->addTag(self::FIELD_HANDLER_TAG);
         $container->registerForAutoconfiguration(ProblemKindInterface::class)->addTag(RegisterProblemKindsPass::TAG);
+        $container->registerAttributeForAutoconfiguration(AsProblemKind::class, static function (ChildDefinition $definition): void {
+            $definition->addTag(RegisterProblemKindsPass::TAG);
+        });
         $container->registerForAutoconfiguration(PresetProblemKindInterface::class)->addTag(self::PRESET_PROBLEM_KIND_TAG);
         $container->registerForAutoconfiguration(ChoicesProviderInterface::class)->addTag(self::CHOICES_PROVIDER_TAG);
         $container->registerAttributeForAutoconfiguration(AsConditionKind::class, static function (ChildDefinition $definition): void {
@@ -190,6 +196,9 @@ final class SetonoSyliusCMSExtension extends AbstractResourceExtension implement
         });
         $container->registerAttributeForAutoconfiguration(AsBindableProperty::class, static function (ChildDefinition $definition): void {
             $definition->addTag(RegisterBindablePropertiesPass::TAG);
+        });
+        $container->registerAttributeForAutoconfiguration(AsReferenceTypeLoader::class, static function (ChildDefinition $definition): void {
+            $definition->addTag(RegisterReferenceTypeLoadersPass::TAG);
         });
     }
 

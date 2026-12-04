@@ -30,9 +30,9 @@ final readonly class NewestProductsSource implements SourceInterface
     public function resolve(object $params, RenderContext $context): AdapterInterface
     {
         $queryBuilder = $this->visibleProducts->createQueryBuilder($context)
-            ->addOrderBy('product.createdAt', 'DESC')
+            ->addOrderBy(VisibleProductsQueryInterface::ROOT_ALIAS . '.createdAt', 'DESC')
             // A product created later in the same second has a higher ID
-            ->addOrderBy('product.id', 'DESC')
+            ->addOrderBy(VisibleProductsQueryInterface::ROOT_ALIAS . '.id', 'DESC')
         ;
 
         return new QueryAdapter($queryBuilder, false);

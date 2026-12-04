@@ -22,6 +22,8 @@ final class PromisedSurface
         'Attribute\AsConditionKind',
         'Attribute\AsContextResolver',
         'Attribute\AsLinkTarget',
+        'Attribute\AsProblemKind',
+        'Attribute\AsReferenceTypeLoader',
         'Attribute\AsSource',
         'Attribute\AsUpgrader',
         'Attribute\BlockType',
@@ -140,6 +142,7 @@ final class PromisedSurface
 
         // Field types
         'Field\Field',
+        'Field\ListField',
         'Field\FieldHandlerInterface',
         'Field\EmptinessCheckingFieldHandlerInterface',
         'Field\FitCheckingFieldHandlerInterface',
@@ -203,6 +206,9 @@ final class PromisedSurface
         'Link\RefCheckingLinkTargetInterface',
         'Link\ReferencingLinkTargetInterface',
         'Link\ResolvedLink',
+
+        // Reference types
+        'Rendering\ReferenceTypeLoaderInterface',
 
         // Context keys and resolvers, upgraders
         'Context\ContextResolverInterface',
@@ -305,7 +311,7 @@ final class PromisedSurface
         // The model: the bundle class, which an app registers in config/bundles.php, its methods the kernel's
         'SetonoSyliusCMSPlugin',
 
-        // Field types whose options are those of their internal base, ListField
+        // Field types whose options are their base ListField's
         'Field\Products',
         'Field\Taxons',
 
@@ -337,9 +343,6 @@ final class PromisedSurface
      * The internal types a promised type may extend, implement or use, as a project never names them
      */
     public const INTERNAL_ANCESTORS = [
-        // The base of the promised Products, Taxons and Entries, which declares their max, sources and limit options, which
-        // a project passes by name
-        'Field\ListField',
         // The pre-events' veto(), which extending.md promises on each event
         'Event\VetoTrait',
         // The kinds option of the promised Media and MediaList fields
@@ -374,6 +377,7 @@ final class PromisedSurface
         'Block\Snippet' => ['$snippet'],
 
         // Field types
+        'Field\ListField' => ['__construct()', '$max', '$sources', '$limit', 'itemType()', 'itemClass()', 'handledBy()'],
         'Field\Choice' => ['__construct()', '$choices', '$multiple', '$choicesProvider'],
         'Field\Entries' => ['__construct()', '$contentType', '$categoriesOf', '$indexed', 'handledBy()'],
         'Targeting\ChannelChoicesProvider' => ['getChoices()'],
@@ -454,7 +458,8 @@ final class PromisedSurface
      */
     public const TWIG_FUNCTIONS = [
         'cms_field', 'cms_value', 'cms_card', 'cms_pagination', 'cms_block', 'cms_blocks', 'cms_slot', 'cms_image',
-        'cms_video', 'cms_media_url', 'cms_link', 'cms_url', 'cms_head_tags', 'cms_meta_title', 'cms_preview_mode',
+        'cms_video', 'cms_media_url', 'cms_link', 'cms_url', 'cms_head_tags', 'cms_meta_title', 'cms_meta_description',
+        'cms_preview_mode',
         // Admin
         'cms_admin_entry_row', 'cms_admin_translation_chips', 'cms_admin_where_it_shows', 'cms_admin_entry_urls',
         'cms_admin_channel_homepages', 'cms_admin_entry_problems', 'cms_admin_entry_revisions',

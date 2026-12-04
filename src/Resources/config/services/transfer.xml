@@ -74,7 +74,8 @@
         <service id="Setono\SyliusCMSPlugin\Transfer\Import\UnresolvedReferences" class="Setono\SyliusCMSPlugin\Transfer\Import\UnresolvedReferences">
             <argument type="service" id="Setono\SyliusCMSPlugin\Tree\ReferenceFinder"/>
             <argument type="service" id="Setono\SyliusCMSPlugin\Condition\ConditionMatcher"/>
-            <argument type="tagged_locator" tag="setono_sylius_cms.reference_type_loader" index-by="type"/>
+            <!-- The reference type loaders, by type, which RegisterReferenceTypeLoadersPass hands it -->
+            <argument/>
             <argument type="service" id="sylius.repository.channel"/>
             <argument type="service" id="sylius.repository.customer_group"/>
             <argument type="service" id="sylius.repository.locale"/>

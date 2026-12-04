@@ -171,14 +171,17 @@ Overview's Needs attention lists them, and `Fix::onPresetsScreen($preset)` leads
 
 ## In `setono:cms:lint`
 
-The lint command reports the shipped kinds about stored content. Tag a kind for it to report yours too:
+The lint command reports the shipped kinds about stored content. To have it report yours too, give your kind the
+`AsProblemKind` attribute with `lint: true`:
 
-```yaml
-# config/services.yaml
-services:
-    App\CMS\Problem\DisabledHandPickedProduct:
-        tags: [{ name: setono_sylius_cms.problem_kind, lint: true }]
+```php
+use Setono\SyliusCMSPlugin\Attribute\AsProblemKind;
+
+#[AsProblemKind(lint: true)]
+final class DisabledHandPickedProduct implements ReferenceProblemKindInterface
 ```
+
+The plugin's service tags are internal, every one of them, so a kind opts in with the attribute, not with a tag.
 
 The shipped kinds are listed in [Admin](../spec/admin.md#problems), and the contract is in
 [Problem kinds](../spec/extending.md#problem-kinds). The test application's copy of this kind is
