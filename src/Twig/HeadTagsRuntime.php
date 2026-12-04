@@ -83,7 +83,9 @@ final readonly class HeadTagsRuntime implements RuntimeExtensionInterface
      */
     public function metaDescription(array $context, EntryInterface $entry): string
     {
-        return $this->metaValues->description($entry, self::renderContext($context)->localeCode) ?? '';
+        $renderContext = self::renderContext($context, 'The meta description can only be read in a template that has the render context in "%s", such as a layout template');
+
+        return $this->metaValues->description($entry, $renderContext->localeCode) ?? '';
     }
 
     /**
@@ -91,7 +93,7 @@ final readonly class HeadTagsRuntime implements RuntimeExtensionInterface
      */
     private function tags(array $context, EntryInterface $entry): HeadTags
     {
-        $renderContext = self::renderContext($context);
+        $renderContext = self::renderContext($context, 'The head tags can only be printed from a template that has the render context in "%s", such as a layout template');
         $canonicalUrl = $this->canonicalUrls->generate($entry, $renderContext->channel, $renderContext->localeCode);
 
         return new HeadTags(
@@ -107,12 +109,13 @@ final readonly class HeadTagsRuntime implements RuntimeExtensionInterface
 
     /**
      * @param array<string, mixed> $context
+     * @param string $missing the message when the template has no render context, with %s for where it's kept
      */
-    private static function renderContext(array $context): RenderContext
+    private static function renderContext(array $context, string $missing): RenderContext
     {
         $renderContext = $context[CMSRuntime::RENDER_CONTEXT] ?? null;
         if (!$renderContext instanceof RenderContext) {
-            throw new \LogicException(sprintf('The head tags can only be printed from a template that has the render context in "%s", such as a layout template', CMSRuntime::RENDER_CONTEXT));
+            throw new \LogicException(sprintf($missing, CMSRuntime::RENDER_CONTEXT));
         }
 
         return $renderContext;
