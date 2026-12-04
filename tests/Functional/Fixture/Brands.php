@@ -6,10 +6,11 @@ namespace Setono\SyliusCMSPlugin\Tests\Functional\Fixture;
 
 use Setono\SyliusCMSPlugin\Attribute\FieldType;
 use Setono\SyliusCMSPlugin\Field\ListField;
+use Setono\SyliusCMSPlugin\Tests\Application\Entity\Brand;
 
 /**
- * A project's list field of its own records, brands, hand-picked by code or filled by a source that lists brands. Its
- * field control is the project's, so the builder isn't part of the test
+ * A project's list field of its own records, brands, hand-picked by code or filled by a source that lists brands, which
+ * BrandReferenceTypeLoader loads. Its field control is the project's, so the builder isn't part of the test
  */
 #[\Attribute(\Attribute::TARGET_PROPERTY)]
 #[FieldType(code: 'app_brands', control: 'app-brands')]

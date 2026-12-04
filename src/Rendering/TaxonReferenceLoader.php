@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Setono\SyliusCMSPlugin\Rendering;
 
 use Doctrine\Persistence\ManagerRegistry;
+use Setono\SyliusCMSPlugin\Attribute\AsReferenceTypeLoader;
+use Setono\SyliusCMSPlugin\Field\ReferenceType;
 use Setono\SyliusCMSPlugin\Query\VisibleTaxonsQueryInterface;
 use Sylius\Component\Core\Model\TaxonInterface;
 
@@ -14,6 +16,7 @@ use Sylius\Component\Core\Model\TaxonInterface;
  *
  * @internal
  */
+#[AsReferenceTypeLoader(type: ReferenceType::TAXON, of: TaxonInterface::class, by: 'code')]
 final readonly class TaxonReferenceLoader implements ReferenceTypeLoaderInterface
 {
     /**

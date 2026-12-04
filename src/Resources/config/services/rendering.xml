@@ -120,10 +120,11 @@
 
         <!--
         Loads every reference a tree holds before it renders, with one query per type. A project can decorate it to cache
-        references. Each type loads through the service tagged setono_sylius_cms.reference_type_loader with its type
+        references. Each type loads through its #[AsReferenceTypeLoader], by type, which RegisterReferenceTypeLoadersPass
+        hands it
         -->
         <service id="Setono\SyliusCMSPlugin\Rendering\ReferenceLoader" class="Setono\SyliusCMSPlugin\Rendering\ReferenceLoader">
-            <argument type="tagged_locator" tag="setono_sylius_cms.reference_type_loader" index-by="type"/>
+            <argument/>
         </service>
 
         <!-- Includes the trees of the snippets references show, and their references, in the same pass -->
@@ -140,7 +141,7 @@
             <argument type="service" id="Setono\SyliusCMSPlugin\Registry\ContentTypeRegistryInterface"/>
             <argument type="service" id="Setono\SyliusCMSPlugin\Query\VisibleEntriesQueryInterface"/>
 
-            <tag name="setono_sylius_cms.reference_type_loader" type="entry"/>
+            <tag name="setono_sylius_cms.reference_type_loader"/>
             <tag name="doctrine.event_listener" event="postFlush"/>
             <tag name="doctrine.event_listener" event="onClear"/>
             <tag name="kernel.reset" method="reset"/>
@@ -151,7 +152,7 @@
             <argument type="service" id="doctrine"/>
             <argument>%sylius.model.product.class%</argument>
 
-            <tag name="setono_sylius_cms.reference_type_loader" type="product"/>
+            <tag name="setono_sylius_cms.reference_type_loader"/>
         </service>
 
         <service id="Setono\SyliusCMSPlugin\Rendering\TaxonReferenceLoader" class="Setono\SyliusCMSPlugin\Rendering\TaxonReferenceLoader">
@@ -159,7 +160,7 @@
             <argument type="service" id="doctrine"/>
             <argument>%sylius.model.taxon.class%</argument>
 
-            <tag name="setono_sylius_cms.reference_type_loader" type="taxon"/>
+            <tag name="setono_sylius_cms.reference_type_loader"/>
         </service>
 
         <!--

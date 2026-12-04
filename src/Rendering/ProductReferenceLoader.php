@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Setono\SyliusCMSPlugin\Rendering;
 
 use Doctrine\Persistence\ManagerRegistry;
+use Setono\SyliusCMSPlugin\Attribute\AsReferenceTypeLoader;
+use Setono\SyliusCMSPlugin\Field\ReferenceType;
 use Setono\SyliusCMSPlugin\Query\VisibleProductsQueryInterface;
 use Sylius\Component\Core\Model\ProductInterface;
 
@@ -15,6 +17,7 @@ use Sylius\Component\Core\Model\ProductInterface;
  *
  * @internal
  */
+#[AsReferenceTypeLoader(type: ReferenceType::PRODUCT, of: ProductInterface::class, by: 'code')]
 final readonly class ProductReferenceLoader implements ReferenceTypeLoaderInterface
 {
     /**

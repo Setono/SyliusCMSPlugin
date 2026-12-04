@@ -23,6 +23,7 @@ final class PromisedSurface
         'Attribute\AsContextResolver',
         'Attribute\AsLinkTarget',
         'Attribute\AsProblemKind',
+        'Attribute\AsReferenceTypeLoader',
         'Attribute\AsSource',
         'Attribute\AsUpgrader',
         'Attribute\BlockType',
@@ -205,6 +206,9 @@ final class PromisedSurface
         'Link\RefCheckingLinkTargetInterface',
         'Link\ReferencingLinkTargetInterface',
         'Link\ResolvedLink',
+
+        // Reference types
+        'Rendering\ReferenceTypeLoaderInterface',
 
         // Context keys and resolvers, upgraders
         'Context\ContextResolverInterface',

@@ -18,8 +18,6 @@ use Setono\SyliusCMSPlugin\Field\ChoiceHandler;
 use Setono\SyliusCMSPlugin\Field\FieldHandlerLocator;
 use Setono\SyliusCMSPlugin\Field\ListFieldHandler;
 use Setono\SyliusCMSPlugin\Field\ProductHandler;
-use Setono\SyliusCMSPlugin\Model\EntryInterface;
-use Setono\SyliusCMSPlugin\Model\MediaItemInterface;
 use Setono\SyliusCMSPlugin\Model\Page;
 use Setono\SyliusCMSPlugin\Problem\BrokenReferences;
 use Setono\SyliusCMSPlugin\Problem\ConditionRecords;
@@ -33,6 +31,7 @@ use Setono\SyliusCMSPlugin\Registry\LayoutRegistry;
 use Setono\SyliusCMSPlugin\Rendering\ReferenceTypeLoaderInterface;
 use Setono\SyliusCMSPlugin\Repository\EntryRepositoryInterface;
 use Setono\SyliusCMSPlugin\Tests\Support\Conditions;
+use Setono\SyliusCMSPlugin\Tests\Support\RecordFields;
 use Setono\SyliusCMSPlugin\Tests\Support\Sources;
 use Setono\SyliusCMSPlugin\Tests\Unit\Condition\Fixture\ProductAvailable;
 use Setono\SyliusCMSPlugin\Tree\StoredBlock;
@@ -41,8 +40,6 @@ use Setono\SyliusCMSPlugin\Tree\TreeValues;
 use Sylius\Component\Channel\Model\ChannelInterface;
 use Sylius\Component\Core\Model\Channel;
 use Sylius\Component\Core\Model\Product;
-use Sylius\Component\Core\Model\ProductInterface;
-use Sylius\Component\Core\Model\TaxonInterface;
 use Sylius\Component\Locale\Model\Locale;
 use Sylius\Component\Locale\Model\LocaleInterface;
 use Sylius\Resource\Doctrine\Persistence\RepositoryInterface;
@@ -190,14 +187,8 @@ final class BrokenConditionReferenceTest extends TestCase
      */
     public function it_reads_channels_locales_and_what_condition_parameters_refer_to_by_their_codes_and_uuids(): void
     {
-        self::assertSame(
-            [ChannelInterface::class, LocaleInterface::class, MediaItemInterface::class, EntryInterface::class, ProductInterface::class, TaxonInterface::class],
-            BrokenConditionReference::getReferencedClasses(),
-        );
-        self::assertSame(
-            [ChannelInterface::class => 'code', LocaleInterface::class => 'code', MediaItemInterface::class => 'uuid', EntryInterface::class => 'uuid', ProductInterface::class => 'code', TaxonInterface::class => 'code'],
-            BrokenConditionReference::getReferenceFields(),
-        );
+        self::assertSame([ChannelInterface::class, LocaleInterface::class], BrokenConditionReference::getReferencedClasses());
+        self::assertSame([ChannelInterface::class => 'code', LocaleInterface::class => 'code'], BrokenConditionReference::getReferenceFields());
     }
 
     /**
@@ -295,6 +286,7 @@ final class BrokenConditionReferenceTest extends TestCase
         $brokenReferences = new BrokenReferences(
             new ServiceLocator(['product' => static fn (): ReferenceTypeLoaderInterface => $products]),
             $entries ?? $this->prophesize(EntryRepositoryInterface::class)->reveal(),
+            RecordFields::SHIPPED,
         );
 
         return new BrokenConditionReference(

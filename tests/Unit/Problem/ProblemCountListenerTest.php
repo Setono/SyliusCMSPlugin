@@ -28,8 +28,10 @@ use Setono\SyliusCMSPlugin\Problem\ProblemCountUpdaterInterface;
 use Setono\SyliusCMSPlugin\Problem\ReferenceProblemKindInterface;
 use Setono\SyliusCMSPlugin\Tests\Unit\Problem\Fixture\ChannelAndTaxonReferences;
 use Setono\SyliusCMSPlugin\Tests\Unit\Problem\Fixture\CustomerGroupReferences;
+use Setono\SyliusCMSPlugin\Tests\Unit\Problem\Fixture\EveryReferenceType;
 use Setono\SyliusCMSPlugin\Tests\Unit\Problem\Fixture\ProductAndTaxonCodeReferences;
 use Setono\SyliusCMSPlugin\Tests\Unit\Problem\Fixture\ProductCodeAndStateReferences;
+use Setono\SyliusCMSPlugin\Tests\Unit\Rendering\Fixture\Brand;
 use Sylius\Component\Channel\Model\ChannelInterface;
 use Sylius\Component\Core\Model\Channel;
 use Sylius\Component\Core\Model\Taxon;
@@ -253,6 +255,33 @@ final class ProblemCountListenerTest extends TestCase
 
         self::assertSame([[$deleted, $recoded]], $codes->asked);
         self::assertSame([['HAT']], $codes->formerValues, 'The entries that referred to its former code may too');
+        self::assertSame([[$referencing]], $this->updated);
+    }
+
+    /**
+     * A broken reference may be to a project's own record, such as a brand, which its reference type loader declares,
+     * by the class of its records and the field references name one by
+     *
+     * @test
+     */
+    public function it_asks_a_kind_about_every_reference_type_about_a_loaded_record_a_flush_deletes_or_changes_the_field_of(): void
+    {
+        $referencing = new Page();
+        $deleted = new Brand('ACME');
+        $recoded = new Brand('GLOBEX');
+        $renamed = new Brand('INITECH');
+        $kind = new EveryReferenceType([$referencing]);
+        $other = new ProductAndTaxonCodeReferences();
+        $listener = new ProblemCountListener($this->updater->reveal(), [$kind, $other], [ProductInterface::class, TaxonInterface::class, Brand::class], [ProductInterface::class => ['code'], TaxonInterface::class => ['code'], Brand::class => ['code']], [Brand::class => ['code']]);
+
+        $listener->onFlush($this->flushing([new Brand('UMBRELLA')], [$recoded, $renamed], [$deleted]));
+        $listener->preUpdate($this->updating($recoded, ['code' => ['HOOLI', 'GLOBEX']]));
+        $listener->preUpdate($this->updating($renamed, ['name' => ['Initech', 'Initrode']]));
+        $listener->postFlush();
+
+        self::assertSame([[$deleted, $recoded]], $kind->asked);
+        self::assertSame([['HOOLI']], $kind->formerValues);
+        self::assertSame([], $other->asked, 'A kind of its own records isn\'t asked about another\'s');
         self::assertSame([[$referencing]], $this->updated);
     }
 

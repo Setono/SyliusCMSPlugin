@@ -7,10 +7,10 @@ The developer-facing API: attributes, field types, interfaces, events, Twig func
 
 ## The model
 
-Everything a developer adds is a PHP class registered by attribute: block types, layouts, content types, sources, condition kinds, bindable properties, link targets, context resolvers and upgraders. Where one of these has settings that editors fill in, each setting is a typed property with a [field attribute](#field-types). Symfony Validator constraints sit on the same properties.
+Everything a developer adds is a PHP class registered by attribute: block types, layouts, content types, sources, condition kinds, bindable properties, link targets, reference type loaders, context resolvers and upgraders. Where one of these has settings that editors fill in, each setting is a typed property with a [field attribute](#field-types). Symfony Validator constraints sit on the same properties.
 
 - **Discovery.** Classes with these attributes are registered through Symfony autoconfiguration, so in an app they only need to be under a resource the app's `services.yaml` loads. A bundle registers them as autoconfigured services too (`autoconfigure: true`), since the service tags autoconfiguration gives them, such as `setono_sylius_cms.block_type`, are internal, every one of them. A [problem kind](#problem-kinds) opts into `setono:cms:lint` with its attribute too, not with a tag. Block types and layouts are registered as metadata, not as shared services, because they're hydrated per use.
-- **Services.** Sources, condition kinds, bindable properties, link targets, context resolvers, upgraders, field type handlers and [problem kinds](#problem-kinds) are services and can take constructor dependencies.
+- **Services.** Sources, condition kinds, bindable properties, link targets, reference type loaders, context resolvers, upgraders, field type handlers and [problem kinds](#problem-kinds) are services and can take constructor dependencies.
 - **Parameters.** A source, condition kind or bindable property with parameters names a parameters class in its attribute (`params:`). That class's typed properties carry field attributes, and the plugin passes a hydrated instance to the service's method. Without `params:`, the method gets an instance of `Setono\SyliusCMSPlugin\Attribute\NoParams`.
 - **Codes are unique per kind.** Two block types with the same code fail the container build, and so on for every kind. Codes match `^[a-z][a-z0-9_]*$` and never change once content uses them. Projects should prefix theirs, such as `app_hero`.
 - **Labels** are translation keys, translated in the admin user's locale.
@@ -424,7 +424,7 @@ interface FieldHandlerInterface
 }
 ```
 
-`Reference` (`Setono\SyliusCMSPlugin\Field\Reference`) has `type` (`product`, `taxon`, `channel`, `customer_group`, `locale`, `product_attribute`, `entry` or `media_item`), `id` (a code or a UUID) and `dependency` (`true` when an export must bring the record along). Snippets and media items in a block tree are dependencies, and entries, products and taxons are links.
+`Reference` (`Setono\SyliusCMSPlugin\Field\Reference`) has `type` (`product`, `taxon`, `channel`, `customer_group`, `locale`, `product_attribute`, `entry`, `media_item`, or a project's own [reference type](#reference-types)), `id` (a code or a UUID) and `dependency` (`true` when an export must bring the record along). Snippets and media items in a block tree are dependencies, and entries, products and taxons are links.
 
 `HydrationContext` (`Setono\SyliusCMSPlugin\Field\HydrationContext`) has `renderContext`, the `RenderContext` of what's being rendered, and `references`, the `ReferenceMap` of the records that the references of the tree being rendered resolve to, loaded in one pass before it renders, and empty by default ([Rendering services](#rendering-services)). A handler hydrates a reference the map doesn't hold as missing: it's broken, or the shopper may not see what it refers to.
 
@@ -517,9 +517,9 @@ final class Brands extends ListField
 ```
 
 - **Its field type** is its own, with a [field control](#field-controls), as a project's field type has. The handler's schema gives the control `x-cms-options`: `max`, `sources` (the codes of the sources the field offers, in the registry's order) and `limit`. The control stores a list of codes, or `{"$source": code, "$params": {…}, "$limit": n}`.
-- **Hand-picked items** come from the reference map ([Rendering services](#rendering-services)). The plugin's loader doesn't know the project's records, so a decorator of `ReferenceLoaderInterface` loads those that references of the item type name, with one query, and adds the ones the shopper may see with `ReferenceMap::with()`. A code the map doesn't hold is left out. The decorator is asked about the references of the tree being rendered, and not about those of a snippet that a Snippet block in it shows, so a hand-picked list of a project's records inside such a snippet shows nothing.
+- **Hand-picked items** are the records the [reference type loader](#reference-types) of its item type loads, which the plugin loads with every other reference of the page. A code that loads no record is left out.
 - **A source** fills it when what the source lists, its `#[AsSource(of:)]`, is the field's item class or a class that extends or implements it ([Sources](#sources)).
-- **A record that's gone** isn't flagged, as the plugin can't tell, and an export leaves the codes as they are. A [problem kind](#problem-kinds) of the project's can flag one.
+- **A record that's deleted**, or given another code, leaves a broken reference, which the admin flags as it flags a deleted product ([Reference types](#reference-types)). An export leaves the codes as they are.
 - `ListField`'s other public methods are internal.
 
 ### Field controls
@@ -800,6 +800,69 @@ The `entry`, `product` and `taxon` targets lead to relative paths, such as `/en_
 | `media` | a document or video media item, by UUID | its permanent URL ([Media](media.md#permanent-urls)) |
 | `url` | a URL, per locale (`translatableRef: true`): `http://` or `https://`, `mailto:`, `tel:`, a path (`/…`), a query (`?…`) or an anchor (`#…`) | the URL as typed, when it's one of those. Any other scheme, such as `javascript:`, resolves to `null`, so the link doesn't render, and publish refuses it, in a Link field and in rich text |
 
+## Reference types
+
+A reference names a record by its type and its code or UUID ([Adding a field type](#adding-a-field-type)). The plugin loads the records of the types it ships, `entry`, `media_item`, `product` and `taxon`, through a loader per type, and a project adds a type of its own records the same way, such as the brands a [list field of them](#a-list-field-of-a-projects-records) holds:
+
+```php
+namespace Setono\SyliusCMSPlugin\Rendering;
+
+interface ReferenceTypeLoaderInterface
+{
+    /**
+     * The records the ids refer to that the shopper may see, by id. One query.
+     *
+     * @param non-empty-list<string> $ids each once
+     *
+     * @return array<string, object>
+     */
+    public function load(array $ids, RenderContext $context): array;
+
+    /**
+     * The ids that refer to a record at all, whether the shopper may see it or not. One query.
+     *
+     * @param non-empty-list<string> $ids each once
+     *
+     * @return list<string>
+     */
+    public function existing(array $ids): array;
+}
+```
+
+`#[AsReferenceTypeLoader(type, of, by)]` (`Setono\SyliusCMSPlugin\Attribute\AsReferenceTypeLoader`):
+
+| Option | Meaning |
+| --- | --- |
+| `type` | The type of the references it loads, such as `app_brand`, which a field type's handler gives the `Reference`s it lists. Unique, and never changes once content uses it. |
+| `of` | The class or interface of its records, such as a Doctrine entity. |
+| `by` | The field references name a record by, such as `code`, which a getter or a public property reads. |
+
+```php
+use App\Entity\Brand;
+use Setono\SyliusCMSPlugin\Attribute\AsReferenceTypeLoader;
+use Setono\SyliusCMSPlugin\Rendering\ReferenceTypeLoaderInterface;
+use Setono\SyliusCMSPlugin\Rendering\RenderContext;
+
+#[AsReferenceTypeLoader(type: 'app_brand', of: Brand::class, by: 'code')]
+final class BrandReferenceTypeLoader implements ReferenceTypeLoaderInterface
+{
+    public function load(array $ids, RenderContext $context): array
+    {
+        // The enabled brands with these codes, by code
+    }
+
+    public function existing(array $ids): array
+    {
+        // The codes of any brands with these codes
+    }
+}
+```
+
+- **Rendering.** The references of the tree being rendered, and of the trees of the snippets that Snippet blocks in it show, load together before it renders, with one `load()` per type, and field type handlers read the records from the reference map ([Rendering services](#rendering-services)). An id that `load()` leaves out renders as a broken reference does: the field is empty, and a list leaves it out.
+- **Broken references.** A reference whose id `existing()` leaves out is a broken reference, an error the admin flags and `setono:cms:lint` reports ([Admin](admin.md#problems)). Its message names the type by the translation of `setono_sylius_cms.reference_type.<type>`, such as "a brand". A flush that deletes a record of `of`, or changes its `by` field, has the entries that may refer to it, by its id now or before, counted again, as a deleted product has ([Content model](content-model.md#references)).
+- **Import** reports a reference whose id `existing()` leaves out as one that doesn't resolve, and imports it unchanged ([Transfer](transfer.md#references-that-dont-resolve)). An export leaves a project's references as they are: they're links.
+- The container build fails on two loaders of one type, a type that doesn't match `^[a-z][a-z0-9_]*$`, a class with the attribute that doesn't implement `ReferenceTypeLoaderInterface`, and an `of` that's no class or interface.
+
 ## Context keys and resolvers
 
 Context keys and slots are data, so they're declared in bundle config ([Configuration](#configuration)). The plugin declares `product`, `taxon` and `entry` ([Slots](slots.md#context-keys)).
@@ -996,7 +1059,7 @@ interface ReferenceLoaderInterface
 }
 ```
 
-`ReferenceMap` holds what references resolve to for the context's shopper, by reference type and id, as a `Reference` names them ([Adding a field type](#adding-a-field-type)). The plugin's loader fills it with the media items, entries, products and taxons it finds, so a reference that's broken, or to one the shopper may not see, isn't in it. Field type handlers read it from their `HydrationContext`, and a decorator of the loader builds it:
+`ReferenceMap` holds what references resolve to for the context's shopper, by reference type and id, as a `Reference` names them ([Adding a field type](#adding-a-field-type)). The plugin's loader fills it with the records the [reference type loaders](#reference-types) load, the shipped ones' media items, entries, products and taxons and a project's own, so a reference that's broken, or to one the shopper may not see, isn't in it. Field type handlers read it from their `HydrationContext`, and a decorator of the loader builds it:
 
 ```php
 namespace Setono\SyliusCMSPlugin\Rendering;
@@ -1279,7 +1342,7 @@ Events are classes in `Setono\SyliusCMSPlugin\Event`, dispatched synchronously o
 
 Each event's constructor takes its properties as the tables above list them, in that order, so a listener's test builds one with named arguments, such as `new EntryPublished(uuid: …, contentType: 'page', oldSlugs: [], newSlugs: ['en_US' => 'about-us'], scheduled: false)`.
 
-`ImportFinished::result` gives the UUIDs of the records the import created, updated and left unchanged as identical to the target's, each a list with entries first, and the references that don't resolve in the target ([Transfer](transfer.md#references-that-dont-resolve)) as a list of `Setono\SyliusCMSPlugin\Transfer\Import\UnresolvedReference`: `uuid` (the record that holds it), `label` (what names that record), `type` (`entry`, `media_item`, `product`, `taxon` or a project's own reference type, or `channel`, `customer_group`, `locale` or `product_attribute`) and `id` (the code or UUID it refers by), its constructor taking them as named arguments. A listener's test builds the result with `ImportResult::of(created: […], updated: […], unchanged: […], unresolvedReferences: […])`, each a list and optional. The rest of the result is internal.
+`ImportFinished::result` gives the UUIDs of the records the import created, updated and left unchanged as identical to the target's, each a list with entries first, and the references that don't resolve in the target ([Transfer](transfer.md#references-that-dont-resolve)) as a list of `Setono\SyliusCMSPlugin\Transfer\Import\UnresolvedReference`: `uuid` (the record that holds it), `label` (what names that record), `type` (`entry`, `media_item`, `product`, `taxon` or a project's own [reference type](#reference-types), or `channel`, `customer_group`, `locale` or `product_attribute`) and `id` (the code or UUID it refers by), its constructor taking them as named arguments. A listener's test builds the result with `ImportResult::of(created: […], updated: […], unchanged: […], unresolvedReferences: […])`, each a list and optional. The rest of the result is internal.
 
 Every event that changes shopper output implements `StorefrontChangedInterface`, whose `getAffectedUuids(): ?array` lists the UUIDs it touches, so cache invalidation can listen once. `null` means the change can't be narrowed to records, as with `BestsellersComputed`. An empty list means it touched none, such as an import that changed nothing. Nothing in v2.0 listens to them for caching ([ADR 0021](../adr/0021-storefront-output-renders-on-every-request-in-v2-0.md)).
 

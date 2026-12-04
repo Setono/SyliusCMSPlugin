@@ -87,3 +87,6 @@ setono_sylius_cms:
     # The name Needs attention groups the problems of the test application's own problem kind under, by its code
     problem_kind:
         app_disabled_product: Disabled hand-picked products
+    # The name of the test application's own reference type, the brands a list field of them refers to, by its type
+    reference_type:
+        app_brand: a brand

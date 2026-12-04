@@ -9,6 +9,7 @@ use Setono\SyliusCMSPlugin\Attribute\AsConditionKind;
 use Setono\SyliusCMSPlugin\Attribute\AsContextResolver;
 use Setono\SyliusCMSPlugin\Attribute\AsLinkTarget;
 use Setono\SyliusCMSPlugin\Attribute\AsProblemKind;
+use Setono\SyliusCMSPlugin\Attribute\AsReferenceTypeLoader;
 use Setono\SyliusCMSPlugin\Attribute\AsSource;
 use Setono\SyliusCMSPlugin\Attribute\AsUpgrader;
 use Setono\SyliusCMSPlugin\Attribute\BlockType;
@@ -101,6 +102,18 @@ final class AttributeReader
     public static function problemKind(string $class): ?AsProblemKind
     {
         foreach ((new \ReflectionClass($class))->getAttributes(AsProblemKind::class) as $attribute) {
+            return $attribute->newInstance();
+        }
+
+        return null;
+    }
+
+    /**
+     * @param class-string $class
+     */
+    public static function referenceTypeLoader(string $class): ?AsReferenceTypeLoader
+    {
+        foreach ((new \ReflectionClass($class))->getAttributes(AsReferenceTypeLoader::class) as $attribute) {
             return $attribute->newInstance();
         }
 

@@ -20,8 +20,6 @@ use Setono\SyliusCMSPlugin\Field\ListFieldHandler;
 use Setono\SyliusCMSPlugin\Field\MediaHandler;
 use Setono\SyliusCMSPlugin\Field\ProductHandler;
 use Setono\SyliusCMSPlugin\Field\ToggleHandler;
-use Setono\SyliusCMSPlugin\Model\EntryInterface;
-use Setono\SyliusCMSPlugin\Model\MediaItemInterface;
 use Setono\SyliusCMSPlugin\Model\Page;
 use Setono\SyliusCMSPlugin\Model\Placement;
 use Setono\SyliusCMSPlugin\Model\Snippet;
@@ -40,13 +38,12 @@ use Setono\SyliusCMSPlugin\Rendering\ReferenceTypeLoaderInterface;
 use Setono\SyliusCMSPlugin\Repository\EntryRepositoryInterface;
 use Setono\SyliusCMSPlugin\Repository\PlacementRepositoryInterface;
 use Setono\SyliusCMSPlugin\Tests\Support\Conditions;
+use Setono\SyliusCMSPlugin\Tests\Support\RecordFields;
 use Setono\SyliusCMSPlugin\Tests\Support\Sources;
 use Setono\SyliusCMSPlugin\Tests\Unit\Problem\Kind\Fixture\PromotedIn;
 use Sylius\Component\Channel\Model\ChannelInterface;
 use Sylius\Component\Core\Model\Channel;
 use Sylius\Component\Core\Model\Product;
-use Sylius\Component\Core\Model\ProductInterface;
-use Sylius\Component\Core\Model\TaxonInterface;
 use Sylius\Component\Customer\Model\CustomerGroup;
 use Sylius\Component\Customer\Model\CustomerGroupInterface;
 use Sylius\Component\Locale\Model\Locale;
@@ -254,20 +251,9 @@ final class BrokenPageScopeReferenceTest extends TestCase
      */
     public function it_reads_channels_locales_customer_groups_and_what_parameters_refer_to_by_their_codes_and_uuids(): void
     {
+        self::assertSame([ChannelInterface::class, LocaleInterface::class, CustomerGroupInterface::class], BrokenPageScopeReference::getReferencedClasses());
         self::assertSame(
-            [ChannelInterface::class, LocaleInterface::class, CustomerGroupInterface::class, MediaItemInterface::class, EntryInterface::class, ProductInterface::class, TaxonInterface::class],
-            BrokenPageScopeReference::getReferencedClasses(),
-        );
-        self::assertSame(
-            [
-                ChannelInterface::class => 'code',
-                LocaleInterface::class => 'code',
-                CustomerGroupInterface::class => 'code',
-                MediaItemInterface::class => 'uuid',
-                EntryInterface::class => 'uuid',
-                ProductInterface::class => 'code',
-                TaxonInterface::class => 'code',
-            ],
+            [ChannelInterface::class => 'code', LocaleInterface::class => 'code', CustomerGroupInterface::class => 'code'],
             BrokenPageScopeReference::getReferenceFields(),
         );
     }
@@ -352,6 +338,12 @@ final class BrokenPageScopeReferenceTest extends TestCase
         $customerGroupRepository = $this->prophesize(RepositoryInterface::class);
         $customerGroupRepository->findAll()->willReturn([self::customerGroup('retail')]);
 
+        $brokenReferences = new BrokenReferences(
+            new ServiceLocator(array_map(static fn (ReferenceTypeLoaderInterface $loader): \Closure => static fn (): ReferenceTypeLoaderInterface => $loader, $loaders)),
+            $this->prophesize(EntryRepositoryInterface::class)->reveal(),
+            RecordFields::SHIPPED,
+        );
+
         return new BrokenPageScopeReference(
             $repository,
             new SlotRegistry([
@@ -376,14 +368,12 @@ final class BrokenPageScopeReferenceTest extends TestCase
                     MediaHandler::class => static fn (): MediaHandler => new MediaHandler(),
                     ProductHandler::class => static fn (): ProductHandler => new ProductHandler(),
                 ])),
-                new BrokenReferences(
-                    new ServiceLocator(array_map(static fn (ReferenceTypeLoaderInterface $loader): \Closure => static fn (): ReferenceTypeLoaderInterface => $loader, $loaders)),
-                    $this->prophesize(EntryRepositoryInterface::class)->reveal(),
-                ),
+                $brokenReferences,
                 $channels ?? $channelRepository->reveal(),
                 $localeRepository->reveal(),
                 $customerGroupRepository->reveal(),
             ),
+            $brokenReferences,
         );
     }
 

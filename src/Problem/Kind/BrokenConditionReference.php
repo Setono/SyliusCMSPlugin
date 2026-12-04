@@ -11,7 +11,7 @@ use Setono\SyliusCMSPlugin\Problem\ConditionRecord;
 use Setono\SyliusCMSPlugin\Problem\ConditionRecords;
 use Setono\SyliusCMSPlugin\Problem\Fix;
 use Setono\SyliusCMSPlugin\Problem\Problem;
-use Setono\SyliusCMSPlugin\Problem\ReferenceProblemKindInterface;
+use Setono\SyliusCMSPlugin\Problem\ReferenceTypesProblemKindInterface;
 use Setono\SyliusCMSPlugin\Problem\Severity;
 use Setono\SyliusCMSPlugin\Registry\BlockTypeRegistryInterface;
 use Setono\SyliusCMSPlugin\Tree\StoredBlock;
@@ -35,7 +35,7 @@ use Symfony\Component\Translation\TranslatableMessage;
  * @internal
  */
 #[AsProblemKind(lint: true)]
-final readonly class BrokenConditionReference implements ReferenceProblemKindInterface
+final readonly class BrokenConditionReference implements ReferenceTypesProblemKindInterface
 {
     public const CODE = 'broken_condition_reference';
 
@@ -54,21 +54,20 @@ final readonly class BrokenConditionReference implements ReferenceProblemKindInt
     }
 
     /**
-     * The store's channels and locales, and the records BrokenReference reads, which condition parameters refer to as
-     * fields do
+     * The store's channels and locales, besides the records of every reference type loader, which condition parameters
+     * refer to as fields do
      */
     public static function getReferencedClasses(): array
     {
-        return [ChannelInterface::class, LocaleInterface::class, ...BrokenReference::getReferencedClasses()];
+        return [ChannelInterface::class, LocaleInterface::class];
     }
 
     /**
-     * Conditions name them by their codes and UUIDs (ADR 0002), so only deleting one or changing those breaks or mends
-     * a reference
+     * Conditions name them by their codes (ADR 0002), so only deleting one or changing those breaks or mends a reference
      */
     public static function getReferenceFields(): array
     {
-        return [ChannelInterface::class => 'code', LocaleInterface::class => 'code'] + BrokenReference::getReferenceFields();
+        return [ChannelInterface::class => 'code', LocaleInterface::class => 'code'];
     }
 
     public function findEntriesReferencing(array $referenced, array $formerValues = []): iterable

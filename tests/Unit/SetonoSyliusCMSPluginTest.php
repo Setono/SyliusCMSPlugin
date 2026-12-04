@@ -11,6 +11,7 @@ use Setono\SyliusCMSPlugin\DependencyInjection\Compiler\RegisterConditionKindsPa
 use Setono\SyliusCMSPlugin\DependencyInjection\Compiler\RegisterContentTypesPass;
 use Setono\SyliusCMSPlugin\DependencyInjection\Compiler\RegisterLayoutsPass;
 use Setono\SyliusCMSPlugin\DependencyInjection\Compiler\RegisterProblemKindsPass;
+use Setono\SyliusCMSPlugin\DependencyInjection\Compiler\RegisterReferenceTypeLoadersPass;
 use Setono\SyliusCMSPlugin\DependencyInjection\Compiler\RegisterUpgradersPass;
 use Setono\SyliusCMSPlugin\SetonoSyliusCMSPlugin;
 use Symfony\Component\DependencyInjection\Compiler\CompilerPassInterface;
@@ -41,6 +42,7 @@ final class SetonoSyliusCMSPluginTest extends TestCase
         self::assertContains(RegisterLayoutsPass::class, $passes);
         self::assertContains(RegisterUpgradersPass::class, $passes);
         self::assertContains(RegisterProblemKindsPass::class, $passes);
+        self::assertContains(RegisterReferenceTypeLoadersPass::class, $passes);
         self::assertContains(RegisterConditionKindsPass::class, $passes);
         self::assertContains(DoctrineOrmMappingsPass::class, $passes, 'The resource bundle registers the Doctrine mapping of the Model namespace');
     }

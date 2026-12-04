@@ -13,7 +13,7 @@ use Setono\SyliusCMSPlugin\Problem\ConditionRecord;
 use Setono\SyliusCMSPlugin\Problem\ConditionRecords;
 use Setono\SyliusCMSPlugin\Problem\Fix;
 use Setono\SyliusCMSPlugin\Problem\Problem;
-use Setono\SyliusCMSPlugin\Problem\ReferenceProblemKindInterface;
+use Setono\SyliusCMSPlugin\Problem\ReferenceTypesProblemKindInterface;
 use Setono\SyliusCMSPlugin\Problem\Severity;
 use Setono\SyliusCMSPlugin\Registry\SlotMetadata;
 use Setono\SyliusCMSPlugin\Registry\SlotRegistryInterface;
@@ -37,7 +37,7 @@ use Symfony\Component\Translation\TranslatableMessage;
  * @internal
  */
 #[AsProblemKind(lint: true)]
-final readonly class BrokenPageScopeReference implements ReferenceProblemKindInterface
+final readonly class BrokenPageScopeReference implements ReferenceTypesProblemKindInterface
 {
     public const CODE = 'broken_page_scope_reference';
 
@@ -52,29 +52,25 @@ final readonly class BrokenPageScopeReference implements ReferenceProblemKindInt
         private PlacementRepositoryInterface $placements,
         private SlotRegistryInterface $slots,
         private ConditionRecords $records,
+        private BrokenReferences $brokenReferences,
     ) {
     }
 
     /**
-     * The store's channels, locales and customer groups, and the records BrokenReference reads, which condition
-     * parameters refer to as fields do
+     * The store's channels, locales and customer groups, besides the records of every reference type loader, which
+     * condition parameters refer to as fields do
      */
     public static function getReferencedClasses(): array
     {
-        return [ChannelInterface::class, LocaleInterface::class, CustomerGroupInterface::class, ...BrokenReference::getReferencedClasses()];
+        return [ChannelInterface::class, LocaleInterface::class, CustomerGroupInterface::class];
     }
 
     /**
-     * Page scopes name them by their codes and UUIDs (ADR 0002), so only deleting one or changing those breaks or mends
-     * a reference
+     * Page scopes name them by their codes (ADR 0002), so only deleting one or changing those breaks or mends a reference
      */
     public static function getReferenceFields(): array
     {
-        return [
-            ChannelInterface::class => 'code',
-            LocaleInterface::class => 'code',
-            CustomerGroupInterface::class => 'code',
-        ] + BrokenReference::getReferenceFields();
+        return [ChannelInterface::class => 'code', LocaleInterface::class => 'code', CustomerGroupInterface::class => 'code'];
     }
 
     /**
@@ -86,7 +82,7 @@ final readonly class BrokenPageScopeReference implements ReferenceProblemKindInt
         // The store's channels, locales or customer groups may have changed
         $this->records->reset();
 
-        $ids = array_fill_keys(BrokenReferences::idsOf($referenced, $formerValues), true);
+        $ids = array_fill_keys($this->brokenReferences->idsOf($referenced, $formerValues), true);
         if ([] === $ids) {
             return [];
         }

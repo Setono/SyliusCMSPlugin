@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace Setono\SyliusCMSPlugin\Media;
 
+use Setono\SyliusCMSPlugin\Attribute\AsReferenceTypeLoader;
+use Setono\SyliusCMSPlugin\Field\ReferenceType;
+use Setono\SyliusCMSPlugin\Model\MediaItemInterface;
 use Setono\SyliusCMSPlugin\Rendering\ReferenceTypeLoaderInterface;
 use Setono\SyliusCMSPlugin\Rendering\RenderContext;
 use Setono\SyliusCMSPlugin\Repository\MediaItemRepositoryInterface;
@@ -14,6 +17,7 @@ use Setono\SyliusCMSPlugin\Repository\MediaItemRepositoryInterface;
  *
  * @internal
  */
+#[AsReferenceTypeLoader(type: ReferenceType::MEDIA_ITEM, of: MediaItemInterface::class, by: 'uuid')]
 final readonly class MediaItemReferenceLoader implements ReferenceTypeLoaderInterface
 {
     public function __construct(private MediaItemRepositoryInterface $mediaItemRepository)

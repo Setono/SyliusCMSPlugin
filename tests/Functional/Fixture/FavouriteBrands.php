@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Setono\SyliusCMSPlugin\Tests\Functional\Fixture;
 
 use Setono\SyliusCMSPlugin\Attribute\BlockType;
+use Setono\SyliusCMSPlugin\Tests\Application\Entity\Brand;
 use Setono\SyliusCMSPlugin\Value\ItemList;
 
 /**

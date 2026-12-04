@@ -13,6 +13,7 @@ use Setono\SyliusCMSPlugin\DependencyInjection\Compiler\RegisterContextResolvers
 use Setono\SyliusCMSPlugin\DependencyInjection\Compiler\RegisterLayoutsPass;
 use Setono\SyliusCMSPlugin\DependencyInjection\Compiler\RegisterLinkTargetsPass;
 use Setono\SyliusCMSPlugin\DependencyInjection\Compiler\RegisterProblemKindsPass;
+use Setono\SyliusCMSPlugin\DependencyInjection\Compiler\RegisterReferenceTypeLoadersPass;
 use Setono\SyliusCMSPlugin\DependencyInjection\Compiler\RegisterSourcesPass;
 use Setono\SyliusCMSPlugin\DependencyInjection\Compiler\RegisterUpgradersPass;
 use Sylius\Bundle\CoreBundle\Application\SyliusPluginTrait;
@@ -52,6 +53,7 @@ final class SetonoSyliusCMSPlugin extends AbstractResourceBundle
         $container->addCompilerPass(new RegisterLayoutsPass());
         $container->addCompilerPass(new RegisterUpgradersPass());
         $container->addCompilerPass(new RegisterProblemKindsPass());
+        $container->addCompilerPass(new RegisterReferenceTypeLoadersPass());
         $container->addCompilerPass(new RegisterConditionKindsPass());
         $container->addCompilerPass(new RegisterLinkTargetsPass());
         $container->addCompilerPass(new RegisterSourcesPass());

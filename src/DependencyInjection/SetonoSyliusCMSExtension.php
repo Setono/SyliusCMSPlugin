@@ -12,6 +12,7 @@ use Setono\SyliusCMSPlugin\Attribute\AsConditionKind;
 use Setono\SyliusCMSPlugin\Attribute\AsContextResolver;
 use Setono\SyliusCMSPlugin\Attribute\AsLinkTarget;
 use Setono\SyliusCMSPlugin\Attribute\AsProblemKind;
+use Setono\SyliusCMSPlugin\Attribute\AsReferenceTypeLoader;
 use Setono\SyliusCMSPlugin\Attribute\AsSource;
 use Setono\SyliusCMSPlugin\Attribute\AsUpgrader;
 use Setono\SyliusCMSPlugin\Attribute\BlockType;
@@ -26,6 +27,7 @@ use Setono\SyliusCMSPlugin\DependencyInjection\Compiler\RegisterContextResolvers
 use Setono\SyliusCMSPlugin\DependencyInjection\Compiler\RegisterLayoutsPass;
 use Setono\SyliusCMSPlugin\DependencyInjection\Compiler\RegisterLinkTargetsPass;
 use Setono\SyliusCMSPlugin\DependencyInjection\Compiler\RegisterProblemKindsPass;
+use Setono\SyliusCMSPlugin\DependencyInjection\Compiler\RegisterReferenceTypeLoadersPass;
 use Setono\SyliusCMSPlugin\DependencyInjection\Compiler\RegisterSourcesPass;
 use Setono\SyliusCMSPlugin\DependencyInjection\Compiler\RegisterUpgradersPass;
 use Setono\SyliusCMSPlugin\Field\ChoicesProviderInterface;
@@ -194,6 +196,9 @@ final class SetonoSyliusCMSExtension extends AbstractResourceExtension implement
         });
         $container->registerAttributeForAutoconfiguration(AsBindableProperty::class, static function (ChildDefinition $definition): void {
             $definition->addTag(RegisterBindablePropertiesPass::TAG);
+        });
+        $container->registerAttributeForAutoconfiguration(AsReferenceTypeLoader::class, static function (ChildDefinition $definition): void {
+            $definition->addTag(RegisterReferenceTypeLoadersPass::TAG);
         });
     }
 

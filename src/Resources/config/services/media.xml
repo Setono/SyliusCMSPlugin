@@ -127,7 +127,7 @@
         <service id="Setono\SyliusCMSPlugin\Media\MediaItemReferenceLoader" class="Setono\SyliusCMSPlugin\Media\MediaItemReferenceLoader">
             <argument type="service" id="Setono\SyliusCMSPlugin\Repository\MediaItemRepositoryInterface"/>
 
-            <tag name="setono_sylius_cms.reference_type_loader" type="media_item"/>
+            <tag name="setono_sylius_cms.reference_type_loader"/>
         </service>
 
         <service id="Setono\SyliusCMSPlugin\Media\AltTextResolver" class="Setono\SyliusCMSPlugin\Media\AltTextResolver">

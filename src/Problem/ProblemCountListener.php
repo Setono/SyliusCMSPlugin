@@ -50,12 +50,17 @@ final class ProblemCountListener implements ResetInterface
      *                                                           refers to by a field, with those fields, which
      *                                                           RegisterProblemKindsPass reads from them: of these,
      *                                                           only a delete or a change of one of the fields counts
+     * @param array<class-string, list<string>> $loadedRecordFields the classes of the reference type loaders' records,
+     *                                                              with the fields references name them by, which a
+     *                                                              ReferenceTypesProblemKindInterface kind reads
+     *                                                              besides what it declares
      */
     public function __construct(
         private readonly ProblemCountUpdaterInterface $updater,
         private readonly iterable $referenceKinds = [],
         private readonly array $referencedClasses = [],
         private readonly array $referenceFields = [],
+        private readonly array $loadedRecordFields = [],
     ) {
     }
 
@@ -136,6 +141,10 @@ final class ProblemCountListener implements ResetInterface
         foreach ($this->referenceKinds as $kind) {
             $classes = $kind::getReferencedClasses();
             $fields = array_map(static fn (string|array $field): array => (array) $field, $kind::getReferenceFields());
+            if ($kind instanceof ReferenceTypesProblemKindInterface) {
+                $classes = [...$classes, ...array_keys($this->loadedRecordFields)];
+                $fields += $this->loadedRecordFields;
+            }
 
             $written = $formerValues = [];
             foreach ($referenced as $write) {
