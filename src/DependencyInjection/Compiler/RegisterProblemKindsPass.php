@@ -10,8 +10,10 @@ use Setono\SyliusCMSPlugin\Problem\ProblemCountListener;
 use Setono\SyliusCMSPlugin\Problem\ProblemCountProvider;
 use Setono\SyliusCMSPlugin\Problem\ProblemCountUpdater;
 use Setono\SyliusCMSPlugin\Problem\ProblemFinder;
+use Setono\SyliusCMSPlugin\Problem\ProblemKindInterface;
 use Setono\SyliusCMSPlugin\Problem\ReferenceProblemKindInterface;
 use Setono\SyliusCMSPlugin\Problem\TimeDependentProblemKindInterface;
+use Setono\SyliusCMSPlugin\Registry\AttributeReader;
 use Symfony\Component\Config\Resource\FileResource;
 use Symfony\Component\DependencyInjection\Argument\IteratorArgument;
 use Symfony\Component\DependencyInjection\Compiler\CompilerPassInterface;
@@ -21,12 +23,13 @@ use Symfony\Component\DependencyInjection\Reference;
 
 /**
  * Hands the problem kinds, the services tagged setono_sylius_cms.problem_kind, to the problem finder, which the
- * overview page reads every kind through, and those whose tag has `lint: true` to setono:cms:lint. The time-dependent
- * kinds go to the problem count provider, which finds their problems when it reads the counts, and the others to the
- * problem count updater, which stores theirs, with their classes and a hash of each one's file to the fingerprint of
- * what the counts depend on, so a deploy that changes a kind's code counts every entry again.
+ * overview page reads every kind through, and those whose class has #[AsProblemKind(lint: true)] to setono:cms:lint.
+ * The time-dependent kinds go to the problem count provider, which finds their problems when it reads the counts, and
+ * the others to the problem count updater, which stores theirs, with their classes and a hash of each one's file to the
+ * fingerprint of what the counts depend on, so a deploy that changes a kind's code counts every entry again.
  * Those of them about references go to the problem count listener, with the classes they reference and the fields
- * they refer to them by. A tag's `priority` orders them. See "Problems" in docs/spec/admin.md
+ * they refer to them by. A tag's `priority` orders them. See "Problem kinds" in docs/spec/extending.md and "Problems"
+ * in docs/spec/admin.md
  *
  * @internal
  */
@@ -39,18 +42,18 @@ final class RegisterProblemKindsPass implements CompilerPassInterface
     public function process(ContainerBuilder $container): void
     {
         $kinds = $this->findAndSortTaggedServices(self::TAG, $container);
+        $classes = TaggedClasses::of($container, self::TAG, 'problem kind');
+        $linted = self::linted($kinds, $classes);
 
         if ($container->hasDefinition(ProblemFinder::class)) {
             $container->getDefinition(ProblemFinder::class)->setArgument(0, new IteratorArgument($kinds));
         }
 
         if ($container->hasDefinition(LintCommand::class)) {
-            $linted = array_values(array_filter($kinds, static fn (Reference $kind): bool => self::isLinted($container, (string) $kind)));
             $container->getDefinition(LintCommand::class)->setArgument(5, new IteratorArgument($linted));
         }
 
         // A time-dependent kind's problems are found when the counts are read, and every other kind's are stored
-        $classes = TaggedClasses::of($container, self::TAG, 'problem kind');
         $timeDependent = $stored = [];
         foreach ($kinds as $kind) {
             if (is_a($classes[(string) $kind], TimeDependentProblemKindInterface::class, true)) {
@@ -144,17 +147,33 @@ final class RegisterProblemKindsPass implements CompilerPassInterface
     }
 
     /**
-     * A kind is linted when any of its tags says so, as a project's kind can carry the tag that autoconfiguration adds
-     * beside its own
+     * The kinds whose class has #[AsProblemKind(lint: true)], in their order. Autoconfiguration tags a class for the
+     * attribute alone, so one that isn't a problem kind fails here rather than when the admin first reads it
+     *
+     * @param array<Reference> $kinds
+     * @param array<string, class-string> $classes by service id
+     *
+     * @return list<Reference>
      */
-    private static function isLinted(ContainerBuilder $container, string $id): bool
+    private static function linted(array $kinds, array $classes): array
     {
-        foreach ($container->getDefinition($id)->getTag(self::TAG) as $attributes) {
-            if (is_array($attributes) && true === ($attributes['lint'] ?? false)) {
-                return true;
+        $linted = [];
+        foreach ($kinds as $kind) {
+            $class = $classes[(string) $kind];
+            $attribute = AttributeReader::problemKind($class);
+            if (null === $attribute) {
+                continue;
+            }
+
+            if (!is_a($class, ProblemKindInterface::class, true)) {
+                throw new \LogicException(sprintf('The class %s has #[AsProblemKind], so it must implement %s', $class, ProblemKindInterface::class));
+            }
+
+            if ($attribute->lint) {
+                $linted[] = $kind;
             }
         }
 
-        return false;
+        return $linted;
     }
 }

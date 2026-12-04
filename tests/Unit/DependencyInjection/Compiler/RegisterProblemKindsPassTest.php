@@ -7,19 +7,40 @@ namespace Setono\SyliusCMSPlugin\Tests\Unit\DependencyInjection\Compiler;
 use Matthias\SymfonyDependencyInjectionTest\PhpUnit\AbstractCompilerPassTestCase;
 use Setono\SyliusCMSPlugin\Command\LintCommand;
 use Setono\SyliusCMSPlugin\DependencyInjection\Compiler\RegisterProblemKindsPass;
+use Setono\SyliusCMSPlugin\Problem\Kind\BrokenConditionReference;
+use Setono\SyliusCMSPlugin\Problem\Kind\BrokenPageScopeReference;
+use Setono\SyliusCMSPlugin\Problem\Kind\BrokenReference;
+use Setono\SyliusCMSPlugin\Problem\Kind\CappedSlotWithoutCatchAll;
+use Setono\SyliusCMSPlugin\Problem\Kind\CategoryArchiveWithoutEntries;
 use Setono\SyliusCMSPlugin\Problem\Kind\DeletedCustomerGroup;
+use Setono\SyliusCMSPlugin\Problem\Kind\HomepageNotInChannel;
 use Setono\SyliusCMSPlugin\Problem\Kind\MisfitValue;
+use Setono\SyliusCMSPlugin\Problem\Kind\PageScopeMismatch;
+use Setono\SyliusCMSPlugin\Problem\Kind\PlacementHiddenByHomepage;
+use Setono\SyliusCMSPlugin\Problem\Kind\RemovedContextKey;
+use Setono\SyliusCMSPlugin\Problem\Kind\RemovedLayout;
+use Setono\SyliusCMSPlugin\Problem\Kind\RemovedSlot;
+use Setono\SyliusCMSPlugin\Problem\Kind\ScheduledPublishFailed;
 use Setono\SyliusCMSPlugin\Problem\Kind\ScheduledPublishOverdue;
+use Setono\SyliusCMSPlugin\Problem\Kind\SnippetInsideItself;
+use Setono\SyliusCMSPlugin\Problem\Kind\UnknownBindableProperty;
 use Setono\SyliusCMSPlugin\Problem\Kind\UnknownBlockType;
+use Setono\SyliusCMSPlugin\Problem\Kind\UnknownConditionKind;
+use Setono\SyliusCMSPlugin\Problem\Kind\UnknownSource;
+use Setono\SyliusCMSPlugin\Problem\Kind\UrlTakenByRoute;
 use Setono\SyliusCMSPlugin\Problem\ProblemCountFingerprint;
 use Setono\SyliusCMSPlugin\Problem\ProblemCountListener;
 use Setono\SyliusCMSPlugin\Problem\ProblemCountProvider;
 use Setono\SyliusCMSPlugin\Problem\ProblemCountUpdater;
 use Setono\SyliusCMSPlugin\Problem\ProblemFinder;
+use Setono\SyliusCMSPlugin\Problem\ProblemKindInterface;
 use Setono\SyliusCMSPlugin\Tests\Unit\Problem\Fixture\ChannelAndTaxonReferences;
 use Setono\SyliusCMSPlugin\Tests\Unit\Problem\Fixture\CustomerGroupReferences;
+use Setono\SyliusCMSPlugin\Tests\Unit\Problem\Fixture\LintedKind;
+use Setono\SyliusCMSPlugin\Tests\Unit\Problem\Fixture\NotAKind;
 use Setono\SyliusCMSPlugin\Tests\Unit\Problem\Fixture\ProductAndTaxonCodeReferences;
 use Setono\SyliusCMSPlugin\Tests\Unit\Problem\Fixture\ProductCodeAndStateReferences;
+use Setono\SyliusCMSPlugin\Tests\Unit\Problem\Fixture\UnlintedKind;
 use Sylius\Component\Channel\Model\ChannelInterface;
 use Sylius\Component\Customer\Model\CustomerGroupInterface;
 use Sylius\Component\Product\Model\ProductInterface;
@@ -39,27 +60,72 @@ final class RegisterProblemKindsPassTest extends AbstractCompilerPassTestCase
     /**
      * @test
      */
-    public function it_hands_every_kind_to_the_problem_finder_and_those_tagged_for_lint_to_the_lint_command_by_priority(): void
+    public function it_hands_every_kind_to_the_problem_finder_and_those_whose_class_opts_into_lint_to_the_lint_command_by_priority(): void
     {
         $this->setDefinition(ProblemFinder::class, new Definition(ProblemFinder::class, [[], null]));
         $this->setDefinition(LintCommand::class, new Definition(LintCommand::class, [null, null, null, null, null, []]));
-        $this->setDefinition('app.unlinted', (new Definition(UnknownBlockType::class))->addTag('setono_sylius_cms.problem_kind'));
-        $this->setDefinition('app.linted', (new Definition(MisfitValue::class))->addTag('setono_sylius_cms.problem_kind', ['lint' => true]));
-        $this->setDefinition('app.first', (new Definition(UnknownBlockType::class))->addTag('setono_sylius_cms.problem_kind', ['priority' => 10, 'lint' => true]));
-        $this->setDefinition('app.not_linted', (new Definition(UnknownBlockType::class))->addTag('setono_sylius_cms.problem_kind', ['lint' => false]));
-        // A project's kind, which autoconfiguration tags beside the tag it carries for lint
-        $this->setDefinition('app.project', (new Definition(MisfitValue::class))->addTag('setono_sylius_cms.problem_kind')->addTag('setono_sylius_cms.problem_kind', ['lint' => true]));
+        $this->setDefinition('app.without_attribute', (new Definition(RemovedLayout::class))->addTag('setono_sylius_cms.problem_kind'));
+        $this->setDefinition('app.linted', (new Definition(LintedKind::class))->addTag('setono_sylius_cms.problem_kind'));
+        $this->setDefinition('app.first', (new Definition(LintedKind::class))->addTag('setono_sylius_cms.problem_kind', ['priority' => 10]));
+        $this->setDefinition('app.unlinted', (new Definition(UnlintedKind::class))->addTag('setono_sylius_cms.problem_kind'));
+        // Autoconfiguration tags a kind for its interface and for its attribute
+        $this->setDefinition('app.tagged_twice', (new Definition(LintedKind::class))->addTag('setono_sylius_cms.problem_kind')->addTag('setono_sylius_cms.problem_kind'));
 
         $this->compile();
 
         self::assertEquals(
-            new IteratorArgument([new Reference('app.first'), new Reference('app.unlinted'), new Reference('app.linted'), new Reference('app.not_linted'), new Reference('app.project')]),
+            new IteratorArgument([new Reference('app.first'), new Reference('app.without_attribute'), new Reference('app.linted'), new Reference('app.unlinted'), new Reference('app.tagged_twice')]),
             $this->container->getDefinition(ProblemFinder::class)->getArgument(0),
         );
         self::assertEquals(
-            new IteratorArgument([new Reference('app.first'), new Reference('app.linted'), new Reference('app.project')]),
+            new IteratorArgument([new Reference('app.first'), new Reference('app.linted'), new Reference('app.tagged_twice')]),
             $this->container->getDefinition(LintCommand::class)->getArgument(5),
         );
+    }
+
+    /**
+     * Lint reports what's wrong with the stored content. A warning about something a project may do on purpose, such as
+     * removing a layout, and an error of the admin's, such as an overdue scheduled publish, are left out
+     *
+     * @test
+     */
+    public function it_hands_the_lint_command_the_shipped_kinds_about_stored_content(): void
+    {
+        $linted = [
+            UnknownBlockType::class, UnknownSource::class, UnknownBindableProperty::class, MisfitValue::class,
+            DeletedCustomerGroup::class, BrokenReference::class, BrokenConditionReference::class,
+            BrokenPageScopeReference::class, SnippetInsideItself::class,
+        ];
+        $notLinted = [
+            UnknownConditionKind::class, RemovedLayout::class, CategoryArchiveWithoutEntries::class, RemovedSlot::class,
+            PageScopeMismatch::class, CappedSlotWithoutCatchAll::class, PlacementHiddenByHomepage::class,
+            HomepageNotInChannel::class, RemovedContextKey::class, UrlTakenByRoute::class, ScheduledPublishOverdue::class,
+            ScheduledPublishFailed::class,
+        ];
+        $this->setDefinition(LintCommand::class, new Definition(LintCommand::class, [null, null, null, null, null, []]));
+        foreach ([...$linted, ...$notLinted] as $kind) {
+            $this->setDefinition($kind, (new Definition($kind))->addTag('setono_sylius_cms.problem_kind'));
+        }
+
+        $this->compile();
+
+        self::assertEquals(
+            new IteratorArgument(array_map(static fn (string $kind): Reference => new Reference($kind), $linted)),
+            $this->container->getDefinition(LintCommand::class)->getArgument(5),
+        );
+    }
+
+    /**
+     * @test
+     */
+    public function it_refuses_a_class_with_the_attribute_that_is_not_a_problem_kind(): void
+    {
+        $this->setDefinition('app.not_a_kind', (new Definition(NotAKind::class))->addTag('setono_sylius_cms.problem_kind'));
+
+        $this->expectException(\LogicException::class);
+        $this->expectExceptionMessage(sprintf('The class %s has #[AsProblemKind], so it must implement %s', NotAKind::class, ProblemKindInterface::class));
+
+        $this->compile();
     }
 
     /**
@@ -203,7 +269,7 @@ final class RegisterProblemKindsPassTest extends AbstractCompilerPassTestCase
      */
     public function it_does_nothing_without_the_services_it_hands_the_kinds_to(): void
     {
-        $this->setDefinition('app.kind', (new Definition(UnknownBlockType::class))->addTag('setono_sylius_cms.problem_kind', ['lint' => true]));
+        $this->setDefinition('app.kind', (new Definition(UnknownBlockType::class))->addTag('setono_sylius_cms.problem_kind'));
 
         $this->compile();
 

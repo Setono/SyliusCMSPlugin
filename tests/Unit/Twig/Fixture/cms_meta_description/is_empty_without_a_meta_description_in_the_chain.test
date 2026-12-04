@@ -1,0 +1,8 @@
+--TEST--
+cms_meta_description() is empty when no locale in the fallback chain has a meta description, and the content type names no description field
+--TEMPLATE--
+[{{ cms_meta_description(entry) }}]
+--DATA--
+return $this->rendering(['entry' => $this->pageWith(['en_US' => ['title' => 'About us', 'slug' => 'about-us'], 'de_DE' => ['title' => 'Über uns', 'slug' => 'ueber-uns'], 'de_CH' => ['title' => '', 'slug' => 'ueber-uns']])], locale: 'de_CH')
+--EXPECT--
+[]

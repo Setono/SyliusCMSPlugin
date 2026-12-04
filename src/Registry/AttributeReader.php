@@ -8,6 +8,7 @@ use Setono\SyliusCMSPlugin\Attribute\AsBindableProperty;
 use Setono\SyliusCMSPlugin\Attribute\AsConditionKind;
 use Setono\SyliusCMSPlugin\Attribute\AsContextResolver;
 use Setono\SyliusCMSPlugin\Attribute\AsLinkTarget;
+use Setono\SyliusCMSPlugin\Attribute\AsProblemKind;
 use Setono\SyliusCMSPlugin\Attribute\AsSource;
 use Setono\SyliusCMSPlugin\Attribute\AsUpgrader;
 use Setono\SyliusCMSPlugin\Attribute\BlockType;
@@ -88,6 +89,18 @@ final class AttributeReader
     public static function linkTarget(string $class): ?AsLinkTarget
     {
         foreach ((new \ReflectionClass($class))->getAttributes(AsLinkTarget::class) as $attribute) {
+            return $attribute->newInstance();
+        }
+
+        return null;
+    }
+
+    /**
+     * @param class-string $class
+     */
+    public static function problemKind(string $class): ?AsProblemKind
+    {
+        foreach ((new \ReflectionClass($class))->getAttributes(AsProblemKind::class) as $attribute) {
             return $attribute->newInstance();
         }
 

@@ -8,6 +8,7 @@ use Matthias\SymfonyDependencyInjectionTest\PhpUnit\AbstractExtensionTestCase;
 use Setono\SyliusCMSPlugin\Attribute\AsBindableProperty;
 use Setono\SyliusCMSPlugin\Attribute\AsConditionKind;
 use Setono\SyliusCMSPlugin\Attribute\AsContextResolver;
+use Setono\SyliusCMSPlugin\Attribute\AsProblemKind;
 use Setono\SyliusCMSPlugin\Attribute\AsSource;
 use Setono\SyliusCMSPlugin\Attribute\AsUpgrader;
 use Setono\SyliusCMSPlugin\Attribute\BlockType;
@@ -70,6 +71,7 @@ use Setono\SyliusCMSPlugin\Revision\RevisionPruner;
 use Setono\SyliusCMSPlugin\Tests\Unit\Binding\Fixture\ProductBrand;
 use Setono\SyliusCMSPlugin\Tests\Unit\Condition\Fixture\SignedIn;
 use Setono\SyliusCMSPlugin\Tests\Unit\Context\Fixture\StoreLocationResolver;
+use Setono\SyliusCMSPlugin\Tests\Unit\Problem\Fixture\LintedKind;
 use Setono\SyliusCMSPlugin\Tests\Unit\Registry\Fixture\Landing;
 use Setono\SyliusCMSPlugin\Tests\Unit\Registry\Fixture\Plain;
 use Setono\SyliusCMSPlugin\Tests\Unit\Source\Fixture\OnSale;
@@ -191,6 +193,24 @@ final class SetonoSyliusCMSExtensionTest extends AbstractExtensionTestCase
         $instanceof = $this->container->getAutoconfiguredInstanceof();
         self::assertArrayHasKey(ProblemKindInterface::class, $instanceof);
         self::assertSame(['setono_sylius_cms.problem_kind' => [[]]], $instanceof[ProblemKindInterface::class]->getTags());
+    }
+
+    /**
+     * The tag says nothing of lint: RegisterProblemKindsPass reads that from the attribute on the class
+     *
+     * @test
+     */
+    public function it_autoconfigures_problem_kinds_by_their_attribute(): void
+    {
+        $this->load();
+
+        $configurators = $this->container->getAutoconfiguredAttributes();
+        self::assertArrayHasKey(AsProblemKind::class, $configurators);
+
+        $definition = new ChildDefinition('');
+        $configurators[AsProblemKind::class]($definition, new AsProblemKind(lint: true), new \ReflectionClass(LintedKind::class));
+
+        self::assertSame(['setono_sylius_cms.problem_kind' => [[]]], $definition->getTags());
     }
 
     /**

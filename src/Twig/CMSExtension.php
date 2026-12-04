@@ -32,6 +32,7 @@ final class CMSExtension extends AbstractExtension
             new TwigFunction('cms_preview_mode', [CMSRuntime::class, 'previewMode']),
             new TwigFunction('cms_head_tags', [HeadTagsRuntime::class, 'headTags'], ['is_safe' => ['html'], 'needs_context' => true]),
             new TwigFunction('cms_meta_title', [HeadTagsRuntime::class, 'metaTitle'], ['needs_context' => true]),
+            new TwigFunction('cms_meta_description', [HeadTagsRuntime::class, 'metaDescription'], ['needs_context' => true]),
         ];
     }
 }

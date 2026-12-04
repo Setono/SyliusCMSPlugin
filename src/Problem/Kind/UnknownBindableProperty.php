@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Setono\SyliusCMSPlugin\Problem\Kind;
 
+use Setono\SyliusCMSPlugin\Attribute\AsProblemKind;
 use Setono\SyliusCMSPlugin\Binding\StoredValueBindings;
 use Setono\SyliusCMSPlugin\Model\EntryInterface;
 use Setono\SyliusCMSPlugin\Problem\Fix;
@@ -24,6 +25,7 @@ use Symfony\Component\Translation\TranslatableMessage;
  *
  * @internal
  */
+#[AsProblemKind(lint: true)]
 final readonly class UnknownBindableProperty implements ProblemKindInterface
 {
     public const CODE = 'unknown_bindable_property';

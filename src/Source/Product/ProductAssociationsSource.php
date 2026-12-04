@@ -47,7 +47,7 @@ final readonly class ProductAssociationsSource implements SourceInterface
 
         // A subquery rather than a join, so a product in several of the product's associations is listed once
         $associated = sprintf('SELECT cms_source_association.id FROM %s cms_source_association INNER JOIN cms_source_association.associatedProducts cms_source_associated', $this->productAssociationClass);
-        $conditions = 'cms_source_association.owner = :cms_source_owner AND cms_source_associated.id = product.id';
+        $conditions = sprintf('cms_source_association.owner = :cms_source_owner AND cms_source_associated.id = %s.id', VisibleProductsQueryInterface::ROOT_ALIAS);
         if (null !== $params->associationType) {
             $associated .= ' INNER JOIN cms_source_association.type cms_source_association_type';
             $conditions .= ' AND cms_source_association_type.code = :cms_source_association_type';
@@ -56,7 +56,7 @@ final readonly class ProductAssociationsSource implements SourceInterface
         $queryBuilder = $this->visibleProducts->createQueryBuilder($context)
             ->andWhere(sprintf('EXISTS (%s WHERE %s)', $associated, $conditions))
             ->setParameter('cms_source_owner', $product)
-            ->addOrderBy('product.id', 'ASC')
+            ->addOrderBy(VisibleProductsQueryInterface::ROOT_ALIAS . '.id', 'ASC')
         ;
 
         if (null !== $params->associationType) {

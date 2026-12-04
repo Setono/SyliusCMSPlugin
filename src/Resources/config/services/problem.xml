@@ -95,12 +95,12 @@
 
         <!--
         The problem kinds. A kind is a service tagged setono_sylius_cms.problem_kind, which autoconfiguration adds to a
-        ProblemKindInterface. setono:cms:lint reports the kinds whose tag has lint="true"
+        ProblemKindInterface. setono:cms:lint reports the kinds whose class has #[AsProblemKind(lint: true)]
         -->
         <service id="Setono\SyliusCMSPlugin\Problem\Kind\UnknownBlockType" class="Setono\SyliusCMSPlugin\Problem\Kind\UnknownBlockType">
             <argument type="service" id="Setono\SyliusCMSPlugin\Registry\BlockTypeRegistryInterface"/>
 
-            <tag name="setono_sylius_cms.problem_kind" lint="true"/>
+            <tag name="setono_sylius_cms.problem_kind"/>
         </service>
 
         <!-- A block's condition of a kind a project removed, on purpose or not: a warning in the admin, so lint leaves it out -->
@@ -118,7 +118,7 @@
             <argument type="service" id="Setono\SyliusCMSPlugin\Registry\ContentTypeRegistryInterface"/>
             <argument type="service" id="Setono\SyliusCMSPlugin\Registry\SourceRegistryInterface"/>
 
-            <tag name="setono_sylius_cms.problem_kind" lint="true"/>
+            <tag name="setono_sylius_cms.problem_kind"/>
         </service>
 
         <!-- A field bound to a property the code no longer has, which shows its fallback -->
@@ -128,7 +128,7 @@
             <argument type="service" id="Setono\SyliusCMSPlugin\Binding\StoredValueBindings"/>
             <argument type="service" id="Setono\SyliusCMSPlugin\Registry\BindablePropertyRegistryInterface"/>
 
-            <tag name="setono_sylius_cms.problem_kind" lint="true"/>
+            <tag name="setono_sylius_cms.problem_kind"/>
         </service>
 
         <!-- A layout a project removed or turned off on purpose: a warning in the admin, so lint leaves it out -->
@@ -216,7 +216,7 @@
             <argument type="service" id="Setono\SyliusCMSPlugin\Registry\ContentTypeRegistryInterface"/>
             <argument type="service" id="Setono\SyliusCMSPlugin\Tree\StoredValueFit"/>
 
-            <tag name="setono_sylius_cms.problem_kind" lint="true"/>
+            <tag name="setono_sylius_cms.problem_kind"/>
         </service>
 
         <!-- A broken reference, which setono:cms:lint reports -->
@@ -226,7 +226,7 @@
             <argument type="service" id="Setono\SyliusCMSPlugin\Registry\ConditionKindRegistryInterface"/>
             <argument type="service" id="Setono\SyliusCMSPlugin\Repository\EntryRepositoryInterface"/>
 
-            <tag name="setono_sylius_cms.problem_kind" lint="true"/>
+            <tag name="setono_sylius_cms.problem_kind"/>
             <tag name="kernel.reset" method="reset"/>
         </service>
 
@@ -245,7 +245,7 @@
             <argument type="service" id="Setono\SyliusCMSPlugin\Problem\BrokenReferences"/>
             <argument type="service" id="Setono\SyliusCMSPlugin\Registry\ContentTypeFields"/>
 
-            <tag name="setono_sylius_cms.problem_kind" lint="true"/>
+            <tag name="setono_sylius_cms.problem_kind"/>
         </service>
 
         <!--
@@ -258,7 +258,7 @@
             <argument type="service" id="Setono\SyliusCMSPlugin\Problem\ConditionRecords"/>
             <argument type="service" id="Setono\SyliusCMSPlugin\Problem\BrokenReferences"/>
 
-            <tag name="setono_sylius_cms.problem_kind" lint="true"/>
+            <tag name="setono_sylius_cms.problem_kind"/>
         </service>
 
         <!--
@@ -285,7 +285,7 @@
             <argument type="service" id="Setono\SyliusCMSPlugin\Registry\SlotRegistryInterface"/>
             <argument type="service" id="Setono\SyliusCMSPlugin\Problem\ConditionRecords"/>
 
-            <tag name="setono_sylius_cms.problem_kind" lint="true"/>
+            <tag name="setono_sylius_cms.problem_kind"/>
         </service>
 
         <!-- A snippet that would render inside itself, which setono:cms:lint reports -->
@@ -294,7 +294,7 @@
             <argument type="service" id="Setono\SyliusCMSPlugin\Registry\BlockTypeRegistryInterface"/>
             <argument type="service" id="Setono\SyliusCMSPlugin\Repository\EntryRepositoryInterface"/>
 
-            <tag name="setono_sylius_cms.problem_kind" lint="true"/>
+            <tag name="setono_sylius_cms.problem_kind"/>
         </service>
 
         <service id="Setono\SyliusCMSPlugin\Problem\Kind\UrlTakenByRoute" class="Setono\SyliusCMSPlugin\Problem\Kind\UrlTakenByRoute">

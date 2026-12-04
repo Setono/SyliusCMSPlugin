@@ -5,12 +5,14 @@ declare(strict_types=1);
 namespace Setono\SyliusCMSPlugin\Source\Product;
 
 use Doctrine\ORM\QueryBuilder;
+use Setono\SyliusCMSPlugin\Query\VisibleProductsQueryInterface;
 use Sylius\Component\Core\Model\TaxonInterface;
 
 /**
- * Narrows a visible-products query (root alias "product") to the products in a taxon, or in it or any taxon below it,
- * each once, and orders it by their position there, in SQL that MySQL and PostgreSQL both run. The product sources with
- * a taxon parameter share it, such as "In taxon". Its own aliases and parameters start with "cms_source_"
+ * Narrows a visible-products query, rooted at VisibleProductsQueryInterface::ROOT_ALIAS, to the products in a taxon, or
+ * in it or any taxon below it, each once, and orders it by their position there, in SQL that MySQL and PostgreSQL both
+ * run. The product sources with a taxon parameter share it, such as "In taxon". Its own aliases and parameters start
+ * with "cms_source_"
  *
  * @internal
  */
@@ -35,7 +37,7 @@ final readonly class TaxonFilter
     {
         if (!$includeChildren) {
             $queryBuilder
-                ->innerJoin('product.productTaxons', self::PRODUCT_TAXON, 'WITH', sprintf('%s.taxon = :cms_source_taxon', self::PRODUCT_TAXON))
+                ->innerJoin(VisibleProductsQueryInterface::ROOT_ALIAS . '.productTaxons', self::PRODUCT_TAXON, 'WITH', sprintf('%s.taxon = :cms_source_taxon', self::PRODUCT_TAXON))
                 ->setParameter('cms_source_taxon', $taxon)
             ;
 
@@ -43,8 +45,9 @@ final readonly class TaxonFilter
         }
 
         $queryBuilder->andWhere(sprintf(
-            'EXISTS (SELECT cms_source_in_subtree.id FROM %s cms_source_in_subtree INNER JOIN cms_source_in_subtree.taxon cms_source_subtree_taxon WHERE cms_source_in_subtree.product = product AND %s)',
+            'EXISTS (SELECT cms_source_in_subtree.id FROM %s cms_source_in_subtree INNER JOIN cms_source_in_subtree.taxon cms_source_subtree_taxon WHERE cms_source_in_subtree.product = %s AND %s)',
             $this->productTaxonClass,
+            VisibleProductsQueryInterface::ROOT_ALIAS,
             self::inSubtree('cms_source_subtree_taxon'),
         ));
         self::setSubtreeParameters($queryBuilder, $taxon);
@@ -64,8 +67,9 @@ final readonly class TaxonFilter
 
         $queryBuilder
             ->addSelect(sprintf(
-                '(SELECT MIN(cms_source_position_in_subtree.position) FROM %s cms_source_position_in_subtree INNER JOIN cms_source_position_in_subtree.taxon cms_source_position_taxon WHERE cms_source_position_in_subtree.product = product AND %s) AS HIDDEN cms_source_position',
+                '(SELECT MIN(cms_source_position_in_subtree.position) FROM %s cms_source_position_in_subtree INNER JOIN cms_source_position_in_subtree.taxon cms_source_position_taxon WHERE cms_source_position_in_subtree.product = %s AND %s) AS HIDDEN cms_source_position',
                 $this->productTaxonClass,
+                VisibleProductsQueryInterface::ROOT_ALIAS,
                 self::inSubtree('cms_source_position_taxon'),
             ))
             ->addOrderBy('cms_source_position', 'ASC')

@@ -81,8 +81,8 @@ final readonly class SampleCandidates implements SampleCandidatesInterface
             }
 
             $queryBuilder = $this->visibleProducts->createQueryBuilder($context)
-                ->select('product.code')
-                ->addOrderBy('product.id')
+                ->select(VisibleProductsQueryInterface::ROOT_ALIAS . '.code')
+                ->addOrderBy(VisibleProductsQueryInterface::ROOT_ALIAS . '.id')
                 ->setMaxResults(self::PER_TAXON)
             ;
             $this->taxonFilter->keepInTaxon($queryBuilder, $taxon, true);

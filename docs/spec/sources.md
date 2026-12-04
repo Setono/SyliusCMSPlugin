@@ -47,6 +47,8 @@ The plugin provides one query each for the entries, products and taxons a shoppe
 | `VisibleProductsQueryInterface` | `product` | Products that are enabled, in the channel and translated into the locale, mirroring Sylius's own shop listing. |
 | `VisibleTaxonsQueryInterface` | `taxon` | Taxons that are enabled. |
 
+Each interface names its root alias in its `ROOT_ALIAS` constant, which a source builds on.
+
 Published content is the only content in the entry rows, so the entries query needs no stage filter ([ADR 0009](../adr/0009-published-content-stays-in-the-rows-and-a-draft-is-json-beside-it.md)). The audience is a SQL condition on the audience mode and its group codes, with `@guest` and `@no_group` for shoppers without a group ([ADR 0010](../adr/0010-entries-have-an-audience-not-visibility-conditions.md)).
 
 ## Shipped sources

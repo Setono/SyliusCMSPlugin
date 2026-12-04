@@ -31,11 +31,11 @@ final readonly class TaxonReferenceLoader implements ReferenceTypeLoaderInterfac
         /** @var list<TaxonInterface> $taxons */
         $taxons = $this->visibleTaxons->createQueryBuilder($context)
             // What a taxon's tile and link show, so a Taxons block runs no query per taxon
-            ->leftJoin('taxon.translations', 'cms_taxon_translation')
+            ->leftJoin(VisibleTaxonsQueryInterface::ROOT_ALIAS . '.translations', 'cms_taxon_translation')
             ->addSelect('cms_taxon_translation')
-            ->leftJoin('taxon.images', 'cms_taxon_image')
+            ->leftJoin(VisibleTaxonsQueryInterface::ROOT_ALIAS . '.images', 'cms_taxon_image')
             ->addSelect('cms_taxon_image')
-            ->andWhere('taxon.code IN (:cms_codes)')
+            ->andWhere(VisibleTaxonsQueryInterface::ROOT_ALIAS . '.code IN (:cms_codes)')
             ->setParameter('cms_codes', $ids)
             ->getQuery()
             ->getResult()

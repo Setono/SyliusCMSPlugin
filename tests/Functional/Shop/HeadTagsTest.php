@@ -6,14 +6,18 @@ namespace Setono\SyliusCMSPlugin\Tests\Functional\Shop;
 
 use Doctrine\Persistence\ObjectManager;
 use Setono\SyliusCMSPlugin\Model\PageInterface;
+use Setono\SyliusCMSPlugin\Tests\Functional\Fixture\CampaignLayoutKernel;
 use Setono\SyliusCMSPlugin\Tests\Support\Entries;
+use Setono\SyliusCMSPlugin\Tree\StoredLayout;
+use Setono\SyliusCMSPlugin\Tree\StoredTree;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\DomCrawler\Crawler;
 
 /**
  * The head tags of an entry shown at its own URL, which layout/base.html.twig prints into the shop layout's title block
- * with cms_meta_title() and its metatags block with cms_head_tags(). The test app's channel WEB, "Setono CMS Test Store",
- * is on localhost, with en_US as its default locale.
+ * with cms_meta_title() and its metatags block with cms_head_tags(), and the description a layout prints itself with
+ * cms_meta_description(). The test app's channel WEB, "Setono CMS Test Store", is on localhost, with en_US as its default
+ * locale.
  * See "SEO fields" and "Head tags" in docs/spec/urls-and-seo.md
  */
 final class HeadTagsTest extends WebTestCase
@@ -152,6 +156,28 @@ final class HeadTagsTest extends WebTestCase
         self::assertSame('About us | Shop', $head->filter('title')->text());
         self::assertSame('All about us', self::attribute($head, 'meta[name="description"]', 'content'));
         self::assertSame('noindex', self::attribute($head, 'meta[name="robots"]', 'content'));
+    }
+
+    /**
+     * A project's layout prints the description where it needs it, as the Campaign layout prints its own Open Graph
+     * description
+     *
+     * @test
+     */
+    public function it_gives_a_layout_the_description_to_print_with_cms_meta_description(): void
+    {
+        static::$class = CampaignLayoutKernel::class;
+        $client = self::createClient();
+        $page = self::createPage('Winter sale', 'winter-sale', published: true);
+        $page->setBlockTree(new StoredTree(new StoredLayout('campaign', 1), []));
+        self::entityManager()->flush();
+        self::translate($page, 'en_US', ['metaDescription' => 'Up to "50%" off & more']);
+
+        $head = $client->request('GET', '/en_US/winter-sale')->filter('head');
+
+        self::assertResponseIsSuccessful();
+        self::assertSame('Up to "50%" off & more', self::attribute($head, 'meta[property="og:description"]', 'content'));
+        self::assertStringContainsString('<meta property="og:description" content="Up to &quot;50%&quot; off &amp; more">', (string) $client->getResponse()->getContent());
     }
 
     /**

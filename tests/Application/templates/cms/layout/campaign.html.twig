@@ -1,5 +1,13 @@
-{# The template of the Campaign layout (tests/Functional/Fixture/Campaign.php), which CampaignLayoutKernel registers #}
+{#
+ # The template of the Campaign layout (tests/Functional/Fixture/Campaign.php), which CampaignLayoutKernel registers. It
+ # prints an Open Graph description of its own, as a project's layout may
+ #}
 {% extends '@SetonoSyliusCMSPlugin/layout/base.html.twig' %}
+
+{% block metatags %}
+    {{ parent() }}
+    <meta property="og:description" content="{{ cms_meta_description(entry) }}">
+{% endblock %}
 
 {% block cms_content %}
     <h2 class="app-campaign__headline">{{ cms_field(layout, 'headline') }}</h2>

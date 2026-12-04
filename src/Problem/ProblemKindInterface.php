@@ -10,8 +10,8 @@ use Setono\SyliusCMSPlugin\Model\EntryInterface;
  * A kind of problem the admin flags, such as a block of a type the code no longer has. A project adds one as a service
  * that implements it, which autoconfiguration registers, so it changes nothing else: the entry's overview page lists its
  * problems, and the lists' marker, the Needs attention filter and the Content badge count them with the entry's other
- * problems. setono:cms:lint reports a kind too when its service is also tagged setono_sylius_cms.problem_kind with
- * `lint: true`. See "Problem kinds" in docs/spec/extending.md and "Problems" in docs/spec/admin.md
+ * problems. setono:cms:lint reports a kind too when its class has #[AsProblemKind(lint: true)]. See "Problem kinds" in
+ * docs/spec/extending.md and "Problems" in docs/spec/admin.md
  */
 interface ProblemKindInterface
 {

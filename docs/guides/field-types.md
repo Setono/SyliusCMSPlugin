@@ -460,6 +460,9 @@ The test application's opening hours field type stores an object with a media it
 control's strings, picks the media item with `.builder.pickMedia()`, and implements all three optional interfaces:
 `tests/Application/Field/OpeningHours.php`, `OpeningHoursHandler.php` and `tests/Application/public/cms/opening-hours.js`.
 Its fact field type binds its value as above: `tests/Application/Field/Fact.php`, `FactHandler.php` and
-`tests/Application/public/cms/fact.js`. The full contract is in [Field types](../spec/extending.md#field-types),
+`tests/Application/public/cms/fact.js`. A list of your own records, hand-picked or filled by a source, extends
+`Setono\SyliusCMSPlugin\Field\ListField` instead of `Field`, as the test suite's brands do in
+`tests/Functional/Fixture/Brands.php` ([A list field of a project's records](../spec/extending.md#a-list-field-of-a-projects-records)).
+The full contract is in [Field types](../spec/extending.md#field-types),
 [Field controls](../spec/extending.md#field-controls) and
 [Bindings inside values](../spec/extending.md#bindings-inside-values).

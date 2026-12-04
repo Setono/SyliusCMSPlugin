@@ -1,0 +1,11 @@
+--TEST--
+cms_meta_description() gives the entry's meta description in the render context's locale as text, which Twig escapes, such as for a layout's own Open Graph tags
+--TEMPLATE--
+<meta property="og:description" content="{{ cms_meta_description(entry) }}">
+--DATA--
+return $this->rendering(['entry' => $this->pageWith([
+    'en_US' => ['title' => 'About us', 'slug' => 'about-us', 'metaDescription' => 'All about "us" & <more>'],
+    'da_DK' => ['title' => 'Om os', 'slug' => 'om-os', 'metaDescription' => 'Alt om os'],
+])])
+--EXPECT--
+<meta property="og:description" content="All about &quot;us&quot; &amp; &lt;more&gt;">

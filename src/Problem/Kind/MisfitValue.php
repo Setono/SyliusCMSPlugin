@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Setono\SyliusCMSPlugin\Problem\Kind;
 
+use Setono\SyliusCMSPlugin\Attribute\AsProblemKind;
 use Setono\SyliusCMSPlugin\Model\EntryInterface;
 use Setono\SyliusCMSPlugin\Problem\Fix;
 use Setono\SyliusCMSPlugin\Problem\Problem;
@@ -24,6 +25,7 @@ use Symfony\Component\Translation\TranslatableMessage;
  *
  * @internal
  */
+#[AsProblemKind(lint: true)]
 final readonly class MisfitValue implements ProblemKindInterface
 {
     public const CODE = 'misfit_value';

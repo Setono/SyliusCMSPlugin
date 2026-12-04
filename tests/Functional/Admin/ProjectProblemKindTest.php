@@ -120,7 +120,7 @@ final class ProjectProblemKindTest extends WebTestCase
     /**
      * @test
      */
-    public function it_reports_a_project_kind_tagged_for_it_in_setono_cms_lint(): void
+    public function it_reports_a_project_kind_that_opts_into_it_by_its_attribute_in_setono_cms_lint(): void
     {
         $kernel = self::bootKernel();
         self::createProduct('MUG', 'Mug', enabled: false);

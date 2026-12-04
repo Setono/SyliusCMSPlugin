@@ -31,7 +31,7 @@ final readonly class ProductReferenceLoader implements ReferenceTypeLoaderInterf
     {
         /** @var list<ProductInterface> $products */
         $products = $this->visibleProducts->createQueryBuilder($context)
-            ->andWhere('product.code IN (:cms_codes)')
+            ->andWhere(VisibleProductsQueryInterface::ROOT_ALIAS . '.code IN (:cms_codes)')
             ->setParameter('cms_codes', $ids)
             ->getQuery()
             ->getResult()

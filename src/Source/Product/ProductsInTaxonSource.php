@@ -57,23 +57,23 @@ final readonly class ProductsInTaxonSource implements SourceInterface
         switch ($params->sort) {
             case ProductsInTaxonParams::SORT_NEWEST:
                 // A product created later in the same second has a higher ID
-                $queryBuilder->addOrderBy('product.createdAt', 'DESC')->addOrderBy('product.id', 'DESC');
+                $queryBuilder->addOrderBy(VisibleProductsQueryInterface::ROOT_ALIAS . '.createdAt', 'DESC')->addOrderBy(VisibleProductsQueryInterface::ROOT_ALIAS . '.id', 'DESC');
 
                 break;
             case ProductsInTaxonParams::SORT_PRICE:
                 $this->orderByPrice($queryBuilder, $context);
-                $queryBuilder->addOrderBy('product.id', 'ASC');
+                $queryBuilder->addOrderBy(VisibleProductsQueryInterface::ROOT_ALIAS . '.id', 'ASC');
 
                 break;
             case ProductsInTaxonParams::SORT_NAME:
                 self::orderByName($queryBuilder, $context);
-                $queryBuilder->addOrderBy('product.id', 'ASC');
+                $queryBuilder->addOrderBy(VisibleProductsQueryInterface::ROOT_ALIAS . '.id', 'ASC');
 
                 break;
             default:
                 // By position, also for a sort this source no longer has
                 $this->taxonFilter->orderByPosition($queryBuilder, $taxon, $params->includeChildren);
-                $queryBuilder->addOrderBy('product.id', 'ASC');
+                $queryBuilder->addOrderBy(VisibleProductsQueryInterface::ROOT_ALIAS . '.id', 'ASC');
         }
 
         // No collection is fetched with the products, so the paginator pages the query as it is
@@ -87,9 +87,10 @@ final readonly class ProductsInTaxonSource implements SourceInterface
     {
         $queryBuilder
             ->addSelect(sprintf(
-                '(SELECT COALESCE(MIN(cms_source_pricing.price), %d) FROM %s cms_source_pricing INNER JOIN cms_source_pricing.productVariant cms_source_variant WHERE cms_source_variant.product = product AND cms_source_variant.enabled = :cms_source_variant_enabled AND cms_source_pricing.channelCode = :cms_source_channel_code) AS HIDDEN cms_source_price',
+                '(SELECT COALESCE(MIN(cms_source_pricing.price), %d) FROM %s cms_source_pricing INNER JOIN cms_source_pricing.productVariant cms_source_variant WHERE cms_source_variant.product = %s AND cms_source_variant.enabled = :cms_source_variant_enabled AND cms_source_pricing.channelCode = :cms_source_channel_code) AS HIDDEN cms_source_price',
                 self::UNPRICED,
                 $this->channelPricingClass,
+                VisibleProductsQueryInterface::ROOT_ALIAS,
             ))
             ->setParameter('cms_source_variant_enabled', true, Types::BOOLEAN)
             ->setParameter('cms_source_channel_code', $context->channel->getCode())
@@ -103,7 +104,7 @@ final readonly class ProductsInTaxonSource implements SourceInterface
     private static function orderByName(QueryBuilder $queryBuilder, RenderContext $context): void
     {
         $queryBuilder
-            ->innerJoin('product.translations', 'cms_source_translation', 'WITH', 'cms_source_translation.locale = :cms_source_locale')
+            ->innerJoin(VisibleProductsQueryInterface::ROOT_ALIAS . '.translations', 'cms_source_translation', 'WITH', 'cms_source_translation.locale = :cms_source_locale')
             ->setParameter('cms_source_locale', $context->localeCode)
             ->addOrderBy('cms_source_translation.name', 'ASC')
         ;
