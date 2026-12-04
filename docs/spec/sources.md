@@ -7,7 +7,7 @@ How list fields are filled when content is shown: hand-picked lists, the shipped
 
 ## List fields
 
-A list field (Products, Taxons or Entries) is filled one of two ways, chosen in the builder's "Filled by" select ([Content model](content-model.md#fields)):
+A list field (Products, Taxons, Entries, or a project's list field of its own records, [Extending](extending.md#a-list-field-of-a-projects-records)) is filled one of two ways, chosen in the builder's "Filled by" select ([Content model](content-model.md#fields)):
 
 - **Hand-picked**, offered first. The editor picks items and orders them. It's stored as a plain array of codes or UUIDs. Hand-picked isn't a registered source and can't be disabled.
 - **A source** of the same kind, such as Bestsellers. The editor picks the source, fills in its parameters inline, and sets how many items show. It's stored as `{"$source": …, "$params": …, "$limit": …}` ([Content model](content-model.md#field-values)).

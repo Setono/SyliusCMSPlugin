@@ -486,7 +486,8 @@ final class Brands extends ListField
 ```
 
 - **`itemType()`** is the reference type of the codes an editor picks, which a reference type loader loads.
-- **`itemClass()`** is what it lists: a source fills it when the source's `of` is that class.
+- **`itemClass()`** is what it lists: a hand-picked item shows only when it's an instance of it, and a source fills it
+  when the source's `of` is that class or a class that extends or implements it.
 - **Its field control** gets `max`, `sources` (the codes of the sources the field offers) and `limit` in
   `.field['x-cms-options']`, and stores a list of codes, or `{"$source": code, "$params": {…}, "$limit": n}`.
 
