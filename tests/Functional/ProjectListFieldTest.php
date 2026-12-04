@@ -181,10 +181,12 @@ final class ProjectListFieldTest extends WebTestCase
     }
 
     /**
-     * @return list<string>
+     * The names of the brands the block shows, in its order
+     *
+     * @return array<mixed>
      */
     private static function names(Crawler $crawler): array
     {
-        return array_values($crawler->filter('.app-favourite-brands__name')->each(static fn (Crawler $name): string => $name->text()));
+        return $crawler->filter('.app-favourite-brands__name')->each(static fn (Crawler $name): string => $name->text());
     }
 }
