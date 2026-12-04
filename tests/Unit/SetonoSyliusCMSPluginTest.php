@@ -43,6 +43,7 @@ final class SetonoSyliusCMSPluginTest extends TestCase
         self::assertContains(RegisterUpgradersPass::class, $passes);
         self::assertContains(RegisterProblemKindsPass::class, $passes);
         self::assertContains(RegisterReferenceTypeLoadersPass::class, $passes);
+        self::assertLessThan(array_search(RegisterProblemKindsPass::class, $passes, true), array_search(RegisterReferenceTypeLoadersPass::class, $passes, true), 'The problem kinds read the records the reference type loaders gather');
         self::assertContains(RegisterConditionKindsPass::class, $passes);
         self::assertContains(DoctrineOrmMappingsPass::class, $passes, 'The resource bundle registers the Doctrine mapping of the Model namespace');
     }

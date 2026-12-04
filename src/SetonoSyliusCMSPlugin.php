@@ -52,8 +52,9 @@ final class SetonoSyliusCMSPlugin extends AbstractResourceBundle
         $container->addCompilerPass(new RegisterContentTypesPass());
         $container->addCompilerPass(new RegisterLayoutsPass());
         $container->addCompilerPass(new RegisterUpgradersPass());
-        $container->addCompilerPass(new RegisterProblemKindsPass());
+        // Before RegisterProblemKindsPass, which reads the records it gathers
         $container->addCompilerPass(new RegisterReferenceTypeLoadersPass());
+        $container->addCompilerPass(new RegisterProblemKindsPass());
         $container->addCompilerPass(new RegisterConditionKindsPass());
         $container->addCompilerPass(new RegisterLinkTargetsPass());
         $container->addCompilerPass(new RegisterSourcesPass());

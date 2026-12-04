@@ -43,24 +43,17 @@ final class ProblemCountListener implements ResetInterface
     private array $referenced = [];
 
     /**
-     * @param iterable<ReferenceProblemKindInterface> $referenceKinds the kinds about what entries reference, which
-     *                                                               RegisterProblemKindsPass hands it
-     * @param list<class-string> $referencedClasses what they reference, which RegisterProblemKindsPass reads from them
-     * @param array<class-string, list<string>> $referenceFields the referenced classes that every kind about them
-     *                                                           refers to by a field, with those fields, which
-     *                                                           RegisterProblemKindsPass reads from them: of these,
-     *                                                           only a delete or a change of one of the fields counts
-     * @param array<class-string, list<string>> $loadedRecordFields the classes of the reference type loaders' records,
-     *                                                              with the fields references name them by, which a
-     *                                                              ReferenceTypesProblemKindInterface kind reads
-     *                                                              besides what it declares
+     * RegisterProblemKindsPass hands it the kinds about what entries reference and what each reads: each class, with
+     * the fields entries refer to its records by, of which only a delete or a change counts, or null when any write of
+     * one does
+     *
+     * @param iterable<string, ReferenceProblemKindInterface|ReferenceTypesProblemKindInterface> $referenceKinds by service id
+     * @param array<string, array<class-string, list<string>|null>> $references by service id
      */
     public function __construct(
         private readonly ProblemCountUpdaterInterface $updater,
-        private readonly iterable $referenceKinds = [],
-        private readonly array $referencedClasses = [],
-        private readonly array $referenceFields = [],
-        private readonly array $loadedRecordFields = [],
+        private readonly iterable $referenceKinds,
+        private readonly array $references,
     ) {
     }
 
@@ -123,8 +116,12 @@ final class ProblemCountListener implements ResetInterface
      */
     private function writeReferenced(array $write): void
     {
-        if (null !== self::referenceFieldsOf($write, $this->referencedClasses, $this->referenceFields)) {
-            $this->referenced[spl_object_id($write['record'])] = $write;
+        foreach ($this->references as $classes) {
+            if (null !== self::referenceFieldsOf($write, $classes)) {
+                $this->referenced[spl_object_id($write['record'])] = $write;
+
+                return;
+            }
         }
     }
 
@@ -138,17 +135,12 @@ final class ProblemCountListener implements ResetInterface
      */
     private function entriesReferencing(array $referenced): \Generator
     {
-        foreach ($this->referenceKinds as $kind) {
-            $classes = $kind::getReferencedClasses();
-            $fields = array_map(static fn (string|array $field): array => (array) $field, $kind::getReferenceFields());
-            if ($kind instanceof ReferenceTypesProblemKindInterface) {
-                $classes = [...$classes, ...array_keys($this->loadedRecordFields)];
-                $fields += $this->loadedRecordFields;
-            }
+        foreach ($this->referenceKinds as $id => $kind) {
+            $classes = $this->references[$id] ?? [];
 
             $written = $formerValues = [];
             foreach ($referenced as $write) {
-                $referenceFields = self::referenceFieldsOf($write, $classes, $fields);
+                $referenceFields = self::referenceFieldsOf($write, $classes);
                 if (null === $referenceFields) {
                     continue;
                 }
@@ -175,21 +167,19 @@ final class ProblemCountListener implements ResetInterface
      * it can't, and otherwise the fields it's referred to by
      *
      * @param array{record: object, deleted: bool, changes: array<array-key, mixed>} $write
-     * @param list<class-string> $classes
-     * @param array<class-string, list<string>> $fields the fields some of the classes are referred to by
+     * @param array<class-string, list<string>|null> $classes each with the fields it's referred to by, or null
      *
      * @return list<string>|null
      */
-    private static function referenceFieldsOf(array $write, array $classes, array $fields): ?array
+    private static function referenceFieldsOf(array $write, array $classes): ?array
     {
         $mayChange = false;
         $referenceFields = [];
-        foreach ($classes as $class) {
+        foreach ($classes as $class => $byFields) {
             if (!$write['record'] instanceof $class) {
                 continue;
             }
 
-            $byFields = $fields[$class] ?? null;
             if (null === $byFields) {
                 $mayChange = true;
 

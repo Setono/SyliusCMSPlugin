@@ -90,6 +90,23 @@ final class RegisterReferenceTypeLoadersPassTest extends AbstractCompilerPassTes
     }
 
     /**
+     * Gathered once, for RegisterProblemKindsPass too, which runs after it
+     *
+     * @test
+     */
+    public function it_gathers_the_field_each_class_of_record_is_referred_to_by_for_the_problem_kinds(): void
+    {
+        $container = new ContainerBuilder();
+        self::assertSame([], RegisterReferenceTypeLoadersPass::recordFields($container), 'None before it ran');
+        $container->setDefinition('app.brands', (new Definition(BrandLoader::class))->addTag('setono_sylius_cms.reference_type_loader'));
+        $container->setDefinition(ProductReferenceLoader::class, (new Definition(ProductReferenceLoader::class))->addTag('setono_sylius_cms.reference_type_loader'));
+
+        (new RegisterReferenceTypeLoadersPass())->process($container);
+
+        self::assertSame([Brand::class => ['code'], ProductInterface::class => ['code']], RegisterReferenceTypeLoadersPass::recordFields($container));
+    }
+
+    /**
      * @test
      */
     public function it_refuses_a_loader_without_the_attribute(): void

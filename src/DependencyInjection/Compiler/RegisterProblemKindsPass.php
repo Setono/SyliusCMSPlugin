@@ -28,9 +28,9 @@ use Symfony\Component\DependencyInjection\Reference;
  * The time-dependent kinds go to the problem count provider, which finds their problems when it reads the counts, and
  * the others to the problem count updater, which stores theirs, with their classes and a hash of each one's file to the
  * fingerprint of what the counts depend on, so a deploy that changes a kind's code counts every entry again.
- * Those of them about references go to the problem count listener, with the classes they reference and the fields
- * they refer to them by, which for a kind about every reference type include the records of each reference type
- * loader. A tag's `priority` orders them. See "Problem kinds" in docs/spec/extending.md and "Problems"
+ * Those of them about references go to the problem count listener, each with the classes it reads and the fields it
+ * refers to them by, which for a kind about every reference type include the records RegisterReferenceTypeLoadersPass
+ * gathered. A tag's `priority` orders them. See "Problem kinds" in docs/spec/extending.md and "Problems"
  * in docs/spec/admin.md
  *
  * @internal
@@ -79,70 +79,51 @@ final class RegisterProblemKindsPass implements CompilerPassInterface
 
         // What the kinds about references read is known now, so a flush is checked without building a kind
         if ($container->hasDefinition(ProblemCountListener::class)) {
-            $loadedRecordFields = RegisterReferenceTypeLoadersPass::recordFields(RegisterReferenceTypeLoadersPass::loaders($container));
-            $referenceKinds = $declared = $referencedClasses = [];
+            $recordFields = RegisterReferenceTypeLoadersPass::recordFields($container);
+            $referenceKinds = $references = [];
             foreach ($stored as $kind) {
-                $class = $classes[(string) $kind];
-                if (is_a($class, ReferenceProblemKindInterface::class, true)) {
-                    $referenceKinds[] = $kind;
-                    $declared[] = $kindDeclared = self::declaredReferences($class, $loadedRecordFields);
-                    $referencedClasses = [...$referencedClasses, ...$kindDeclared[0]];
+                $id = (string) $kind;
+                $kindReferences = self::referencesOf($classes[$id], $recordFields);
+                if (null !== $kindReferences) {
+                    $referenceKinds[$id] = $kind;
+                    $references[$id] = $kindReferences;
                 }
             }
 
             $container->getDefinition(ProblemCountListener::class)
                 ->setArgument(1, new IteratorArgument($referenceKinds))
-                ->setArgument(2, array_values(array_unique($referencedClasses)))
-                ->setArgument(3, self::referenceFields($declared))
-                ->setArgument(4, $loadedRecordFields)
+                ->setArgument(2, $references)
             ;
         }
     }
 
     /**
-     * The classes a kind about references reads, with the fields it refers to them by, by class: what it declares, and
-     * for a kind about every reference type, the records of each reference type loader too
+     * What a kind about what entries reference reads, or null for a kind that reads only the entry: each class, with the
+     * fields entries refer to its records by, or null when any write of one counts. A kind about every reference type
+     * reads the records of each reference type loader too, by the field its loader names
      *
-     * @param class-string<ReferenceProblemKindInterface> $kind
-     * @param array<class-string, list<string>> $loadedRecordFields
+     * @param class-string $kind
+     * @param array<class-string, list<string>> $recordFields
      *
-     * @return array{list<class-string>, array<class-string, string|list<string>>}
+     * @return array<class-string, list<string>|null>|null
      */
-    private static function declaredReferences(string $kind, array $loadedRecordFields): array
+    private static function referencesOf(string $kind, array $recordFields): ?array
     {
-        $classes = $kind::getReferencedClasses();
-        $fields = $kind::getReferenceFields();
-        if (is_a($kind, ReferenceTypesProblemKindInterface::class, true)) {
-            $classes = [...$classes, ...array_keys($loadedRecordFields)];
-            $fields += $loadedRecordFields;
-        }
-
-        return [$classes, $fields];
-    }
-
-    /**
-     * The referenced classes that every kind about them refers to by a field, with those fields, so a write of one that
-     * neither deletes it nor changes a field counts nothing. A class any kind reads every write of is left out
-     *
-     * @param list<array{list<class-string>, array<class-string, string|list<string>>}> $declared what each kind about
-     *                                                                                          references reads
-     *
-     * @return array<class-string, list<string>>
-     */
-    private static function referenceFields(array $declared): array
-    {
-        /** @var array<class-string, list<string>|null> $fields null for a class whose every write counts */
-        $fields = [];
-        foreach ($declared as [$classes, $byClass]) {
-            foreach ($classes as $class) {
-                $field = $byClass[$class] ?? null;
-                $fields[$class] = null === $field || (array_key_exists($class, $fields) && null === $fields[$class])
-                    ? null
-                    : array_values(array_unique([...$fields[$class] ?? [], ...(array) $field]));
+        $references = null;
+        if (is_a($kind, ReferenceProblemKindInterface::class, true)) {
+            $fields = $kind::getReferenceFields();
+            $references = [];
+            foreach ($kind::getReferencedClasses() as $class) {
+                $field = $fields[$class] ?? null;
+                $references[$class] = is_string($field) ? [$field] : $field;
             }
         }
 
-        return array_filter($fields, static fn (?array $classFields): bool => null !== $classFields);
+        if (is_a($kind, ReferenceTypesProblemKindInterface::class, true)) {
+            $references = ($references ?? []) + $recordFields;
+        }
+
+        return $references;
     }
 
     /**

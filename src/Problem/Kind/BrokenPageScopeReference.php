@@ -13,6 +13,7 @@ use Setono\SyliusCMSPlugin\Problem\ConditionRecord;
 use Setono\SyliusCMSPlugin\Problem\ConditionRecords;
 use Setono\SyliusCMSPlugin\Problem\Fix;
 use Setono\SyliusCMSPlugin\Problem\Problem;
+use Setono\SyliusCMSPlugin\Problem\ReferenceProblemKindInterface;
 use Setono\SyliusCMSPlugin\Problem\ReferenceTypesProblemKindInterface;
 use Setono\SyliusCMSPlugin\Problem\Severity;
 use Setono\SyliusCMSPlugin\Registry\SlotMetadata;
@@ -37,7 +38,7 @@ use Symfony\Component\Translation\TranslatableMessage;
  * @internal
  */
 #[AsProblemKind(lint: true)]
-final readonly class BrokenPageScopeReference implements ReferenceTypesProblemKindInterface
+final readonly class BrokenPageScopeReference implements ReferenceProblemKindInterface, ReferenceTypesProblemKindInterface
 {
     public const CODE = 'broken_page_scope_reference';
 

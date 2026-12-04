@@ -7,6 +7,7 @@ namespace Setono\SyliusCMSPlugin\Tests\Unit\DependencyInjection\Compiler;
 use Matthias\SymfonyDependencyInjectionTest\PhpUnit\AbstractCompilerPassTestCase;
 use Setono\SyliusCMSPlugin\Command\LintCommand;
 use Setono\SyliusCMSPlugin\DependencyInjection\Compiler\RegisterProblemKindsPass;
+use Setono\SyliusCMSPlugin\DependencyInjection\Compiler\RegisterReferenceTypeLoadersPass;
 use Setono\SyliusCMSPlugin\Problem\Kind\BrokenConditionReference;
 use Setono\SyliusCMSPlugin\Problem\Kind\BrokenPageScopeReference;
 use Setono\SyliusCMSPlugin\Problem\Kind\BrokenReference;
@@ -39,7 +40,6 @@ use Setono\SyliusCMSPlugin\Tests\Unit\Problem\Fixture\CustomerGroupReferences;
 use Setono\SyliusCMSPlugin\Tests\Unit\Problem\Fixture\EveryReferenceType;
 use Setono\SyliusCMSPlugin\Tests\Unit\Problem\Fixture\LintedKind;
 use Setono\SyliusCMSPlugin\Tests\Unit\Problem\Fixture\NotAKind;
-use Setono\SyliusCMSPlugin\Tests\Unit\Problem\Fixture\ProductAndTaxonCodeReferences;
 use Setono\SyliusCMSPlugin\Tests\Unit\Problem\Fixture\ProductCodeAndStateReferences;
 use Setono\SyliusCMSPlugin\Tests\Unit\Problem\Fixture\UnlintedKind;
 use Setono\SyliusCMSPlugin\Tests\Unit\Rendering\Fixture\Brand;
@@ -180,105 +180,59 @@ final class RegisterProblemKindsPassTest extends AbstractCompilerPassTestCase
     }
 
     /**
+     * What each kind about references reads is worked out here, once, so a flush is checked without building a kind:
+     * each class, with the fields it refers to its records by, or null when any write of one counts
+     *
      * @test
      */
-    public function it_hands_the_kinds_about_what_entries_reference_and_what_they_reference_to_the_count_listener(): void
+    public function it_hands_the_count_listener_each_kind_about_what_entries_reference_with_what_it_reads(): void
     {
-        $this->setDefinition(ProblemCountListener::class, new Definition(ProblemCountListener::class, [null, [], [], [], []]));
+        $this->setDefinition(ProblemCountListener::class, new Definition(ProblemCountListener::class, [null, [], []]));
         $this->setDefinition('app.unknown', (new Definition(UnknownBlockType::class))->addTag('setono_sylius_cms.problem_kind'));
         $this->setDefinition('app.customer_groups', (new Definition(CustomerGroupReferences::class))->addTag('setono_sylius_cms.problem_kind', ['priority' => 10]));
-        $this->setDefinition('app.channels_and_taxons', (new Definition(ChannelAndTaxonReferences::class))->addTag('setono_sylius_cms.problem_kind'));
-        $this->setDefinition('app.deleted_customer_group', (new Definition(DeletedCustomerGroup::class))->addTag('setono_sylius_cms.problem_kind', ['priority' => 5]));
-
-        $this->compile();
-
-        $listener = $this->container->getDefinition(ProblemCountListener::class);
-        self::assertEquals(
-            new IteratorArgument([new Reference('app.customer_groups'), new Reference('app.deleted_customer_group'), new Reference('app.channels_and_taxons')]),
-            $listener->getArgument(1),
-        );
-        // Each once
-        self::assertSame([CustomerGroupInterface::class, ChannelInterface::class, TaxonInterface::class], $listener->getArgument(2));
-        self::assertSame([], $listener->getArgument(3), 'Every write of what the kinds reference counts');
-    }
-
-    /**
-     * A class that every kind about it refers to by a field counts only when one is deleted or the field changes, and
-     * one that any kind reads every write of counts on every write
-     *
-     * @test
-     */
-    public function it_hands_the_count_listener_the_fields_that_every_kind_about_a_class_refers_to_it_by(): void
-    {
-        $this->setDefinition(ProblemCountListener::class, new Definition(ProblemCountListener::class, [null, [], [], [], []]));
-        $this->setDefinition('app.codes', (new Definition(ProductAndTaxonCodeReferences::class))->addTag('setono_sylius_cms.problem_kind'));
+        $this->setDefinition('app.codes', (new Definition(ProductCodeAndStateReferences::class))->addTag('setono_sylius_cms.problem_kind'));
         $this->setDefinition('app.channels_and_taxons', (new Definition(ChannelAndTaxonReferences::class))->addTag('setono_sylius_cms.problem_kind'));
 
         $this->compile();
 
         $listener = $this->container->getDefinition(ProblemCountListener::class);
-        self::assertSame([ProductInterface::class, TaxonInterface::class, ChannelInterface::class], $listener->getArgument(2));
-        self::assertSame([ProductInterface::class => ['code']], $listener->getArgument(3));
+        self::assertEquals(new IteratorArgument([
+            'app.customer_groups' => new Reference('app.customer_groups'),
+            'app.codes' => new Reference('app.codes'),
+            'app.channels_and_taxons' => new Reference('app.channels_and_taxons'),
+        ]), $listener->getArgument(1));
+        self::assertSame([
+            'app.customer_groups' => [CustomerGroupInterface::class => null],
+            'app.codes' => [ProductInterface::class => ['code', 'enabled']],
+            'app.channels_and_taxons' => [ChannelInterface::class => null, TaxonInterface::class => null],
+        ], $listener->getArgument(2));
     }
 
     /**
-     * A broken reference may be to a project's own record, so the kinds about every reference type read the records of
-     * each reference type loader, by the field references name them by
+     * A broken reference may be to a project's own record, so a kind about every reference type reads the records each
+     * reference type loader gathers, by the field references name them by, besides what it declares itself, as the
+     * shipped kinds about broken references in fields, conditions and page scopes do
      *
      * @test
      */
-    public function it_hands_the_count_listener_the_records_of_each_reference_type_loader_for_the_kinds_about_every_reference_type(): void
+    public function it_has_a_kind_about_every_reference_type_read_the_records_of_each_reference_type_loader(): void
     {
-        $this->setDefinition(ProblemCountListener::class, new Definition(ProblemCountListener::class, [null, [], [], [], []]));
+        $this->container->addCompilerPass(new RegisterReferenceTypeLoadersPass(), priority: 1);
+        $this->setDefinition(ProblemCountListener::class, new Definition(ProblemCountListener::class, [null, [], []]));
         $this->setDefinition('app.brands', (new Definition(BrandLoader::class))->addTag('setono_sylius_cms.reference_type_loader'));
         $this->setDefinition('app.every_type', (new Definition(EveryReferenceType::class))->addTag('setono_sylius_cms.problem_kind'));
-        $this->setDefinition('app.customer_groups', (new Definition(CustomerGroupReferences::class))->addTag('setono_sylius_cms.problem_kind'));
-
-        $this->compile();
-
-        $listener = $this->container->getDefinition(ProblemCountListener::class);
-        self::assertEquals(new IteratorArgument([new Reference('app.every_type'), new Reference('app.customer_groups')]), $listener->getArgument(1));
-        self::assertSame([Brand::class, CustomerGroupInterface::class], $listener->getArgument(2));
-        self::assertSame([Brand::class => ['code']], $listener->getArgument(3));
-        self::assertSame([Brand::class => ['code']], $listener->getArgument(4));
-    }
-
-    /**
-     * The shipped kinds about broken references, in fields, conditions and page scopes, read a project's records as they
-     * read products
-     *
-     * @test
-     */
-    public function it_has_the_shipped_broken_reference_kinds_read_the_records_of_each_reference_type_loader(): void
-    {
-        $this->setDefinition(ProblemCountListener::class, new Definition(ProblemCountListener::class, [null, [], [], [], []]));
-        $this->setDefinition('app.brands', (new Definition(BrandLoader::class))->addTag('setono_sylius_cms.reference_type_loader'));
         foreach ([BrokenReference::class, BrokenConditionReference::class, BrokenPageScopeReference::class] as $kind) {
             $this->setDefinition($kind, (new Definition($kind))->addTag('setono_sylius_cms.problem_kind'));
         }
 
         $this->compile();
 
-        self::assertSame(
-            [Brand::class => ['code'], ChannelInterface::class => ['code'], LocaleInterface::class => ['code'], CustomerGroupInterface::class => ['code']],
-            $this->container->getDefinition(ProblemCountListener::class)->getArgument(3),
-        );
-    }
-
-    /**
-     * Such as a kind whose problems depend on a snippet's audience, whether it's enabled and whether it's published
-     *
-     * @test
-     */
-    public function it_hands_the_count_listener_every_field_a_kind_refers_to_a_class_by(): void
-    {
-        $this->setDefinition(ProblemCountListener::class, new Definition(ProblemCountListener::class, [null, [], [], [], []]));
-        $this->setDefinition('app.codes', (new Definition(ProductAndTaxonCodeReferences::class))->addTag('setono_sylius_cms.problem_kind'));
-        $this->setDefinition('app.codes_and_states', (new Definition(ProductCodeAndStateReferences::class))->addTag('setono_sylius_cms.problem_kind'));
-
-        $this->compile();
-
-        self::assertSame([ProductInterface::class => ['code', 'enabled'], TaxonInterface::class => ['code']], $this->container->getDefinition(ProblemCountListener::class)->getArgument(3));
+        self::assertSame([
+            'app.every_type' => [Brand::class => ['code']],
+            BrokenReference::class => [Brand::class => ['code']],
+            BrokenConditionReference::class => [ChannelInterface::class => ['code'], LocaleInterface::class => ['code'], Brand::class => ['code']],
+            BrokenPageScopeReference::class => [ChannelInterface::class => ['code'], LocaleInterface::class => ['code'], CustomerGroupInterface::class => ['code'], Brand::class => ['code']],
+        ], $this->container->getDefinition(ProblemCountListener::class)->getArgument(2));
     }
 
     /**

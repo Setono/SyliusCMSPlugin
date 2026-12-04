@@ -238,9 +238,8 @@ final class BrokenReferenceTest extends TestCase
     }
 
     /**
-     * It reads the records of every reference type a loader loads, by the field references name them by, as the loaders
-     * declare them (RegisterProblemKindsPassTest), so it declares none of its own, and a changed code's former value still
-     * finds the entries that referred to it
+     * It reads the records of every reference type a loader loads, by the field references name them by
+     * (RegisterProblemKindsPassTest), and a changed code's former value still finds the entries that referred to it
      *
      * @test
      */
@@ -252,8 +251,6 @@ final class BrokenReferenceTest extends TestCase
         $entries = $this->prophesize(EntryRepositoryInterface::class);
         $entries->findReferencing(['SHIRT', 'T_SHIRT'])->willReturn([$page]);
 
-        self::assertSame([], BrokenReference::getReferencedClasses());
-        self::assertSame([], BrokenReference::getReferenceFields());
         self::assertSame([$page], [...$this->kind($this->prophesize(ReferenceTypeLoaderInterface::class)->reveal(), $entries->reveal())->findEntriesReferencing([$product], ['SHIRT', 'T_SHIRT'])]);
     }
 

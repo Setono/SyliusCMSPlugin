@@ -19,10 +19,11 @@ use Symfony\Component\DependencyInjection\Reference;
 /**
  * Hands the services carrying #[AsReferenceTypeLoader], which autoconfiguration tags, by the type they load, to the
  * reference loader, which loads a tree's references before it renders, to the broken reference checks and to the
- * import, which reports the references it can't resolve. The broken reference checks also get the field each class of
- * record is referred to by, to find the entries that may refer to one. A type has one loader, or the container build
- * fails, and so does a loader whose type isn't a valid code, that doesn't implement ReferenceTypeLoaderInterface, or
- * whose records aren't of a class or interface. See "Reference types" in docs/spec/extending.md
+ * import, which reports the references it can't resolve. It gathers the field each class of record is referred to by,
+ * which the broken reference checks find the entries that may refer to a record by, and which RegisterProblemKindsPass,
+ * which runs after it, reads with recordFields(). A type has one loader, or the container build fails, and so does a
+ * loader whose type isn't a valid code, that doesn't implement ReferenceTypeLoaderInterface, or whose records aren't of
+ * a class or interface. See "Reference types" in docs/spec/extending.md
  *
  * @internal
  */
@@ -30,11 +31,16 @@ final class RegisterReferenceTypeLoadersPass implements CompilerPassInterface
 {
     public const TAG = 'setono_sylius_cms.reference_type_loader';
 
+    /** The build parameter the record fields are kept in for the passes after it, gone from the compiled container */
+    private const RECORD_FIELDS = '.setono_sylius_cms.record_fields';
+
     public function process(ContainerBuilder $container): void
     {
         $loaders = self::loaders($container);
-        $locator = ServiceLocatorTagPass::register($container, array_map(static fn (array $loader): Reference => new Reference($loader[0]), $loaders));
+        $recordFields = self::recordFieldsOf($loaders);
+        $container->setParameter(self::RECORD_FIELDS, $recordFields);
 
+        $locator = ServiceLocatorTagPass::register($container, array_map(static fn (array $loader): Reference => new Reference($loader['id']), $loaders));
         foreach ([ReferenceLoader::class => 0, BrokenReferences::class => 0, UnresolvedReferences::class => 2] as $service => $argument) {
             if ($container->hasDefinition($service)) {
                 $container->getDefinition($service)->replaceArgument($argument, $locator);
@@ -42,16 +48,36 @@ final class RegisterReferenceTypeLoadersPass implements CompilerPassInterface
         }
 
         if ($container->hasDefinition(BrokenReferences::class)) {
-            $container->getDefinition(BrokenReferences::class)->replaceArgument(3, self::recordFields($loaders));
+            $container->getDefinition(BrokenReferences::class)->replaceArgument(3, $recordFields);
         }
     }
 
     /**
-     * The tagged loaders by the type they load, sorted by type: service id, class and attribute
+     * The fields content refers to the loaders' records by, by the class of the records, as this pass gathered them,
+     * or none before it ran
      *
-     * @return array<string, array{string, class-string, AsReferenceTypeLoader}>
+     * @return array<class-string, list<string>>
      */
-    public static function loaders(ContainerBuilder $container): array
+    public static function recordFields(ContainerBuilder $container): array
+    {
+        $gathered = $container->hasParameter(self::RECORD_FIELDS) ? $container->getParameter(self::RECORD_FIELDS) : [];
+
+        $recordFields = [];
+        foreach (is_array($gathered) ? $gathered : [] as $class => $fields) {
+            if (is_string($class) && (class_exists($class) || interface_exists($class)) && is_array($fields)) {
+                $recordFields[$class] = array_values(array_filter($fields, is_string(...)));
+            }
+        }
+
+        return $recordFields;
+    }
+
+    /**
+     * The tagged loaders by the type they load, sorted by type
+     *
+     * @return array<string, array{id: string, class: class-string, attribute: AsReferenceTypeLoader}>
+     */
+    private static function loaders(ContainerBuilder $container): array
     {
         $loaders = [];
         foreach (TaggedClasses::of($container, self::TAG, 'reference type loader') as $id => $class) {
@@ -69,12 +95,12 @@ final class RegisterReferenceTypeLoadersPass implements CompilerPassInterface
                 throw new \LogicException(sprintf('The reference type loader %s loads records of %s, which is no class or interface', $class, $attribute->of));
             }
 
-            $other = $loaders[$attribute->type][1] ?? $class;
+            $other = $loaders[$attribute->type]['class'] ?? $class;
             if ($other !== $class) {
                 throw new \LogicException(sprintf('The reference type "%s" is loaded by both %s and %s. Each reference type has one loader', $attribute->type, $other, $class));
             }
 
-            $loaders[$attribute->type] = [$id, $class, $attribute];
+            $loaders[$attribute->type] = ['id' => $id, 'class' => $class, 'attribute' => $attribute];
         }
         ksort($loaders);
 
@@ -82,17 +108,15 @@ final class RegisterReferenceTypeLoadersPass implements CompilerPassInterface
     }
 
     /**
-     * The fields content refers to the loaders' records by, by the class of the records
-     *
-     * @param array<string, array{string, class-string, AsReferenceTypeLoader}> $loaders
+     * @param array<string, array{id: string, class: class-string, attribute: AsReferenceTypeLoader}> $loaders
      *
      * @return array<class-string, list<string>>
      */
-    public static function recordFields(array $loaders): array
+    private static function recordFieldsOf(array $loaders): array
     {
         $fields = [];
-        foreach ($loaders as [, , $attribute]) {
-            $fields[$attribute->of][] = $attribute->by;
+        foreach ($loaders as $loader) {
+            $fields[$loader['attribute']->of][] = $loader['attribute']->by;
         }
 
         return array_map(static fn (array $classFields): array => array_values(array_unique($classFields)), $fields);

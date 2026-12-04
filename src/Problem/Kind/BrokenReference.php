@@ -50,21 +50,6 @@ final readonly class BrokenReference implements ReferenceTypesProblemKindInterfa
     ) {
     }
 
-    /**
-     * None of its own: it reads the records of every reference type loader, by the field references name them by, as
-     * ReferenceTypesProblemKindInterface has them. Only deleting one or changing that field breaks or mends a reference:
-     * its existence is all this kind reads, and not whether it's enabled or published
-     */
-    public static function getReferencedClasses(): array
-    {
-        return [];
-    }
-
-    public static function getReferenceFields(): array
-    {
-        return [];
-    }
-
     public function findEntriesReferencing(array $referenced, array $formerValues = []): iterable
     {
         return $this->brokenReferences->entriesReferencing($referenced, $formerValues);
