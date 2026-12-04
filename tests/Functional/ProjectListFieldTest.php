@@ -4,15 +4,21 @@ declare(strict_types=1);
 
 namespace Setono\SyliusCMSPlugin\Tests\Functional;
 
+use Setono\SyliusCMSPlugin\Json\CanonicalJson;
 use Setono\SyliusCMSPlugin\Problem\ProblemCount;
 use Setono\SyliusCMSPlugin\Publishing\InvalidEntryException;
 use Setono\SyliusCMSPlugin\Tests\Application\Entity\Brand;
 use Setono\SyliusCMSPlugin\Tests\Functional\Fixture\ProjectListFieldKernel;
+use Setono\SyliusCMSPlugin\Tests\Support\CommandOutput;
 use Setono\SyliusCMSPlugin\Tests\Support\Entries;
 use Setono\SyliusCMSPlugin\Tests\Support\OverviewProblems;
+use Setono\SyliusCMSPlugin\Tests\Support\TemporaryDirectory;
 use Setono\SyliusCMSPlugin\Tree\StoredBlock;
 use Setono\SyliusCMSPlugin\Validation\ValidationError;
+use Symfony\Bundle\FrameworkBundle\Console\Application;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
+use Symfony\Component\Console\Command\Command;
+use Symfony\Component\Console\Tester\CommandTester;
 use Symfony\Component\DomCrawler\Crawler;
 
 /**
@@ -20,11 +26,14 @@ use Symfony\Component\DomCrawler\Crawler;
  * type loader loads the hand-picked brands wherever the plugin loads references, a snippet's tree inside a page too, a
  * source that lists brands fills it, and publish holds it to its max and sources options as it holds the shipped list
  * fields. A brand that's deleted, or given another code, is a broken reference, flagged and counted as a deleted
- * product is. See "A list field of a project's records" and "Reference types" in docs/spec/extending.md
+ * product is, setono:cms:lint reports one that's gone, and an import lists one the target lacks. See "A list field of a
+ * project's records" and "Reference types" in docs/spec/extending.md
  */
 final class ProjectListFieldTest extends WebTestCase
 {
+    use CommandOutput;
     use Entries;
+    use TemporaryDirectory;
 
     private const BRANDS = '0193a5be-0000-7000-8000-0000000000e1';
 
@@ -150,6 +159,53 @@ final class ProjectListFieldTest extends WebTestCase
         self::entityManager()->flush();
 
         self::assertEquals(new ProblemCount(1, 0), self::storedCount($page));
+    }
+
+    /**
+     * A broken reference to a project's record is a problem of the stored content, which lint reports
+     *
+     * @test
+     */
+    public function it_has_setono_cms_lint_report_a_hand_picked_record_that_is_gone(): void
+    {
+        $kernel = self::bootKernel();
+        self::createBrands(['ACME' => 'Acme']);
+        $page = self::createPageWithBlocks('Brands', 'brands', [self::favouriteBrands(self::BRANDS, ['ACME', 'GONE'])], published: true);
+
+        $tester = new CommandTester((new Application($kernel))->find('setono:cms:lint'));
+        $tester->execute([]);
+
+        self::assertSame(Command::FAILURE, $tester->getStatusCode());
+        self::assertStringContainsString(
+            sprintf('%s published %s brands Brands in the Favourite brands block refers to a brand that was deleted, so it isn\'t shown.', $page->getUuid(), self::BRANDS),
+            self::display($tester),
+        );
+    }
+
+    /**
+     * An export leaves a project's references as they are, and the target's loader tells which resolve
+     *
+     * @test
+     */
+    public function it_lists_a_hand_picked_record_the_target_lacks_among_the_references_an_import_does_not_resolve(): void
+    {
+        $kernel = self::bootKernel();
+        self::createBrands(['ACME' => 'Acme']);
+        $page = self::createPageWithBlocks('Brands', 'brands', [self::favouriteBrands(self::BRANDS, ['ACME'])], published: true);
+        $export = $this->temporaryDirectory() . '/export';
+        self::assertSame(Command::SUCCESS, (new CommandTester((new Application($kernel))->find('setono:cms:export')))->execute(['dir' => $export, '--entry' => [$page->getUuid()]]));
+        $path = sprintf('%s/entries/%s.json', $export, $page->getUuid());
+        /** @var array{entry: array{tree: array{blocks: list<array{fields: array<string, mixed>}>}}} $file */
+        $file = CanonicalJson::decode((string) file_get_contents($path));
+        $file['entry']['tree']['blocks'][0]['fields']['brands'] = ['ACME', 'GONE'];
+        file_put_contents($path, CanonicalJson::encodeFile($file));
+
+        $tester = new CommandTester((new Application($kernel))->find('setono:cms:import'));
+        $tester->execute(['path' => $export, '--dry-run' => true, '--overwrite' => true], ['decorated' => false]);
+
+        self::assertSame(Command::SUCCESS, $tester->getStatusCode(), $tester->getDisplay());
+        self::assertStringContainsString('Brands: app brand "GONE"', self::display($tester));
+        self::assertStringNotContainsString('"ACME"', self::display($tester));
     }
 
     /**
