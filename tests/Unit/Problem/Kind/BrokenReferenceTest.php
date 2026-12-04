@@ -327,7 +327,7 @@ final class BrokenReferenceTest extends TestCase
                 ]),
                 $entries ?? $this->prophesize(EntryRepositoryInterface::class)->reveal(),
                 PropertyAccess::createPropertyAccessor(),
-                RecordFields::SHIPPED,
+                RecordFields::shipped(),
             ),
         );
     }

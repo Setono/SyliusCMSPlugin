@@ -343,7 +343,7 @@ final class BrokenPageScopeReferenceTest extends TestCase
             new ServiceLocator(array_map(static fn (ReferenceTypeLoaderInterface $loader): \Closure => static fn (): ReferenceTypeLoaderInterface => $loader, $loaders)),
             $this->prophesize(EntryRepositoryInterface::class)->reveal(),
             PropertyAccess::createPropertyAccessor(),
-            RecordFields::SHIPPED,
+            RecordFields::shipped(),
         );
 
         return new BrokenPageScopeReference(

@@ -288,7 +288,7 @@ final class BrokenConditionReferenceTest extends TestCase
             new ServiceLocator(['product' => static fn (): ReferenceTypeLoaderInterface => $products]),
             $entries ?? $this->prophesize(EntryRepositoryInterface::class)->reveal(),
             PropertyAccess::createPropertyAccessor(),
-            RecordFields::SHIPPED,
+            RecordFields::shipped(),
         );
 
         return new BrokenConditionReference(

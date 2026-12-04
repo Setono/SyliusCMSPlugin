@@ -115,6 +115,6 @@ final class BrokenReferencesTest extends TestCase
         }
 
         // From the shipped loaders and a project's
-        return new BrokenReferences(new ServiceLocator($loaders), $entries ?? $this->prophesize(EntryRepositoryInterface::class)->reveal(), PropertyAccess::createPropertyAccessor(), RecordFields::SHIPPED + [Brand::class => ['code']]);
+        return new BrokenReferences(new ServiceLocator($loaders), $entries ?? $this->prophesize(EntryRepositoryInterface::class)->reveal(), PropertyAccess::createPropertyAccessor(), RecordFields::shipped() + [Brand::class => ['code']]);
     }
 }
