@@ -138,7 +138,7 @@ final class RegisterProblemKindsPassTest extends AbstractCompilerPassTestCase
     public function it_hands_the_kinds_whose_problems_are_stored_to_the_count_updater_and_their_classes_to_the_fingerprint_and_the_time_dependent_ones_to_the_count_provider(): void
     {
         $this->setDefinition(ProblemCountUpdater::class, new Definition(ProblemCountUpdater::class, [[], null, null, null]));
-        $this->setDefinition(ProblemCountFingerprint::class, new Definition(ProblemCountFingerprint::class, [[], null, null, null, null]));
+        $this->setDefinition(ProblemCountFingerprint::class, new Definition(ProblemCountFingerprint::class, [[], [], null, null, null, null]));
         $this->setDefinition(ProblemCountProvider::class, new Definition(ProblemCountProvider::class, [null, null, [], null]));
         $this->setParameter('app.kind.class', MisfitValue::class);
         $this->setDefinition('app.unknown', (new Definition(UnknownBlockType::class))->addTag('setono_sylius_cms.problem_kind'));
@@ -163,7 +163,7 @@ final class RegisterProblemKindsPassTest extends AbstractCompilerPassTestCase
      */
     public function it_hands_the_fingerprint_a_hash_of_the_file_of_each_kind_whose_problems_are_stored(): void
     {
-        $this->setDefinition(ProblemCountFingerprint::class, new Definition(ProblemCountFingerprint::class, [[], null, null, null, null]));
+        $this->setDefinition(ProblemCountFingerprint::class, new Definition(ProblemCountFingerprint::class, [[], [], null, null, null, null]));
         $this->setDefinition('app.unknown', (new Definition(UnknownBlockType::class))->addTag('setono_sylius_cms.problem_kind'));
         $this->setDefinition('app.misfit', (new Definition(MisfitValue::class))->addTag('setono_sylius_cms.problem_kind'));
 
@@ -240,7 +240,7 @@ final class RegisterProblemKindsPassTest extends AbstractCompilerPassTestCase
      */
     public function it_refuses_a_kind_whose_class_has_no_file(): void
     {
-        $this->setDefinition(ProblemCountFingerprint::class, new Definition(ProblemCountFingerprint::class, [[], null, null, null, null]));
+        $this->setDefinition(ProblemCountFingerprint::class, new Definition(ProblemCountFingerprint::class, [[], [], null, null, null, null]));
         $this->setDefinition('app.internal', (new Definition(\ArrayObject::class))->addTag('setono_sylius_cms.problem_kind'));
 
         $this->expectException(\LogicException::class);

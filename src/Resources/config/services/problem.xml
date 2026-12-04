@@ -50,6 +50,7 @@
 
         <service id="Setono\SyliusCMSPlugin\Problem\ProblemCountFingerprint" class="Setono\SyliusCMSPlugin\Problem\ProblemCountFingerprint">
             <argument type="collection"/>
+            <argument type="collection"/>
             <argument type="service" id="Setono\SyliusCMSPlugin\Registry\BlockTypeRegistryInterface"/>
             <argument type="service" id="Setono\SyliusCMSPlugin\Registry\ContentTypeRegistryInterface"/>
             <argument type="service" id="Setono\SyliusCMSPlugin\Registry\LayoutRegistryInterface"/>

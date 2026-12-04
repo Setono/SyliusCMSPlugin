@@ -6,6 +6,7 @@ namespace Setono\SyliusCMSPlugin\DependencyInjection\Compiler;
 
 use Setono\SyliusCMSPlugin\Attribute\AsReferenceTypeLoader;
 use Setono\SyliusCMSPlugin\Problem\BrokenReferences;
+use Setono\SyliusCMSPlugin\Problem\ProblemCountFingerprint;
 use Setono\SyliusCMSPlugin\Registry\AttributeReader;
 use Setono\SyliusCMSPlugin\Registry\Code;
 use Setono\SyliusCMSPlugin\Rendering\ReferenceLoader;
@@ -19,7 +20,8 @@ use Symfony\Component\DependencyInjection\Reference;
 /**
  * Hands the services carrying #[AsReferenceTypeLoader], which autoconfiguration tags, by the type they load, to the
  * reference loader, which loads a tree's references before it renders, to the broken reference checks and to the
- * import, which reports the references it can't resolve. It gathers the field each class of record is referred to by,
+ * import, which reports the references it can't resolve, and what each loads to the problem count fingerprint, so a
+ * deploy that changes it counts every entry again. It gathers the field each class of record is referred to by,
  * which the broken reference checks find the entries that may refer to a record by, and which RegisterProblemKindsPass,
  * which runs after it, reads with recordFields(). A type has one loader, or the container build fails, and so does a
  * loader whose type isn't a valid code, that doesn't implement ReferenceTypeLoaderInterface, or whose records aren't of
@@ -49,6 +51,13 @@ final class RegisterReferenceTypeLoadersPass implements CompilerPassInterface
 
         if ($container->hasDefinition(BrokenReferences::class)) {
             $container->getDefinition(BrokenReferences::class)->replaceArgument(3, $recordFields);
+        }
+
+        if ($container->hasDefinition(ProblemCountFingerprint::class)) {
+            $container->getDefinition(ProblemCountFingerprint::class)->replaceArgument(1, array_map(
+                static fn (array $loader): array => ['of' => $loader['attribute']->of, 'by' => $loader['attribute']->by],
+                $loaders,
+            ));
         }
     }
 

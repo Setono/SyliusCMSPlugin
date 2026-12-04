@@ -10,6 +10,7 @@ use Setono\SyliusCMSPlugin\Media\MediaItemReferenceLoader;
 use Setono\SyliusCMSPlugin\Model\EntryInterface;
 use Setono\SyliusCMSPlugin\Model\MediaItemInterface;
 use Setono\SyliusCMSPlugin\Problem\BrokenReferences;
+use Setono\SyliusCMSPlugin\Problem\ProblemCountFingerprint;
 use Setono\SyliusCMSPlugin\Rendering\EntryReferenceLoader;
 use Setono\SyliusCMSPlugin\Rendering\ProductReferenceLoader;
 use Setono\SyliusCMSPlugin\Rendering\ReferenceLoader;
@@ -87,6 +88,25 @@ final class RegisterReferenceTypeLoadersPassTest extends AbstractCompilerPassTes
             TaxonInterface::class => ['code'],
         ]);
         self::assertSame(['app_brand', 'entry', 'media_item', 'product', 'taxon'], array_keys($this->locatorArgument(BrokenReferences::class, 0)));
+    }
+
+    /**
+     * A deploy that adds or removes a loader, or changes what it loads, counts every entry's problems again
+     *
+     * @test
+     */
+    public function it_hands_the_problem_count_fingerprint_each_loader_by_its_type_with_what_it_loads(): void
+    {
+        $this->setDefinition(ProblemCountFingerprint::class, new Definition(ProblemCountFingerprint::class, [[], [], null, null, null, null]));
+        $this->setLoader('app.brands', BrandLoader::class);
+        $this->setLoader(ProductReferenceLoader::class, ProductReferenceLoader::class);
+
+        $this->compile();
+
+        $this->assertContainerBuilderHasServiceDefinitionWithArgument(ProblemCountFingerprint::class, 1, [
+            'app_brand' => ['of' => Brand::class, 'by' => 'code'],
+            'product' => ['of' => ProductInterface::class, 'by' => 'code'],
+        ]);
     }
 
     /**
