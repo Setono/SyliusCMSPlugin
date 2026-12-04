@@ -74,6 +74,7 @@
     "jms/serializer-bundle": "^4.2",
     "lexik/jwt-authentication-bundle": "^2.17",
     "playwright-php/playwright-symfony": "^0.12",
+    "rector/rector": "^2.9.3",
     "setono/sylius-plugin-pack": "~1.14.1",
     "shipmonk/composer-dependency-analyser": "^1.6",
     "sylius-labs/polyfill-symfony-security": "^1.1.2",
