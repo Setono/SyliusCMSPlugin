@@ -45,6 +45,7 @@ use Setono\SyliusCMSPlugin\Tree\TreeValues;
 use Sylius\Component\Core\Model\Product;
 use Sylius\Component\Core\Model\Taxon;
 use Symfony\Component\DependencyInjection\ServiceLocator;
+use Symfony\Component\PropertyAccess\PropertyAccess;
 use Symfony\Component\Translation\TranslatableMessage;
 
 final class BrokenReferenceTest extends TestCase
@@ -328,6 +329,7 @@ final class BrokenReferenceTest extends TestCase
                     'product' => static fn (): ReferenceTypeLoaderInterface => $products,
                 ]),
                 $entries ?? $this->prophesize(EntryRepositoryInterface::class)->reveal(),
+                PropertyAccess::createPropertyAccessor(),
                 RecordFields::SHIPPED,
             ),
         );

@@ -238,6 +238,7 @@
         <service id="Setono\SyliusCMSPlugin\Problem\BrokenReferences" class="Setono\SyliusCMSPlugin\Problem\BrokenReferences">
             <argument/>
             <argument type="service" id="Setono\SyliusCMSPlugin\Repository\EntryRepositoryInterface"/>
+            <argument type="service" id="property_accessor"/>
             <argument type="collection"/>
         </service>
 

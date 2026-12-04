@@ -44,6 +44,7 @@ use Sylius\Component\Locale\Model\Locale;
 use Sylius\Component\Locale\Model\LocaleInterface;
 use Sylius\Resource\Doctrine\Persistence\RepositoryInterface;
 use Symfony\Component\DependencyInjection\ServiceLocator;
+use Symfony\Component\PropertyAccess\PropertyAccess;
 use Symfony\Component\Translation\IdentityTranslator;
 use Symfony\Component\Translation\TranslatableMessage;
 
@@ -286,6 +287,7 @@ final class BrokenConditionReferenceTest extends TestCase
         $brokenReferences = new BrokenReferences(
             new ServiceLocator(['product' => static fn (): ReferenceTypeLoaderInterface => $products]),
             $entries ?? $this->prophesize(EntryRepositoryInterface::class)->reveal(),
+            PropertyAccess::createPropertyAccessor(),
             RecordFields::SHIPPED,
         );
 

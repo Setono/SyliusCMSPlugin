@@ -11,7 +11,6 @@ use Setono\SyliusCMSPlugin\Rendering\ReferenceLoader;
 use Setono\SyliusCMSPlugin\Rendering\ReferenceTypeLoaderInterface;
 use Setono\SyliusCMSPlugin\Repository\EntryRepositoryInterface;
 use Sylius\Resource\Model\CodeAwareInterface;
-use Symfony\Component\PropertyAccess\PropertyAccess;
 use Symfony\Component\PropertyAccess\PropertyAccessorInterface;
 
 /**
@@ -24,8 +23,6 @@ use Symfony\Component\PropertyAccess\PropertyAccessorInterface;
  */
 final readonly class BrokenReferences
 {
-    private PropertyAccessorInterface $propertyAccessor;
-
     /**
      * @param ContainerInterface $typeLoaders the ReferenceTypeLoaderInterface of each reference type, by type
      * @param array<class-string, list<string>> $recordFields the fields content refers to the records of each loader's
@@ -34,9 +31,9 @@ final readonly class BrokenReferences
     public function __construct(
         private ContainerInterface $typeLoaders,
         private EntryRepositoryInterface $entries,
-        private array $recordFields = [],
+        private PropertyAccessorInterface $propertyAccessor,
+        private array $recordFields,
     ) {
-        $this->propertyAccessor = PropertyAccess::createPropertyAccessor();
     }
 
     /**

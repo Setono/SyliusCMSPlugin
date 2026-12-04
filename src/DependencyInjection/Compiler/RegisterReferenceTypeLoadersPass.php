@@ -42,7 +42,7 @@ final class RegisterReferenceTypeLoadersPass implements CompilerPassInterface
         }
 
         if ($container->hasDefinition(BrokenReferences::class)) {
-            $container->getDefinition(BrokenReferences::class)->replaceArgument(2, self::recordFields($loaders));
+            $container->getDefinition(BrokenReferences::class)->replaceArgument(3, self::recordFields($loaders));
         }
     }
 

@@ -48,7 +48,7 @@ final class RegisterReferenceTypeLoadersPassTest extends AbstractCompilerPassTes
     public function it_hands_each_loader_by_its_type_to_the_reference_loader_the_broken_reference_checks_and_the_import(): void
     {
         $this->setDefinition(ReferenceLoader::class, new Definition(ReferenceLoader::class, [null]));
-        $this->setDefinition(BrokenReferences::class, new Definition(BrokenReferences::class, [null, null, []]));
+        $this->setDefinition(BrokenReferences::class, new Definition(BrokenReferences::class, [null, null, null, []]));
         $this->setDefinition(UnresolvedReferences::class, new Definition(UnresolvedReferences::class, [null, null, null, null, null, null, null]));
         $this->setLoader('app.brands', BrandLoader::class);
         $this->setLoader(ProductReferenceLoader::class, ProductReferenceLoader::class);
@@ -71,7 +71,7 @@ final class RegisterReferenceTypeLoadersPassTest extends AbstractCompilerPassTes
      */
     public function it_hands_the_broken_reference_checks_the_field_each_class_of_record_is_referred_to_by(): void
     {
-        $this->setDefinition(BrokenReferences::class, new Definition(BrokenReferences::class, [null, null, []]));
+        $this->setDefinition(BrokenReferences::class, new Definition(BrokenReferences::class, [null, null, null, []]));
         $this->setLoader('app.brands', BrandLoader::class);
         foreach ([EntryReferenceLoader::class, MediaItemReferenceLoader::class, ProductReferenceLoader::class, TaxonReferenceLoader::class] as $shipped) {
             $this->setLoader($shipped, $shipped);
@@ -79,7 +79,7 @@ final class RegisterReferenceTypeLoadersPassTest extends AbstractCompilerPassTes
 
         $this->compile();
 
-        $this->assertContainerBuilderHasServiceDefinitionWithArgument(BrokenReferences::class, 2, [
+        $this->assertContainerBuilderHasServiceDefinitionWithArgument(BrokenReferences::class, 3, [
             Brand::class => ['code'],
             EntryInterface::class => ['uuid'],
             MediaItemInterface::class => ['uuid'],

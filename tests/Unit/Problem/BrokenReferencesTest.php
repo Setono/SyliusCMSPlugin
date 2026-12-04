@@ -18,6 +18,7 @@ use Setono\SyliusCMSPlugin\Tests\Unit\Rendering\Fixture\Brand;
 use Sylius\Component\Core\Model\Channel;
 use Sylius\Component\Core\Model\Product;
 use Symfony\Component\DependencyInjection\ServiceLocator;
+use Symfony\Component\PropertyAccess\PropertyAccess;
 
 /**
  * Content refers to Sylius's records by their codes and to the CMS's by their UUIDs (ADR 0002). See "References" in
@@ -114,6 +115,6 @@ final class BrokenReferencesTest extends TestCase
         }
 
         // From the shipped loaders and a project's
-        return new BrokenReferences(new ServiceLocator($loaders), $entries ?? $this->prophesize(EntryRepositoryInterface::class)->reveal(), RecordFields::SHIPPED + [Brand::class => ['code']]);
+        return new BrokenReferences(new ServiceLocator($loaders), $entries ?? $this->prophesize(EntryRepositoryInterface::class)->reveal(), PropertyAccess::createPropertyAccessor(), RecordFields::SHIPPED + [Brand::class => ['code']]);
     }
 }

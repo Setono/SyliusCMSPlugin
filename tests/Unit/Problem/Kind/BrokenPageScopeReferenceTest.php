@@ -50,6 +50,7 @@ use Sylius\Component\Locale\Model\Locale;
 use Sylius\Component\Locale\Model\LocaleInterface;
 use Sylius\Resource\Doctrine\Persistence\RepositoryInterface;
 use Symfony\Component\DependencyInjection\ServiceLocator;
+use Symfony\Component\PropertyAccess\PropertyAccess;
 use Symfony\Component\Translation\IdentityTranslator;
 use Symfony\Component\Translation\TranslatableMessage;
 
@@ -341,6 +342,7 @@ final class BrokenPageScopeReferenceTest extends TestCase
         $brokenReferences = new BrokenReferences(
             new ServiceLocator(array_map(static fn (ReferenceTypeLoaderInterface $loader): \Closure => static fn (): ReferenceTypeLoaderInterface => $loader, $loaders)),
             $this->prophesize(EntryRepositoryInterface::class)->reveal(),
+            PropertyAccess::createPropertyAccessor(),
             RecordFields::SHIPPED,
         );
 
